@@ -2,8 +2,7 @@
    1. le reste de la page s'efface ; 2. le logo et le titre glissent seuls sur le papier ; 3. la nouvelle page paraît autour d'eux.
    Rien ne paraît avant que le titre soit passé : il ne croise donc aucun texte. Voir passage.js. */
 @view-transition{navigation:auto}
-html{background:#eee4d2}
-::view-transition{background:#eee4d2}
+::view-transition{background:var(--bg)}
 ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
 ::view-transition-old(root){animation:passage-sortie .2s ease-out both}
 ::view-transition-new(root){animation:passage-entree .36s ease-out .46s both}
