@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Which DR ?</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Un jeu de lecture : on tire au hasard un paragraphe dans douze livres de Pascal Quignard, en cliquant sur une croix de Malte, d'abord seule au centre de l'écran. On peut lire la suite jusqu'à deux fois comme indice, puis révéler le tome et le chapitre. Un petit i en haut à droite donne la liste des tomes. Page beige minimaliste, texte noir en Garamond. Devinette littéraire, tirage au sort de citations, Dernier Royaume.">
+<meta name="claude:search" content="Un jeu de lecture : on tire au hasard un paragraphe dans douze livres de Pascal Quignard, en cliquant sur une croix de Malte, d'abord seule au centre de l'écran. On choisit le tome dont il vient ; à chaque erreur, la suite du passage s'affiche. Après trois essais, le tome et le chapitre sont révélés. Un petit i en haut à droite donne la liste des tomes. Page beige minimaliste, texte noir en Garamond. Devinette littéraire, tirage au sort de citations, Dernier Royaume.">
 <link rel="stylesheet" href="../polices/garamond.css">
 <style>
 :root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--doux:cubic-bezier(.22,.8,.3,1)}
@@ -17,11 +17,14 @@ button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radiu
 #tirer{display:block;width:84px;height:84px;min-height:0;padding:8px;margin-left:-8px;border:0;border-radius:50%;background:none;transition:opacity .4s}
 #tirer svg{display:block;width:100%;height:100%;transition:transform .7s var(--doux)}
 #tirer[aria-disabled=true]{opacity:.22;cursor:default}
-#choix{display:flex;flex-wrap:wrap;gap:10px}
-#choix button{position:relative;background:none;border:1px solid rgb(77 70 59/.35);border-radius:4px;padding:4px 12px;min-height:36px;font-size:16px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
-#choix button::after{content:'';position:absolute;inset:-5px}
-@media(hover:hover){#tirer:not([aria-disabled=true]):hover svg{transform:rotate(45deg)}#choix button:hover{color:var(--ink);border-color:var(--ink);background:rgb(77 70 59/.07)}}
-#choix button:active{transform:scale(.97)}
+#choix,#tomes{display:flex;flex-wrap:wrap;gap:10px}
+#tomes{margin-top:16px;gap:10px 8px}
+#verdict{margin:0 0 16px;font-size:18px;line-height:1.4;color:var(--soft)}
+#choix button,#tomes button{position:relative;background:none;border:1px solid rgb(77 70 59/.35);border-radius:4px;padding:4px 12px;min-height:36px;font-size:16px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
+#choix button::after,#tomes button::after{content:'';position:absolute;inset:-5px}
+@media(hover:hover){#tirer:not([aria-disabled=true]):hover svg{transform:rotate(45deg)}#choix button:hover,#tomes button:hover{color:var(--ink);border-color:var(--ink);background:rgb(77 70 59/.07)}}
+#choix button:active,#tomes button:active{transform:scale(.97)}
+#choix button[aria-expanded=true]{color:var(--ink);border-color:var(--ink)}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
 #texte{margin:28px 0 24px;font-size:clamp(20px,3.4vw,24px);line-height:1.5;white-space:pre-line;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
@@ -31,6 +34,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 #source:focus{outline:0}
 #source b{display:block;font-weight:400;font-style:italic;font-size:30px;line-height:1.2;margin-bottom:4px}
 #source span{display:block;color:var(--soft)}
+#source .bilan{margin-bottom:8px;font-size:18px}
 #source .rejouer{margin-top:26px;font-size:17px;font-style:italic}
 #info,#fermer{border:0;background:none;padding:0;width:44px;height:44px;min-height:0;color:var(--soft);display:grid;place-items:center}
 #info{position:absolute;top:12px;right:12px}
@@ -50,7 +54,7 @@ dialog .mention{padding-top:16px;border-top:1px solid rgb(77 70 59/.25);font-siz
 .accueil #tirer{margin:0}
 .accueil #aide{margin-bottom:26px}
 #etat{margin:16px 0 0}
-@media(prefers-reduced-motion:reduce){button,#tirer svg{transition:none}#choix button:active{transform:none}}
+@media(prefers-reduced-motion:reduce){button,#tirer svg{transition:none}#choix button:active,#tomes button:active{transform:none}}
 #entree{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #entree label{flex-basis:100%;font-size:20px;font-style:italic;color:var(--soft)}
 #entree input{font:inherit;font-size:19px;width:15em;max-width:100%;min-height:48px;padding:8px 14px;border:1px solid rgb(77 70 59/.5);border-radius:4px;background:none;color:var(--ink)}
@@ -82,10 +86,11 @@ dialog .mention{padding-top:16px;border-top:1px solid rgb(77 70 59/.25);font-siz
 <p id="etat" role="status" hidden></p>
 <section id="tirage" aria-live="polite" hidden>
 <div id="texte"></div>
+<p id="verdict" hidden></p>
 <div id="choix">
-<button id="suite" type="button">Révéler la suite</button>
-<button id="montrer" type="button">Révéler le tome et le chapitre</button>
+<button id="choisir" type="button" aria-expanded="false" aria-controls="tomes">Choisir un tome</button>
 </div>
+<div id="tomes" role="group" aria-label="Les tomes du Dernier Royaume" hidden></div>
 <p id="source" tabindex="-1" hidden></p>
 </section>
 </main>
@@ -116,6 +121,7 @@ dialog .mention{padding-top:16px;border-top:1px solid rgb(77 70 59/.25);font-siz
 const LIVRES=["Les Ombres errantes","Sur le jadis","Abîmes","Les Paradisiaques","Sordidissimes","La Barque silencieuse","Les Désarçonnés","Mourir de penser","L’Enfant d’Ingolstadt","L’Homme aux trois lettres","Les Heures heureuses","Vie secrète"];
 const $=i=>document.getElementById(i),charges={};
 const hasard=n=>Math.floor(Math.random()*n);
+const TOMES=[0,1,2,3,4,5,6,11,7,8,9,10]; // l'ordre du Dernier Royaume : Vie secrète est le tome VIII
 let actuel=null,occupe=false,suivant=hasard(LIVRES.length);
 // Fondus : sortie brève, entrée plus lente avec une légère montée. Sans mouvement si le lecteur le demande.
 const calme=matchMedia('(prefers-reduced-motion: reduce)');
@@ -173,19 +179,17 @@ $('fermer').addEventListener('click',fermerInfos);
 $('infos').addEventListener('click',e=>{if(e.target!==$('infos'))return;
   const r=$('infos').getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)fermerInfos()});
-const MAX=2; // nombre d'indices avant de devoir révéler la réponse
+const ESSAIS=3; // au troisième mauvais choix, la réponse s'affiche
 const nommer=(c,t)=>c+(t?' : '+t:'');
 const para=t=>{const p=document.createElement('p');p.append(composer(t));return p};
-const epuise=()=>actuel&&!actuel.revele&&actuel.indices===MAX;
-const actualiser=()=>{
-  $('suite').hidden=actuel.revele||actuel.indices>=Math.min(MAX,actuel.suite.length);
-  $('montrer').hidden=actuel.revele;$('choix').hidden=actuel.revele;
-  $('tirer').setAttribute('aria-disabled',epuise())};
+const enCours=()=>actuel&&!actuel.fini;
+const replier=()=>{$('tomes').hidden=true;$('choisir').setAttribute('aria-expanded',false)};
+const actualiser=()=>{$('choix').hidden=actuel.fini;$('tirer').setAttribute('aria-disabled',actuel.fini?'false':'true')};
 $('tirer').addEventListener('click',async()=>{
   if(occupe)return;
-  if(epuise()){ // après deux indices, il faut d'abord révéler la réponse
-    $('montrer').focus();
-    jouer($('montrer'),[{transform:'none'},{transform:'scale(1.05)'},{transform:'none'}],450);return}
+  if(enCours()){ // une partie se termine avant d'en ouvrir une autre
+    const b=$('tomes').hidden?$('choisir'):$('tomes');
+    jouer(b,[{transform:'none'},{transform:'scale(1.03)'},{transform:'none'}],450);return}
   occupe=true;
   const premier=document.body.classList.contains('accueil');
   if(premier)quitterAccueil();
@@ -196,11 +200,11 @@ $('tirer').addEventListener('click',async()=>{
     const [d]=await Promise.all([charger(n),zone.hidden?null:sortir(zone)]);
     if(!d.reste.length)d.reste=[...d.l.keys()];
     const [ch,titre,texte,suite]=d.l[d.reste.splice(hasard(d.reste.length),1)[0]];
-    actuel={livre:LIVRES[n],ch,titre,suite,indices:0,revele:false};
+    actuel={n,ch,titre,suite,erreurs:[],fini:false};
     $('texte').replaceChildren(para(texte));
     $('texte').classList.toggle('long',texte.length>700);
     $('source').hidden=true;$('source').replaceChildren();
-    $('choix').style.opacity='';actualiser();
+    $('verdict').hidden=true;$('choix').style.opacity='';replier();actualiser();
     zone.hidden=false;zone.style.opacity='';
     const attente=premier?550:0; // le texte arrive quand la croix se pose
     entrer($('texte'),attente);entrer($('choix'),attente+140);
@@ -212,34 +216,52 @@ $('tirer').addEventListener('click',async()=>{
   }
   clearTimeout(lent);occupe=false;
 });
-$('suite').addEventListener('click',()=>{
-  if(occupe||actuel.revele||actuel.indices>=Math.min(MAX,actuel.suite.length))return;
-  const [texte,etoile]=actuel.suite[actuel.indices++],avant=$('choix').getBoundingClientRect().top,neufs=[];
-  if(etoile){const e=para('*');e.className='etoile';neufs.push(e)}
-  neufs.push(para(texte));
-  $('texte').append(...neufs);actualiser();
-  if($('suite').hidden)$('montrer').focus({preventScroll:true});
-  neufs.forEach(e=>entrer(e,120));
-  // Les boutons glissent vers leur nouvelle place au lieu de sauter.
-  jouer($('choix'),[{transform:`translateY(${avant-$('choix').getBoundingClientRect().top}px)`},{transform:'none'}],500);
+$('choisir').addEventListener('click',()=>{
+  if(occupe||actuel.fini)return;
+  if(!$('tomes').hidden){replier();return}
+  $('tomes').replaceChildren(...TOMES.filter(i=>!actuel.erreurs.includes(i)).map(i=>{
+    const b=document.createElement('button');b.type='button';b.textContent=LIVRES[i];
+    b.addEventListener('click',()=>proposer(i));return b}));
+  $('tomes').style.opacity='';$('tomes').hidden=false;$('choisir').setAttribute('aria-expanded',true);
+  entrer($('tomes'),0);
+  $('tomes').scrollIntoView({block:'nearest',behavior:calme.matches?'auto':'smooth'});
 });
-$('montrer').addEventListener('click',async()=>{
-  if(occupe||actuel.revele)return;
+const proposer=async i=>{
+  if(occupe||actuel.fini)return;
   occupe=true;
-  await sortir($('choix'));
-  const l=document.createElement('b'),c=document.createElement('span'),lignes=[l,c];
-  l.textContent=actuel.livre;c.textContent=nommer(actuel.ch,actuel.titre);
-  // Si un indice a débordé sur le chapitre suivant, le dire.
-  for(const x of actuel.suite.slice(0,actuel.indices))if(x[2]){
-    const d=document.createElement('span');d.textContent='La suite passe au '+x[2][0].toLowerCase()+nommer(x[2],x[3]).slice(1);lignes.push(d);break}
-  const rejouer=document.createElement('span');rejouer.className='rejouer';
-  rejouer.textContent='Cliquez sur la croix de Malte pour rejouer.';lignes.push(rejouer);
-  actuel.revele=true;actualiser();
+  const juste=i===actuel.n;
+  if(!juste)actuel.erreurs.push(i);
+  if(juste||actuel.erreurs.length===ESSAIS){await terminer(juste);occupe=false;return}
+  await Promise.all([sortir($('tomes')),sortir($('choix'))]);replier();
+  // Mauvais tome : la suite du passage sert d'indice.
+  const suite=actuel.suite[actuel.erreurs.length-1],v=$('verdict'),neufs=[],reste=ESSAIS-actuel.erreurs.length;
+  if(suite){
+    if(suite[1]){const e=para('*');e.className='etoile';neufs.push(e)}
+    neufs.push(para(suite[0]));$('texte').append(...neufs)}
+  const t=document.createElement('i');t.textContent=LIVRES[i];
+  v.replaceChildren('Ce n’est pas ',t,suite?'. Voici la suite. ':'. Le tome s’arrête ici. ',reste>1?`Encore ${reste} essais.`:'Dernier essai.');
+  v.hidden=false;
+  [...neufs,v,$('choix')].forEach((e,k)=>entrer(e,k*120));
+  $('choisir').focus({preventScroll:true});
+  (neufs[0]||v).scrollIntoView({block:'nearest',behavior:calme.matches?'auto':'smooth'});
+  occupe=false};
+// Fin de la partie : le tome et, pour la première fois, le chapitre.
+const terminer=async juste=>{
+  await Promise.all([$('tomes'),$('choix'),$('verdict')].map(sortir));
+  replier();$('verdict').hidden=true;$('verdict').style.opacity='';
+  const ligne=(balise,texte,classe)=>{const e=document.createElement(balise);e.textContent=texte;if(classe)e.className=classe;return e};
+  const vues=Math.min(actuel.erreurs.length,ESSAIS-1);
+  const lignes=[ligne('span',juste?['Trouvé du premier coup :','Trouvé au deuxième essai :','Trouvé au troisième essai :'][actuel.erreurs.length]:'Trois erreurs. C’était :','bilan'),
+    ligne('b',LIVRES[actuel.n]),ligne('span',nommer(actuel.ch,actuel.titre))];
+  // Si la suite affichée a débordé sur le chapitre suivant, le dire.
+  const x=actuel.suite.slice(0,vues).find(x=>x[2]);
+  if(x)lignes.push(ligne('span','La suite passe au '+x[2][0].toLowerCase()+nommer(x[2],x[3]).slice(1)));
+  const rejouer=ligne('span','Cliquez sur la croix de Malte pour rejouer.','rejouer');lignes.push(rejouer);
+  actuel.fini=true;actualiser();
   $('source').replaceChildren(...lignes);$('source').hidden=false;
   $('source').focus({preventScroll:true});
   lignes.forEach((e,i)=>entrer(e,e===rejouer?700:i*140));
-  occupe=false;
-});
+  $('source').scrollIntoView({block:'nearest',behavior:calme.matches?'auto':'smooth'})};
 }
 </script>
 </body>
