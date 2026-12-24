@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>meaumus excudit</title>
-<meta name="claude:search" content="Page d'accueil du site personnel meaumus excudit. Un titre, une petite gravure encadrée d'un port de mer au soleil couchant, d'après Claude Lorrain, puis la liste des pages du site, dont le jeu de lecture Which DR ? Fond beige minimaliste, texte noir en Garamond. Site personnel, portfolio, accueil.">
+<meta name="claude:search" content="Page d'accueil du site personnel meaumus excudit. Une petite gravure encadrée d'un port de mer au soleil couchant, d'après Claude Lorrain, puis la liste des pages du site, dont le jeu de lecture Which DR ? Fond beige minimaliste, texte noir en Garamond. Site personnel, portfolio, accueil.">
 <meta name="description" content="meaumus excudit, site personnel.">
 <link rel="stylesheet" href="polices/garamond.css">
 <style>
 :root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--doux:cubic-bezier(.22,.8,.3,1)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:19px/1.5 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip}
-h1{margin:0;padding:clamp(32px,8vh,84px) 20px clamp(24px,5vh,48px);font-weight:500;font-size:clamp(38px,8.6vw,64px);text-wrap:balance;line-height:1.05;text-align:center}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:clamp(40px,9vh,88px);padding:40px 0;background:var(--bg);color:var(--ink);font:19px/1.5 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip}
+/* Le titre n'est pas affiché : il reste pour les lecteurs d'écran. */
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 figure{margin:0 auto;width:min(520px,100% - 72px,60vh);padding:clamp(10px,2.6vw,16px);border:1.5px solid var(--ink);outline:1px solid rgb(77 70 59/.45);outline-offset:4px}
 #gravure{display:block;width:100%;aspect-ratio:3/2}
-nav{flex:1;display:grid;place-items:center;padding:clamp(28px,6vh,64px) 20px}
+nav{display:grid;place-items:center;padding:0 20px}
 ul{margin:0;padding:0;list-style:none;display:grid;gap:22px}
 a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 14px;align-items:center;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 a svg{width:44px;height:44px;transition:transform .7s var(--doux)}
