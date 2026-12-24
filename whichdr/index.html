@@ -6,6 +6,9 @@
 <title>Which DR ?</title>
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Un jeu de lecture : on tire au hasard un paragraphe dans douze livres de Pascal Quignard, en cliquant sur une croix de Malte, d'abord seule au centre de l'écran. On choisit le tome dont il vient ; à chaque erreur, la suite du passage s'affiche. Après trois essais, le tome et le chapitre sont révélés. Un petit i en haut à droite donne la liste des tomes. Page beige minimaliste, texte noir en Garamond. Devinette littéraire, tirage au sort de citations, Dernier Royaume.">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../icone.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../polices/garamond.css">
 <style>
 :root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--rouge:#7c2d24;--vert:#4c5a3c;--doux:cubic-bezier(.22,.8,.3,1)}
@@ -17,7 +20,8 @@ button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radiu
 #tirer{display:block;width:84px;height:84px;min-height:0;padding:8px;margin-left:-8px;border:0;border-radius:50%;background:none;transition:opacity .4s}
 #tirer svg{display:block;width:100%;height:100%;transition:transform .7s var(--doux)}
 #tirer[aria-disabled=true]{opacity:.22;cursor:default}
-#choix{display:flex;flex-wrap:wrap;gap:10px}
+#choix,#fin{display:flex;flex-wrap:wrap;gap:10px}
+#fin{margin-bottom:28px}
 #verdict{margin:0 0 16px;font-size:18px;line-height:1.4;color:var(--soft)}
 /* Le choix du tome : un voile qui floute la page, et les tomes qui se déploient depuis le centre. */
 #tomes{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overscroll-behavior:contain}
@@ -34,10 +38,10 @@ button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radiu
 #liste .faux{background:var(--rouge);border-color:var(--rouge);color:#fff8ec}
 #liste .juste{background:var(--vert);border-color:var(--vert);color:#fff8ec}
 #masquer{background:none;border:0;padding:8px 16px;font-size:17px;font-style:italic;color:var(--soft);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-#choix button{position:relative;background:none;border:1px solid rgb(77 70 59/.35);border-radius:4px;padding:4px 12px;min-height:36px;font-size:16px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
-#choix button::after{content:'';position:absolute;inset:-5px}
-@media(hover:hover){#tirer:not([aria-disabled=true]):hover svg{transform:rotate(45deg)}#liste button:not(.faux,.juste):hover{border-color:var(--ink);background:#e4d8c2}#masquer:hover{color:var(--ink)}#choix button:hover{color:var(--ink);border-color:var(--ink);background:rgb(77 70 59/.07)}}
-#choix button:active,#liste button:active{transform:scale(.97)}
+:is(#choix,#fin) button{position:relative;background:none;border:1px solid rgb(77 70 59/.35);border-radius:4px;padding:4px 12px;min-height:36px;font-size:16px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
+:is(#choix,#fin) button::after{content:'';position:absolute;inset:-5px}
+@media(hover:hover){#tirer:not([aria-disabled=true]):hover svg{transform:rotate(45deg)}#liste button:not(.faux,.juste):hover{border-color:var(--ink);background:#e4d8c2}#masquer:hover{color:var(--ink)}:is(#choix,#fin) button:hover{color:var(--ink);border-color:var(--ink);background:rgb(77 70 59/.07)}}
+:is(#choix,#fin) button:active,#liste button:active{transform:scale(.97)}
 button:focus{outline:0}
 .clavier button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
@@ -45,7 +49,7 @@ button:focus{outline:0}
 #texte p{margin:0}#texte p+p{margin-top:.7em}
 #texte.long{font-size:clamp(18px,2.8vw,20px)}
 #source{margin:10px 0 0;font-size:20px;line-height:1.4}
-#source:focus{outline:0}
+#source:focus,#texte p:focus{outline:0}
 #source b{display:block;font-weight:400;font-style:italic;font-size:30px;line-height:1.2;margin-bottom:4px}
 #source span{display:block;color:var(--soft)}
 #source .bilan{margin-bottom:8px;font-size:18px}
@@ -71,7 +75,7 @@ h1{view-transition-name:titre}
 .accueil #tirer{margin:0}
 .accueil #aide{margin-bottom:26px}
 #etat{margin:16px 0 0}
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}button,#tirer svg,#liste button{transition:none}#choix button:active,#liste button:active{transform:none}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}button,#tirer svg,#liste button{transition:none}:is(#choix,#fin) button:active,#liste button:active{transform:none}}
 #entree{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #entree label{flex-basis:100%;font-size:20px;font-style:italic;color:var(--soft)}
 #entree input{font:inherit;font-size:19px;width:15em;max-width:100%;min-height:48px;padding:8px 14px;border:1px solid rgb(77 70 59/.5);border-radius:4px;background:none;color:var(--ink)}
@@ -99,9 +103,8 @@ h1{view-transition-name:titre}
 </form>
 <p id="aide" hidden>Cliquez sur la croix de Malte.</p>
 <button id="tirer" type="button" hidden aria-label="Tirer un paragraphe au hasard">
-<svg viewBox="0 0 100 100" aria-hidden="true">
-<path fill="#0d0c0a" d="M50 50L23 2 50 19 77 2ZM50 50L98 23 81 50 98 77ZM50 50L77 98 50 81 23 98ZM50 50L2 77 19 50 2 23Z"/>
-<path fill="#453e33" d="M50 50V19L77 2ZM50 50H81L98 77ZM50 50V81L23 98ZM50 50H19L2 23Z"/>
+<svg viewBox="0 0 1000 1000" aria-hidden="true">
+<path fill="#0d0c0a" fill-rule="evenodd" d="M774 968l-8-2-4-2-7-7-6-3-7-3-7-3-14-12-4-1-10-1-15-12-19-7-4-4-6-11-4-5-4-1-10-2-6-2-8-6-7-4-12-9-12-7-4-1-6 0-2-1-16-12-22-10-9-6-9-4-2-3-3-7-3-2-14-6-6-2-5 1-13 7-6 4-7 3-12 7-10 3-7 7-20 9-10 10-9 3-7 6-15 5-7 4-20 16-14 7-16 12-12 5-14 13-8 3-10 3-12 5-16 8-4 3-5 7-5 3-6 3-2-1-1-1-2-5 1-4 9-15 1-9 3-6 2-4 6-6 3-7 8-10 3-7 6-7 7-12 7-11 4-10 9-16 4-8 7-8 3-9 7-9 3-7 2-10 2-4 4 0 3-2-1-7 7-7 5-10 1 0 5 2 2 3 1 6 1 2 2 0 3 0 2-1 8-11 0-3-5-3-1-2-1-9-2-1-4 0 2-4 6-8 4-8 6-8 3-12 3-7 5-7 11-12 7-13 7-14 3-10 5-5 7-5 2-3 1-7 1-5 10-15 3-8 11-15 3-7 5-7 7-17 9-11 1-4 0-2-4 0-6 3-3 2-6 7-11 6-13 9-6 3-14 3-9 5-5 1-1-7-2-1-3 1-3 3-3 3 0 2 3 2-5 4-11 14-4 3-22 10-24 15-11 6-10 9-14 4-9 7-16 4-2 2-8 8-8 4-9 6-10 3-7 7-7 6-13 4-26 18-11 5-15 10-8 6-11 5-10 4-4 2-12 11-4 1-6-1-4 1-9 5-8 9-10 5-5 8-3 2-4 1-7 0-4-1-3-2-1-5 1-7 5-5 5-10 2-4 9-7 3-3 11-28 7-10 4-8 5-8 6-15 2-2 7-4 4-4 1-3 2-10 5-8 4-9 5-8 6-6 8-13 5-6 3-8 4-14 5-5 8-6 3-4 7-20 4-7 2-9 5-7 5-7 1-3-1-7-1-3-6-8-4-2-2-9-6-14-2-4-16-17-2-6-3-12-5-7-4-8-7-6-5-6-4-10-3-9-8-9-6-9-4-8-6-8-15-34-2-3-7-4-7-8-5-9-10-13-4-11-9-15-2-10 2-4 2-1 2 1 13 5 7 4 9 6 7 4 8 5 14 11 7 3 9 2 11 6 5 4 5 6 10 7 9 2 6 4 7 2 23 16 10 4 0 4 1 2 3 1 5-2 14 11 11 6 7 5 12 3 8 5 6 4 8 9 9 6 14 5 12 7 11 7 9 4 6 5 9 3 14 9 6 8 12 5 7 8 13 7 11 4 0 0-1 3 0 3 5 6 3 7 4 3 5 1 2-1 1-2-1-3-6-8 0-2 0-2 9 6 11 4 15 12 5 3 11 3 3-1 0-4 3 1 1-1 1-1 0-3-1-2-3 0-2 1 0 2-13-26 0-1 5-2 3-2 1-4 0-3-2-2-3 0-9 2-5-8-5-5-15-18-3-14-6-8-5-10 2-2 4-10 0-4-2-6-2 1-5 6-1 4-1 5-8-11-2-5-4-12-2-2-5-4-2-2-1-5 1-3-3-1-9-13-7-13-2-10-2-7-33-42-5-12-7-6-4-12-1-6-7-13-4-5-7-5-2-2-7-20-5-8-3-11-3-7-9-9 3-2 2-1 0-3-1-3-3-2-2 0-4 3-10-15-9-8-9-28-2-3-6-3-4-4-2-3 0-3 3-1 4 1 9 5 16 7 14 3 8 6 7 8 5 3 15 7 7 4 16 6 1 2 4 0 9 5 10 9 8 8 13 6 14 3 4 1 2 3 4 6 9 7 6 7 21 7 7 4 0 8 2 2 8 0 8 6 5-1 13 10 28 9 13-5 7 0 4-1 15-11 10-2 4-4 5-7 4-4 10-4 12-3 9-5 11-11 4-2 6-2 3-1 11-9 6-11 4-4 5-1 9 0 12-3 8-6 8-5 4-4 4-6 2-2 30-13 14-7 16-17 19-6 3 0 2 1 1 3-1 2-4 9-2 7-5 8-3 10-19 20-9 22-16 25-2 10-6 7-6 8-6 5-3 2-8 15-6 16-4 7-2 8-6 12-15 17-5 10-2 7-1 3-6 7-8 7-6 16-7 7-3 4-4 10-3 12-7 7-4 7-8 7-2 7-2 9-1 3-8 10-4 9-4 6-1 1-4-1-2 2 0 2 4 2-1 2-12 17-14 18-1 3 3 6 0 3-4 7-5 6-6 11 1 1 2 2-1 2-1 4 1 4 2 2 2-2 2-3 0-6-2-3 1-1 16-9 9-8 7-2 9-7 19-8 9-6 16-13 25-12 3-1 4 0 4-4 10-4 6-5 9-2 2 0 3-1 4-4 1-1-1-2 2-3 5-5 5-6 4-2 10 0 4-2 11-6 6-5 7-5 10-4 20-9 7-6 9-11 3-3 11-4 20-10 12-3 10-6 6-6 8-4 11-11 5-4 12-4 10-7 20-9 13-7 10-7 4-2 8-1 5-1 3 1 2 7-1 5-12 21-2-5-4-1-3 1-3 2 0 4 2 2 2 0 5 0 1 0-3 4-7 6-8 12-3 6-5 20-8 11-7 6-5 7-7 14-2 8-8 7-4 10-5 9-3 6-3 6-2 7-5 10-10 15-14 16-6 18-15 26-4 6-1 4 5 12 2 9 3 5 6 6 10 6 10 10 1 4-1 6 0 3 8 10 5 11 7 10 10 19 4 12 6 9 5 16 9 5 4 4 3 10 5 14 2 3 6 3 3 3 18 34 4 4 7 3 2 1 7 24 3 5-1 3-1 1-4 1-8-1-9 1-8-2-6-6-12-13-17-9-19-8-9-6-7-6-9-4-15-11-21-9-13-10-16-8-22-16-8-2-11-7-9-6-10-8-17-7-13-7-9-3-7-4-8-2-6-4-9-4-6-5-12-7-5-6-7-6-5-8-8-5-12-3-10-10-8-6-12-2-14-7-8-6-9-8-6-3-11-3-3 1-1 3-3 1-1 1 1 3 4 5 4 2 3 0 2 1 6 14 6 7 6 10 2 5 1 9-2 5-4 4 7 1 4 2 2 4 2 7 1 1 1-1 2-4 1 0 7 7 9 18 6 9 5 13 6 8 3 9 3 3 6 2 2 3 2 6 3 6 4 8 2 10 2 3 3 2-1 5 3 1 4-1 7 11 6 21 9 14 4 10 13 18 5 15 6 7 11 20 10 9 3 5 6 4 7 10 2 9 7 8 3 8 2 10 3 6 5 8 3 9 2 2 7 5 3 13 14 14 3 6 0 3 0 4-2 1zM560 838l2-3 2-5 4-6 0-2-2 0-4 1-6 2-2 3-1 2 0 4 2 3 3 1zM512 741l5-2 6-7-2-2-7-2-3-1-2 0-2 2-2 6 0 3 2 2 2 1zM439 730l11-6 5-5 1-3-2-2-3-1-3 2-8 2-8 1-1 2-2 5 2 4 4 2zM430 714l1 0 3-4 4-7 0-3-1-14-2-3-3 1-3 6-2 12-4 9 2 2zM588 709l2-1-1-2-3-5-1-2 2-10-2-3-4 0-3 2-1 1-1 2 0 4 2 4 5 5 2 3zM598 548l6-5 8-3 4-2 1-3 1-3-2-2-2 0-9 2-6-1-3 1-1 3-1 11 1 2zM739 501l5-2 3-3-1-4-4-1-3 1-4 4 0 3 1 1zM479 390l2-1 2-3 1-2-2-4-2-2-2-1-9 0-3 1-2 2 0 1 0 3 3 2 5 3 4 1zM490 330l2-1 1-9 5-5 1-4 0-1-1-2-6 1-7 1-2 1-1 3 0 4 4 6 2 5zM509 276l2-2 3-6-1-4-3-2-3 2-3 7 1 4 1 1zM490 268l2-1 2-2 3-11 7-2 1-2-1-4-2-2-2 0-2 1-3 6-3 0-7 0-9 2-2 2-3 5 0 3 1 3zM419 246l4-2 2-3 1-2-1-2-1-1-5 1-7 3-1 1 0 1 2 3 3 1zM576 234l3-2 1-2 1-9 1-7 0-2-2 0-5 3-8 10-1 4 1 2 2 2 3 1zM392 226l3-1 0-1-1-5-2-2-2-2-4 1-3 4 0 5 3 2zM548 208l2-1 2-2 1-5-1-2-1-1-5 2-6 3-1 3 0 1 2 2zM354 188l2-2 1-2 0-4 0-4-2-2-3-1-4 1-3 4 0 4 4 5 2 1z"/>
 </svg>
 </button>
 <p id="etat" role="status" hidden></p>
@@ -111,6 +114,7 @@ h1{view-transition-name:titre}
 <div id="choix">
 <button id="choisir" type="button" aria-haspopup="dialog">Choisir un tome</button>
 </div>
+<div id="fin" hidden><button id="lire" type="button">Lire la fin du passage</button></div>
 <p id="source" tabindex="-1" hidden></p>
 </section>
 </main>
@@ -146,7 +150,7 @@ h1{view-transition-name:titre}
 <script>
 {
 // L'ordre suit les fichiers livres/1.json à livres/12.json : [chapitre, titre du chapitre, paragraphe, suite].
-// Chaque entrée est le début d'un fragment (après un * ou en tête de chapitre) ; suite : ses deux paragraphes suivants au plus.
+// Chaque entrée est le début d'un fragment (après un * ou en tête de chapitre) ; suite : ses paragraphes suivants, jusqu'à la fin du fragment.
 const LIVRES=["Les Ombres errantes","Sur le jadis","Abîmes","Les Paradisiaques","Sordidissimes","La Barque silencieuse","Les Désarçonnés","Mourir de penser","L’Enfant d’Ingolstadt","L’Homme aux trois lettres","Les Heures heureuses","Vie secrète"];
 const $=i=>document.getElementById(i),charges={};
 const hasard=n=>Math.floor(Math.random()*n);
@@ -161,7 +165,7 @@ let livres=null;
 const charger=async i=>charges[i]??={l:livres[i],reste:[]};
 // Les livres sont chiffrés : sans le mot de passe, livres.bin est illisible.
 let fichier=null;
-const telecharger=()=>fichier??=fetch('livres.bin?v=f0dfe94a').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
+const telecharger=()=>fichier??=fetch('livres.bin?v=b9cb232e').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
 const ouvrir=async mdp=>{
   const b=await telecharger();
   const brut=await crypto.subtle.importKey('raw',new TextEncoder().encode(mdp),'PBKDF2',false,['deriveKey']);
@@ -265,7 +269,7 @@ $('tirer').addEventListener('click',async()=>{
     actuel={n,ch,titre,suite,erreurs:[],fini:false};
     $('texte').replaceChildren(para(texte));
     $('texte').classList.toggle('long',texte.length>700);
-    $('source').hidden=true;$('source').replaceChildren();
+    $('source').hidden=$('fin').hidden=true;$('source').replaceChildren();
     $('verdict').hidden=suite.length>0;$('verdict').textContent=suite.length?'':SEUL;$('verdict').style.opacity='';$('choix').style.opacity='';actualiser();
     zone.hidden=false;zone.style.opacity='';
     const attente=premier?550:0; // le texte arrive quand la croix se pose
@@ -315,6 +319,17 @@ const proposer=async(i,bouton)=>{
   $('choisir').focus({preventScroll:true});
   (neufs[0]||v).scrollIntoView({block:'nearest',behavior:calme.matches?'auto':'smooth'});
   occupe=false};
+// Partie finie : un bouton déroule les paragraphes du passage qui n'ont pas encore été montrés.
+const resteALire=()=>actuel.suite.slice($('texte').children.length-1);
+$('lire').addEventListener('click',async()=>{
+  if(occupe||!actuel.fini)return;
+  occupe=true;
+  await sortir($('fin'));
+  const neufs=resteALire().map(para);
+  $('fin').hidden=true;$('texte').append(...neufs);
+  neufs.forEach((e,k)=>entrer(e,Math.min(k,6)*120));entrer($('source'),200);
+  neufs[0].tabIndex=-1;neufs[0].focus({preventScroll:true});
+  occupe=false});
 // Fin de la partie : le tome et, pour la première fois, le chapitre.
 const terminer=async juste=>{
   await Promise.all([$('choix'),$('verdict')].map(sortir));
@@ -325,6 +340,8 @@ const terminer=async juste=>{
   const rejouer=ligne('span','Cliquez sur la croix de Malte pour rejouer.','rejouer');lignes.push(rejouer);
   actuel.fini=true;actualiser();
   $('source').replaceChildren(...lignes);$('source').hidden=false;
+  $('fin').style.opacity='';$('fin').hidden=!resteALire().length;
+  if(!$('fin').hidden)entrer($('fin'),420);
   $('source').focus({preventScroll:true});
   lignes.forEach((e,i)=>entrer(e,e===rejouer?700:i*140));
   $('source').scrollIntoView({block:'nearest',behavior:calme.matches?'auto':'smooth'})};
