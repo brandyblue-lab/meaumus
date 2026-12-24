@@ -185,7 +185,7 @@ const tirer=async bouton=>{
   $('texte').classList.toggle('long',f[2][0].length>700);
   actualiser();
   zone.hidden=false;zone.style.opacity='';
-  if(bouton===$('encore')){$('tirer').focus({preventScroll:true});scrollTo({top:0,behavior:'instant'})}
+  if(bouton===$('encore')){$('tirer').focus({preventScroll:true});scrollTo({top:0,behavior:'instant'});basculer($('tirer'))} // celui du haut tourne à l'arrivée
   const attente=premier?550:0;
   entrer($('source'),attente);entrer($('texte'),attente+80);entrer($('bas'),attente+180);
   occupe=false};
