@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latine</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eee4d2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1612" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Une phrase latine au hasard, traduite et expliquée mot à mot.">
+<link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="../polices/garamond.css?v=3">
+<link rel="preload" href="../polices/garamond-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../polices/garamond-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="expect" href="#pret" blocking="render">
+<link rel="stylesheet" href="../couleurs.css?v=1">
+<link rel="stylesheet" href="../passage.css?v=3">
+<script src="../passage.js?v=2"></script>
+<style>
+:root{--doux:cubic-bezier(.22,.8,.3,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;scrollbar-gutter:stable}
+main{max-width:calc(38em + 40px);margin:0 auto;padding:clamp(64px,10vh,104px) 20px 64px}
+h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw,40px);line-height:1.05;white-space:nowrap;view-transition-name:titre}
+#tirer{display:block;width:112px;height:112px;margin:0 auto;padding:6px;border:0;border-radius:8px;font:inherit;color:inherit;-webkit-appearance:none;appearance:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tirer svg{display:block;width:100%;height:100%;transition:transform .7s var(--doux);view-transition-name:logo}
+#aide{margin:-14px 0 18px;font-size:20px;line-height:1.4;font-style:italic;color:var(--soft)}
+:focus{outline:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+[hidden]{display:none!important}
+#source{margin:26px 0 14px;font-size:16px;line-height:1.4;color:var(--soft)}
+#phrase,#traduction{margin:0;white-space:pre-line;overflow-wrap:break-word;text-wrap:pretty}
+#phrase{font-weight:500;font-size:calc(clamp(26px,5.2vw,33px)*var(--taille,1));line-height:1.28}
+#traduction{margin-top:.55em;font-style:italic;font-size:calc(clamp(21px,3.9vw,25px)*var(--taille,1));line-height:1.36}
+/* Un mot : rien ne le signale au repos, sinon un trait très pâle. Choisi, il est souligné d'encre ; ceux qui lui répondent dans l'autre langue, d'un trait plus doux. */
+.mot{cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:rgb(var(--trait)/.22);-webkit-tap-highlight-color:transparent;transition:text-decoration-color .3s ease,background-color .3s ease}
+.mot.pair{text-decoration-color:rgb(var(--trait)/.9);background:rgb(var(--trait)/.1)}
+.mot.choisi{text-decoration-color:var(--ink);text-decoration-thickness:2px;background:rgb(var(--trait)/.16)}
+#note{margin:22px 0 0;padding:14px 0 16px;border-block:1px solid rgb(var(--trait)/.28);overflow:hidden}
+#note p{margin:0}
+#note .invite{font-size:17px;font-style:italic;color:var(--soft)}
+#note .tete{font-size:calc(clamp(19px,3vw,21px)*var(--taille,1));line-height:1.35}
+#note .tete b{font-weight:500}
+#note .detail{margin-top:2px;font-size:16px;line-height:1.45;color:var(--soft)}
+#note .etymologie{margin-top:9px;font-size:calc(clamp(18px,2.8vw,20px)*var(--taille,1));line-height:1.48;overflow-wrap:break-word}
+#analyse{margin-top:22px;font-size:calc(clamp(18px,2.8vw,20px)*var(--taille,1));line-height:1.5;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+#analyse h2{margin:0 0 6px;font-size:16px;line-height:1.4;font-weight:400;color:var(--soft)}
+#analyse p{margin:0}#analyse p+p{margin-top:.7em}
+#etat{margin:16px 0 0}
+@media(hover:hover){#tirer:hover svg{transform:rotate(-9deg)}.mot:not(.choisi):hover{text-decoration-color:var(--ink)}}
+.accueil main{min-height:100vh;min-height:100dvh;padding-block:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.accueil #tirer{width:156px;height:156px}
+@media(prefers-reduced-motion:reduce){#tirer svg,.mot{transition:none}}
+</style>
+<script src="../molette.js?v=5"></script>
+<script src="../encre.js?v=1"></script>
+</head>
+<body class="accueil">
+<main>
+<h1><a href="../" lang="">Latine</a></h1>
+<p id="aide">Cliquez sur l’abeille.</p>
+<button id="tirer" type="button" aria-label="Tirer une phrase au hasard">
+<svg viewBox="0 0 1000 1000" aria-hidden="true"><path fill="#0d0c0a" fill-rule="evenodd" d="M513 909l-4 0-7-1-17-8-11-11-4-11-14-22-4-12-7-9-5-11-11-14-5-10-7-8-2-4 1-3 1-1 5 0 6 4 7 8 7 5 28 13 4 3 15 1 12 1 5 0 13-3 6-4 7 0 13-4 34-22 5-2 3 1-23 41-6 8-3 9-5 6-7 11-13 25-7 7-8 14zM705 876l-4 1-2 0-8-4-7-7-5-11-6-7-9-16-9-23-2-9-4-8 2-14 4-12 1-12-6-16-2-16-5-20-5-7-6-15 1-6 4-9 1-4 1-1 2 1 3-1 2-8-1-2-3 0-4 2-1 3-1-7-4-8 1-8 1-6 2-4 3 0 2 2 6 10 5 17 12 17 3 7 6 9 5 15 6 25 4 10 2 7-1 17-2 14-3 14-8 15 0 7 12 26 19 26 2 11-1 3zM302 874l-2 0-2-3-1-7 1-4 4-8 13-16 2-7 5-8 4-12-1-4-5-9-2-11 1-6-5-21-1-29 6-10 2-17 5-7 5-7 1-7 4-12 4-5 4-10 7-12 7-8 4-12 3-2 3 1 0 3-1 7 2 11-3 13 0 10 0 4 4 7-2 8 0 7-2 8-13 20-2 10 1 9-5 10 2 10-1 14 0 14 3 14-1 4-4 2-4 4 0 1 6 3-1 5-7 13-6 6-6 10-8 14zM523 804l-8 0-21-3-16 2-7-1-9-6-11-5-7-6-15-6-9-9-4 0-6 2-8-10-2-3-1-9-12-31 1-4 3-3 3 1 4 4 14 9 7 6 13 4 1 4 3 3 6 1 6-2 13 6 20-1 7 0 8 3 39-2 19-5 17-10 19-5 18-11 2 0 2 1 1 3-6 10-2 15-4 9-6 7-3 10-2 1-4-1-4 1-11 8-9 4-10 6-1 0-3-6-3-1-7 6 3 5 0 1zM496 782l4-4 1-4-10-3-3-5-2 0-2 1-1 5 8 9 3 1zM674 750l8-1 4-3 2-2-2-4-8-4-6 0-4 1-3 3-1 2 0 4 2 4zM499 732l-4 1-16-3-10-5-15 0-10-3-12-2-18-6-10-1-9-4-4-5-5-4-2-2-2-13-4-9-3-12 1-14-2-6 1-2 3-1 12 7 10 2 11 5 13 8 14 1 24 11 20 2 9-2 9-3 5 1 15 3 15 1 23-6 8-1 9-5 9-2 12-9 14-5 12-11 6 0 2 3-7 18-2 11 2 12-5 13-3 4-19 8-14 3-7 4-6 5-4 2-11 3-23 3-10 4-13 0zM516 689l3-3-1-5-3-3-5 0-3 4 1 5 3 2zM803 662l-4 0-4-2-13-14 0-1 5-4-1-3-7 1-25-21-4 0-6 3-4 0-9-5-11-3-14-10-11-3-9-7-10-2-7-3-11-13-8-6-10-11-10-6-4-6-9-10-15-12-12-13-6-7-9-8-2-2 1-3 14-14 13-16 5-1 9 1 5 1 9 4 9 1 14 7 13 0 18 5 2 2 3-2 4-1 10 0 6 2 6 5 8 2 14 8 16 4 2 1 0 4 2 2 4 2 4-2 8 4 31 25 10 10 6 9 2 7 3 8-2 2 0 1 5 2 3 8-3 9-7 14-9 14-9 5-10 0-3 2 1 4 8 9 8 13 0 7zM207 660l-5 1-3-1-3-2 0-4 5-9 7-5 3-6 2-8 0-2-7-5-17-5-8-8-3-5-4-9-3-14 0-7 2-5 8-10 5-5 5-9 16-13 7-9 12-3 5-3 14-14 15-9 16-5 9-4 13-5 18 0 16-3 23-5 14-6 11 2 8 1 10-3 2 0 33 27 1 4-2 3-7 5-5 5-8 2-3 3-7 7-6 9-21 16-4 8-5 6-21 14-6 8-5 4-22 11-7 7-9 5-11 3-10 4-11 2-12 6-13 4-17 14-11 16zM506 659l-10 0-14-6-20-3-13 0-8-3-9 0-12-3-12-4-14-8-16-4-5-3 0-3 4-10 3-18 4-13 0-5-2-8 4-3 4 0 12 13 16 6 13 8 7 2 8 0 15 6 19 3 11 1 10-2 10 1 19-5 32-5 10-4 14-8 9-3 9-5 8-2 3 1 8 19 1 10 3 10 0 9 1 5-2 4-6 4-4 1-20 0-28 14-10 0-18 5-11-1zM579 626l2-2-1-4-4-3-4 0-1 3 1 5 3 2zM504 586l-5 1-11-5-13 2-19-3-5-3-1 1-5-1-7-6-13-1-10-6-21-4-3-1-1-5 5-13 6-6 14-10 5-13 5-4 11-2 9-5 13 7 16 1 11 2 6 0 4-2-3-6-4 0-3-3-1-3 1-6-1-1-3 1-3 9 0-6-2-2-2 0-5 4-1 0-3-4-6-1-1-5-6-1-1-5-1 0-6 2-8-3-4-4-4-2-2-4 2-4-2-2 0-5-2-2-4-1 1-5-5-2 0-4-1-1-4-1-7 3 0-6-5-2 0-6-6-2-2-2-1 1-1 5 2 12-2 3-3 2-21 6-8 3-16 0-15 4-15-1-7 3-18 1-20 3-11-4-25 1-12-1-18-4-16-10-23-6-7-7-9-5-9-1-6-1-21-10-13-11-15-7-10-12-6-12-6-7-4-9-7-6-3-10-5-7-1-6 0-20 4-6 3-10 2-5 21-19 10-3 7-9 8-2 14-2 21-8 5-1 8 3 13-2 19 4 12-1 13 3 2 4 3 1 4-3 13-1 23 9 8 0 8 1 34 16 12 4 2 6 4 3 3 0 4-3 6 3 11 4 20 13 10 4 8 4 10 4 13 12 1 2-1 5-13 24-2 9-2 2-2 0-18-8-6-5-12-1-6-5-10-5-15-4-9-8-4-3-10-1-8-4-34-10-6-4-14-4-8-4-29-2-8-2-7 0-25-4-29 2-15 0-7 1-2 1 0 1 6 4 6 1 8 1 13-4 11 1 4 2 2 11 10-7-1-4 13-1 12 3 11-2 11 3-7 2-1 3 1 5 5 4 6-5 2-6 10 5 11 1 4 2 1 1 0 3-13 12-10 16-5 24-2 1-6-1-6 4 2 2 10 1 4 2 1 3 2 7 4 5 3-2 0-8 2-2 10-1 9-2 6 1 6-1 8-3 7-1 7-5-2-1-6 0-7 2-8 0-12 1-19-3-3-3-3-7 0-5 10-15 13-11 6-8 4-1 8 3 11 7 16 4 7 3 12 9 19 9 0 2-9 6-1 1 1 1 5 1 6-3 23-4 12 6 20 5 5 3 3 4-1 8 1 3 1 2 3 1 2-1 1-5 9-4-2-4 0-1 7-2-3-15 1-4-4-5 5-19 3-2 2-5 6-3-2-5 0-1 7 1 1-1-2-5 0-3 7 0 0-6 6 0 2-6 7 2 1-5 7 3 1-1 1-5 6 0 2-9 2 1 5 6 4-1 8 2 12 0 10 3 18-3 5-3-1-1-3-1-18 0-9 1-11-6-13-4-10 0-9-5-7-9-12-10-5-9-7-7-4-5-2-10 1-12 7-12 2-9 14-10 9-11 17-6 2-2 1-4-1-4-9-10 3-4 0-2-3-2-4 3-6-14-10-13-4-2-6-2-13-7-8-3-6-1-8 1-10 4-9 2-21 7-8-1-4-4-2-7 2-7 4-7 13-2 14 0 10-3 11 3 14-2 4 1 21 10 9 2 6 6 8 4 3 3 8 11 3 8 9 12 11 20 3 2 13 2 10-1 3-2 4-10 7-10 3-8 3 0 3-2 0-3-1-4 7-16 9-4 11-7 9-4 8-5 8-3 19-3 10 2 10-1 31 6 8 4 1 4 0 9-3 4-3 3-5 0-8-4-31-6-9 2-8 0-23 6-19 14-8 12-5 14-4 4-4 6-1 6 1 3 3 1 12 2 9 4 6 6 11 9 3 11 5 6 2 5 3 22-3 9-11 17-16 7-8 6-7 4-8 7-1 2 1 2 6-3 4 4 5-2 3 0 4 5 3 0 3 6 5 1 2 5 5 2 1 5 4 4 0 6 2 3 1 4 6 3 1 4 4 3-1 13 5 5 0 4 4 4 0 5 2 3-2 6 5 3-7 5 2 4-3 4 0 2 2 2 9 0 4 2-4 5 0 5-7 2-1 2 4 5-1 1-4 1-1 1 2 4 0 2-8 0-1 1 3 5-1 1-8 0-3 3-4 2-2 5-7 7-3 6-8 7-6 3-9-6 0 9-4 2-1 6-1 1-5-3 1 12-2 3-3 0 0 2 9 1 14-5 4 0 6 8 10 3 11 8 11 11 3 9 8 11-2 4 4 1-1 3-9 4-18 6-9 5-11 1-7 4-19 3-9 3zM780 572l2-2-3-4-17-7-2 1 1 1 11 10 3 1zM750 554l1-1 1-2-4-6-8-4-12-3-7-8-5-3-28-9-6-4-7-2-6-5-14-3-13-9-11 0-9-2-2 0-3 3 3 3 11 3 14 7 24 6 9 5 7 2 5 4 11 7 14 6 9 1 7 4 11 9zM274 543l16-10 12-3 8-3 10-2 35-17 27-9 2-1 1-3-3-2-2 0-12 6-10 1-14 4-6 4-24 8-8 4-14 5-6 5-16 9-1 4zM512 514l4-3 1-2-3-3-3-4-1 0-5 5-4-2-1 1-3 4 1 1 10 3zM739 470l-8 0-10-3-13-1-9 2-19-4-11 0-13-5-8-1-13 1-10-5-16-3-2-3 0-3 8-13 3-7 2-1 14 1 16-2 5-2 9 4 6-1 11 1 8-1-3-3-6-1-16-2-9 3-1-1-8-3-27-2-4-5 4-8 3-11 12-6 7-6 18-8 20 10 22 3 9 4 12 4 8 4 4 1 12 1 13-2 12 3 13-5 5 0 6-2 14 0 11 3 12-4 18-1 9 1 5 0 7-3 2-2-2-3-7-2-23 3-10 3-12 0-8 2-12-2-2-3 1-6 0-4-3-5-6-7-5-12-10-10-8-4-1-1 0-3 2-2 11-4 38-8 15 1 18-4 21 1 7-4 1-2-3-2-7-2-17 0-9 1-8-2-4 0-19 6-9-1-16 3-7 4-9 2-16 10-1 1 5 1 3 3 6 10 20 20 0 18-2 5-20 0-15-4-11 0-8-2-7 1-13 0-3-1-9-5-9-2-10-2-4-1-1-5 1-3 12-1 11-4 16-8 9-1 6-3 8-2 8-8 4-5-1 0-11 0-9 5-5 4-9 5-13 1-9 4-19 13-18 6-10-1-6 5-6 2-6 4-4 1-3-1-1-1-2-17-4-9-9-12 0-2 19-15 22-10 16-12 13-6 10-3 7-4 14-3 12-5 8-5 8-3-2 9 2 2 2 0 3-2 1-5-1-3-3-2 8-3 18-4 4 1 28-7 16-6 21 3 10-2 8 3 7 0 9 1 10-1 11 0 12 6 12 1 5 1 14 12 9 4 7 5 9 13 3 8 2 33-1 6-4 12-9 17-10 12-24 19-12 13-11 5-6 4-6 3-11 7-14 5-27 12-6 1-7 0-2-5-5-7-12-2-1-2-2-7-1 0-7 10-7 2-2 3 2 2 2 1 6-4 3 1 7 6 8 2 1 3-7 7-5 2-17-1-11 2-13 0zM542 471l2-1-2-8-5-12-5-3-3 2-2 5 4 8 7 7zM435 435l7-4 7-2 3-3 1-2-2-3-3 0-12 3-6 5-1 2 1 3 2 1zM750 434l3-2 0-3-2-2-6-2-13 1-16-3-17 0-4 1-1 1 11 5 27 2 13 2zM298 429l6-3 10 1 17-2 21-1 8-3 1-1-1-1-5-2-7 0-4-2-3 1-2 2-10 2-8-1-17 5-9-1-10 2-3 1 0 2 12 2zM558 428l1-3-1-5-3-2-4 1-2 2 0 4 3 2zM142 391l12-1 14 0 1-1-3-2-12-2-12-4-4 1-6 2-2 2 1 2zM298 384l4-2 3-2-7-1-6 2-6 1-1 0-1 2 1 0zM840 380l0-5-2-5-3-1-3 1-2 4 1 3 5 3zM452 373l3-3-1-4-12-7-6-2-1 1 0 2 9 6 5 6zM532 341l3-1 2-2 1-12 0 0-3 1-5 5-2 4 1 4zM844 333l9-7-1-4-6-1-6 2-3 5 0 2 2 3 2 1zM406 325l-2 1-5-3-11-2-8-8-6-3-8-10-21-11-6-4-14-25-6-6-11-34-4-6-9-8 1-2 0-2-2 0-3 0-9-8-10-5-9-4-4-4-1-1 4-4-1-4 1 0 6-3 4 1 13 5 31 18 5 5 7 14 6 9 2 7 6 7 8 17-1 3 2 1 3 6 6 8 41 24 8 7 12 5 1 3-3 5-8 5zM603 322l-4 1-5-5-7-4-4-5 1-3 18-12 7-6 23-10 10-7 13-15 3-12 10-14 7-20 10-16 15-10 28-11 6-4 5 0 3 5 0 7-10 8-8 3-8 7-7 2-5 6-9 6-9 26-6 12-4 18-11 15-7 5-7 7-7 3-10 8-6 3-7 5-10 3zM906 301l2-9 3-2 7-1 6 5 4-1 0-4-6-8-2-3-4-1-16 13-1 4 2 5 3 2zM725 299l6-3 1-2-2-4-4-2-4 2-3 6 1 3zM554 260l11-13 3-25-3-6-12-7-4-2-2 2 6 26-6 20 2 5 2 1zM452 258l1-3-4-10-1-9 4-11 2-11-1-3-2-1-5 3-4 5-4 8 0 10 6 14 6 8z"/></svg>
+</button>
+<div class="molette"></div>
+<p id="etat" role="status" hidden></p>
+<article id="tirage" hidden>
+<p id="source"></p>
+<p id="phrase" lang=""></p>
+<p id="traduction" lang="fr"></p>
+<div id="note" aria-live="polite"></div>
+<section id="analyse"></section>
+</article>
+</main>
+<script>
+{
+// phrases.json : {mots, fr, phrases}
+//   mots : le lexique de la langue, [vedette, nature, sens, étymologie] ; fr : celui du français, [vedette, nature, étymologie]
+//   phrases : [auteur, œuvre, date, phrase, traduction, [paragraphes d'analyse]]
+//   une phrase = une suite de textes et de mots ; un mot = [écriture, entrée du lexique, numéro partagé avec l'autre langue ou 0, forme grammaticale ?]
+const $=i=>document.getElementById(i),hasard=n=>Math.floor(Math.random()*n);
+const calme=matchMedia('(prefers-reduced-motion: reduce)');
+const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(etapes,{duration:duree,delay:delai,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'}).finished.catch(()=>{});
+const entrer=(e,delai=0)=>{e.style.opacity='';return jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai)};
+let livre=null,chargement=null,courant=-1,occupe=false,choisi=null;
+const vus=new Set();
+const charger=()=>chargement??=fetch('phrases.json?v=2defbdfe').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{livre=l}).catch(e=>{chargement=null;throw e});
+charger().catch(()=>{});
+// Chaque phrase sort une fois avant qu'une autre ne revienne.
+const piocher=()=>{
+  let reste=[...livre.phrases.keys()].filter(k=>!vus.has(k));
+  if(!reste.length){vus.clear();reste=[...livre.phrases.keys()].filter(k=>k!==courant)}
+  return reste[hasard(reste.length)]};
+const creer=(nom,classe,...contenu)=>{const e=document.createElement(nom);if(classe)e.className=classe;e.append(...contenu);return e};
+// *mot* : un mot cité, en italique.
+const ecrire=t=>t.split('*').map((m,k)=>k%2?creer('i','',m):m);
+
+// Les mots.
+const mots=()=>document.querySelectorAll('.mot');
+const poserPhrase=(zone,morceaux,cote)=>zone.replaceChildren(...morceaux.map(m=>{
+  if(typeof m==='string')return m;
+  const e=creer('span','mot',m[0]);
+  e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed','false');
+  e.fiche={cote,entree:m[1],numero:m[2],forme:m[3]};return e}));
+const invite=()=>creer('p','invite','Touchez un mot, dans une langue ou dans l’autre, pour en lire l’étymologie.');
+const fiche=e=>{
+  const {cote,entree,forme}=e.fiche;
+  const [vedette,nature,...reste]=cote==='mots'?livre.mots[entree]:livre.fr[entree],etymologie=reste.pop(),sens=reste[0];
+  const titre=creer('b','',vedette);if(cote==='mots')titre.lang='';
+  const r=[creer('p','tete',titre,...sens?['\u00a0: '+sens]:[])];
+  r.push(creer('p','detail',[nature,forme].filter(Boolean).join(' · ')));
+  r.push(creer('p','etymologie',...ecrire(etymologie)));return r};
+// Change le contenu de la note, qui s'ouvre ou se resserre d'un seul mouvement ; l'analyse, dessous, la suit.
+const remplirNote=contenu=>{
+  const n=$('note'),avant=n.offsetHeight;
+  n.getAnimations().forEach(a=>a.cancel());
+  n.replaceChildren(...contenu);
+  if(calme.matches||!avant)return;
+  n.animate([{height:avant+'px'},{height:n.offsetHeight+'px'}],{duration:420,easing:'cubic-bezier(.3,.1,.2,1)'});
+  [...n.children].forEach((e,k)=>e.animate([{opacity:0},{opacity:1}],{duration:420,delay:60+50*k,easing:'ease-out',fill:'backwards'}))};
+const choisir=e=>{
+  const nouveau=e===choisi?null:e;choisi=nouveau;
+  for(const m of mots()){
+    const oui=m===nouveau;m.classList.toggle('choisi',oui);m.setAttribute('aria-pressed',oui);
+    m.classList.toggle('pair',!oui&&!!nouveau&&nouveau.fiche.numero>0&&m.fiche.numero===nouveau.fiche.numero)}
+  remplirNote(nouveau?fiche(nouveau):[invite()]);
+  // La note doit se voir : si elle tombe sous l'écran, la page monte juste ce qu'il faut, et passe au-dessus de la molette, sans chasser le mot touché.
+  if(nouveau){const bas=$('note').getBoundingClientRect().bottom-innerHeight+96,marge=nouveau.getBoundingClientRect().top-16;
+    if(bas>0&&marge>0)scrollBy({top:Math.min(bas,marge),behavior:calme.matches?'auto':'smooth'})}};
+$('tirage').addEventListener('click',ev=>{const e=ev.target.closest('.mot');if(e)choisir(e)});
+$('tirage').addEventListener('keydown',ev=>{const e=ev.target.closest('.mot');if(e&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();choisir(e)}});
+
+const quitterAccueil=()=>{
+  const m=[document.querySelector('h1'),$('tirer')],a=$('aide'),ra=a.getBoundingClientRect(),avant=m.map(e=>e.getBoundingClientRect());
+  Object.assign(a.style,{position:'fixed',margin:0,left:ra.left+'px',top:ra.top+'px',width:ra.width+'px',opacity:0});
+  jouer(a,[{opacity:1},{opacity:0}],250).then(()=>{a.hidden=true});
+  document.body.classList.remove('accueil');scrollTo(0,0);
+  m.forEach((e,i)=>{const r=e.getBoundingClientRect(),k=avant[i].width/r.width;
+    e.style.transformOrigin='0 0';
+    jouer(e,[{transform:`translate(${avant[i].left-r.left}px,${avant[i].top-r.top}px) scale(${i?k:1})`},{transform:'none'}],1100).then(()=>{e.style.transformOrigin=''})})};
+// Le tampon : il se lève, s'abat, et reste.
+const tamponner=()=>jouer($('tirer').firstElementChild,[
+  {transform:'none',opacity:1},{transform:'scale(1.16) rotate(-7deg)',opacity:.55,offset:.42},{transform:'scale(.93)',opacity:1,offset:.66},{transform:'none',opacity:1}],760);
+const tirer=async()=>{
+  if(occupe)return;occupe=true;
+  if(!livre){ // clic avant la fin du chargement : on attend, avec un mot si c'est long
+    const lent=setTimeout(()=>{$('etat').textContent='Un instant…';$('etat').hidden=false},500);
+    try{await charger();$('etat').hidden=true}
+    catch{$('etat').textContent='Les phrases n’ont pas pu être chargées. Cliquez de nouveau.';$('etat').hidden=false;occupe=false;return}
+    finally{clearTimeout(lent)}}
+  const premier=document.body.classList.contains('accueil'),zone=$('tirage');
+  tamponner();
+  if(premier)quitterAccueil();else await encre.effacer(zone);
+  courant=piocher();vus.add(courant);choisi=null;
+  const [auteur,oeuvre,date,phrase,traduction,analyse]=livre.phrases[courant];
+  $('source').textContent=[auteur,oeuvre,date].join(' · ');
+  poserPhrase($('phrase'),phrase,'mots');poserPhrase($('traduction'),traduction,'fr');
+  $('note').replaceChildren(invite());
+  $('analyse').replaceChildren(creer('h2','','Sur la traduction'),...analyse.map(t=>creer('p','',...ecrire(t))));
+  zone.hidden=false;zone.style.opacity='';
+  // La phrase, sa traduction, puis la note et l'analyse, qui se déploient dessous.
+  encre.paraitre([$('source'),$('phrase'),$('traduction'),$('note'),...$('analyse').children],{delai:premier?550:0,pas:190});
+  occupe=false};
+$('tirer').addEventListener('click',tirer);
+// Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
+passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;
+  entrer($('aide'),120);jouer($('tirer'),[{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'scale(.95)',offset:.7},{opacity:1,transform:'none'}],700,200)});
+}
+</script>
+<i id="pret" hidden></i>
+</body>
+</html>
