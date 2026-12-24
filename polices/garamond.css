@@ -2,3 +2,9 @@
 @font-face{font-family:"EB Garamond";font-weight:400;font-style:normal;font-display:block;src:url(garamond-400-normal.woff2) format("woff2")}
 @font-face{font-family:"EB Garamond";font-weight:500;font-style:normal;font-display:block;src:url(garamond-500-normal.woff2) format("woff2")}
 @font-face{font-family:"EB Garamond";font-weight:400;font-style:italic;font-display:block;src:url(garamond-400-italic.woff2) format("woff2")}
+/* Le grec et la flèche →, chargés seulement par les pages qui en montrent. */
+@font-face{font-family:"EB Garamond";font-weight:400;font-style:normal;font-display:block;src:url(garamond-400-normal-greek.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:"EB Garamond";font-weight:400;font-style:normal;font-display:block;src:url(garamond-400-normal-greek-ext.woff2) format("woff2");unicode-range:U+1F00-1FFF}
+@font-face{font-family:"EB Garamond";font-weight:400;font-style:italic;font-display:block;src:url(garamond-400-italic-greek.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:"EB Garamond";font-weight:400;font-style:italic;font-display:block;src:url(garamond-400-italic-greek-ext.woff2) format("woff2");unicode-range:U+1F00-1FFF}
+@font-face{font-family:"EB Garamond";font-weight:400;font-style:normal;font-display:block;src:url(garamond-400-normal-signes.woff2) format("woff2");unicode-range:U+2192}
