@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Un jeu de lecture : on tire au hasard un paragraphe dans douze livres de Pascal Quignard, en cliquant sur une croix de Malte, d'abord seule au centre de l'écran. On choisit le tome dont il vient ; à chaque erreur, la suite du passage s'affiche. Après trois essais, le tome et le chapitre sont révélés. Un petit i en haut à droite donne la liste des tomes. Page beige minimaliste, texte noir en Garamond. Devinette littéraire, tirage au sort de citations, Dernier Royaume.">
 <link rel="stylesheet" href="../polices/garamond.css">
 <style>
-:root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--doux:cubic-bezier(.22,.8,.3,1)}
+:root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--rouge:#a5281c;--doux:cubic-bezier(.22,.8,.3,1)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;scrollbar-gutter:stable}
 main{max-width:calc(38em + 40px);margin:0 auto;padding:clamp(36px,12vh,120px) 20px 64px}
@@ -17,14 +17,27 @@ button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radiu
 #tirer{display:block;width:84px;height:84px;min-height:0;padding:8px;margin-left:-8px;border:0;border-radius:50%;background:none;transition:opacity .4s}
 #tirer svg{display:block;width:100%;height:100%;transition:transform .7s var(--doux)}
 #tirer[aria-disabled=true]{opacity:.22;cursor:default}
-#choix,#tomes{display:flex;flex-wrap:wrap;gap:10px}
-#tomes{margin-top:16px;gap:10px 8px}
+#choix{display:flex;flex-wrap:wrap;gap:10px}
 #verdict{margin:0 0 16px;font-size:18px;line-height:1.4;color:var(--soft)}
-#choix button,#tomes button{position:relative;background:none;border:1px solid rgb(77 70 59/.35);border-radius:4px;padding:4px 12px;min-height:36px;font-size:16px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
-#choix button::after,#tomes button::after{content:'';position:absolute;inset:-5px}
-@media(hover:hover){#tirer:not([aria-disabled=true]):hover svg{transform:rotate(45deg)}#choix button:hover,#tomes button:hover{color:var(--ink);border-color:var(--ink);background:rgb(77 70 59/.07)}}
-#choix button:active,#tomes button:active{transform:scale(.97)}
-#choix button[aria-expanded=true]{color:var(--ink);border-color:var(--ink)}
+#verdict b{font-weight:400;color:var(--rouge)}
+/* Le choix du tome : un voile qui floute la page, et les tomes qui se déploient depuis le centre. */
+#tomes{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overscroll-behavior:contain}
+#tomes::backdrop{background:none}
+#voile,#coup{position:fixed;inset:0}
+#voile{background:rgb(238 228 210/.62);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+#coup{background:radial-gradient(circle,rgb(165 40 28/.18),rgb(165 40 28/.62));opacity:0;pointer-events:none}
+#cadre{position:relative;min-height:100%;padding:28px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+#question{font-size:24px;line-height:1.25}
+#liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,400px)}
+@media(min-width:700px){#liste{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:640px}}
+#liste button{min-height:52px;padding:6px 8px;background:var(--bg);border:1px solid rgb(77 70 59/.45);font-size:17px;line-height:1.2;font-style:italic;color:var(--ink);transition:background-color .2s,color .2s,border-color .2s}
+#liste .faux{background:var(--rouge);border-color:var(--rouge);color:#fff8ec}
+#liste .juste{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#masquer{background:none;border:0;padding:8px 16px;font-size:17px;font-style:italic;color:var(--soft);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#choix button{position:relative;background:none;border:1px solid rgb(77 70 59/.35);border-radius:4px;padding:4px 12px;min-height:36px;font-size:16px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
+#choix button::after{content:'';position:absolute;inset:-5px}
+@media(hover:hover){#tirer:not([aria-disabled=true]):hover svg{transform:rotate(45deg)}#liste button:not(.faux,.juste):hover{border-color:var(--ink);background:#e4d8c2}#masquer:hover{color:var(--ink)}#choix button:hover{color:var(--ink);border-color:var(--ink);background:rgb(77 70 59/.07)}}
+#choix button:active,#liste button:active{transform:scale(.97)}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
 #texte{margin:28px 0 24px;font-size:clamp(20px,3.4vw,24px);line-height:1.5;white-space:pre-line;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
@@ -50,17 +63,24 @@ dialog li::marker{color:var(--soft);font-style:normal;font-size:15px}
 dialog .mention{padding-top:16px;border-top:1px solid rgb(77 70 59/.25);font-size:15px;line-height:1.45;color:var(--soft);text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 #fermer{position:absolute;top:14px;right:14px}
 #aide{margin:-14px 0 18px;font-size:20px;line-height:1.4;font-style:italic;color:var(--soft);overflow:hidden}
+/* Le titre passe de l'accueil du site au jeu sans coupure, là où le navigateur le permet. */
+@view-transition{navigation:auto}
+h1{view-transition-name:titre}
 .accueil main{min-height:100vh;min-height:100dvh;padding-block:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .accueil #tirer{margin:0}
 .accueil #aide{margin-bottom:26px}
 #etat{margin:16px 0 0}
-@media(prefers-reduced-motion:reduce){button,#tirer svg{transition:none}#choix button:active,#tomes button:active{transform:none}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}button,#tirer svg,#liste button{transition:none}#choix button:active,#liste button:active{transform:none}}
 #entree{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #entree label{flex-basis:100%;font-size:20px;font-style:italic;color:var(--soft)}
 #entree input{font:inherit;font-size:19px;width:15em;max-width:100%;min-height:48px;padding:8px 14px;border:1px solid rgb(77 70 59/.5);border-radius:4px;background:none;color:var(--ink)}
 #entree input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #entree button{-webkit-appearance:none;appearance:none;background:none;border-width:1px;color:var(--ink)}
-#entree button:disabled{opacity:.5}
+#entree button{min-width:7em}
+#entree button:disabled{color:var(--soft);border-color:rgb(77 70 59/.4)}
+#entree input{transition:border-color .25s,background-color .25s}
+#entree.refus input{border-color:var(--rouge);background:rgb(165 40 28/.08)}
+#refus{color:var(--rouge)}
 #entree p{flex-basis:100%;margin:4px 0 0;min-height:1.55em}
 #retour{position:absolute;top:12px;left:20px;line-height:44px;color:var(--soft);font-style:italic;text-decoration:none}
 #retour:hover{color:var(--ink)}
@@ -88,13 +108,21 @@ dialog .mention{padding-top:16px;border-top:1px solid rgb(77 70 59/.25);font-siz
 <div id="texte"></div>
 <p id="verdict" hidden></p>
 <div id="choix">
-<button id="choisir" type="button" aria-expanded="false" aria-controls="tomes">Choisir un tome</button>
+<button id="choisir" type="button" aria-haspopup="dialog">Choisir un tome</button>
 </div>
-<div id="tomes" role="group" aria-label="Les tomes du Dernier Royaume" hidden></div>
 <p id="source" tabindex="-1" hidden></p>
 </section>
 </main>
 <button id="info" type="button" aria-label="Informations" aria-haspopup="dialog"><span aria-hidden="true">i</span></button>
+<dialog id="tomes" tabindex="-1" aria-labelledby="question">
+<div id="voile"></div>
+<div id="cadre">
+<p id="question">De quel tome vient ce passage ?</p>
+<div id="liste"></div>
+<button id="masquer" type="button">Masquer pour relire le passage</button>
+</div>
+<div id="coup"></div>
+</dialog>
 <dialog id="infos" tabindex="-1" aria-labelledby="infos-titre">
 <button id="fermer" type="button" aria-label="Fermer"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="1.3"/></svg></button>
 <p id="infos-titre">Les 12 tomes du <i>Dernier Royaume</i> de Pascal Quignard sont :</p>
@@ -142,16 +170,25 @@ const ouvrir=async mdp=>{
 const memoire={lire(){try{return localStorage.getItem('whichdr')}catch{return null}},
   ecrire(m){try{m?localStorage.setItem('whichdr',m):localStorage.removeItem('whichdr')}catch{}}};
 const entrerAvec=async mdp=>{
-  const bouton=$('entree').querySelector('button');bouton.disabled=true;$('refus').textContent='Ouverture…';
+  const f=$('entree'),bouton=f.querySelector('button');bouton.disabled=true;bouton.textContent='Ouverture…';$('refus').textContent='';f.classList.remove('refus');
   try{
     await ouvrir(mdp);memoire.ecrire(mdp);
-    $('entree').hidden=true;$('aide').hidden=false;$('tirer').hidden=false;
     preparer();
+    // Le formulaire s'efface, le titre glisse à sa place, puis la croix arrive en tournant.
+    const h=document.querySelector('h1');
+    if(!f.hidden){document.activeElement?.blur();await sortir(f)}
+    const avant=h.getBoundingClientRect().top;
+    f.hidden=true;$('aide').hidden=false;$('tirer').hidden=false;
+    jouer(h,[{transform:`translateY(${avant-h.getBoundingClientRect().top}px)`},{transform:'none'}],800);
+    entrer($('aide'),260);
+    jouer($('tirer'),[{opacity:0,transform:'scale(.3) rotate(-180deg)'},{opacity:1,transform:'none'}],1000,320);
   }catch(e){
+    if(f.hidden){f.hidden=false;f.style.opacity='';entrer(f,0)}
     if(!self.crypto?.subtle)$('refus').textContent='Ouvrez cette page avec une adresse en https.';
-    else if(e.name==='OperationError'){memoire.ecrire(null);$('refus').textContent='Ce n’est pas le bon mot de passe.';$('mdp').select()}
+    else if(e.name==='OperationError'){memoire.ecrire(null);$('refus').textContent='Ce n’est pas le bon mot de passe.';f.classList.add('refus');secouer($('mdp'));$('mdp').select()}
     else $('refus').textContent='Les livres n’ont pas pu être chargés. Réessayez.'}
-  bouton.disabled=false};
+  bouton.disabled=false;bouton.textContent='Entrer'};
+$('mdp').addEventListener('input',()=>{$('entree').classList.remove('refus');$('refus').textContent=''});
 // Le texte est inséré comme du texte ; seules les balises <i> deviennent des italiques.
 const composer=t=>{
   const f=document.createDocumentFragment();
@@ -161,7 +198,9 @@ const composer=t=>{
 const preparer=()=>{suivant=hasard(LIVRES.length);charger(suivant).catch(()=>{})};
 $('entree').addEventListener('submit',e=>{e.preventDefault();entrerAvec($('mdp').value.trim().toLowerCase())});
 telecharger().catch(()=>{});
-const connu=memoire.lire();if(connu){$('mdp').value=connu;entrerAvec(connu)}
+const connu=memoire.lire();if(connu){$('entree').hidden=true;$('mdp').value=connu;
+  const lent=setTimeout(()=>{$('etat').textContent='Les livres s’ouvrent…';$('etat').hidden=false},700);
+  entrerAvec(connu).then(()=>{clearTimeout(lent);$('etat').hidden=true})}else entrer($('entree'),120);
 // Au premier clic, l'accueil centré devient la page de lecture : on mesure avant et après, puis on fait glisser.
 const quitterAccueil=()=>{
   const m=[document.querySelector('h1'),$('tirer')],a=$('aide'),ra=a.getBoundingClientRect(),avant=m.map(e=>e.getBoundingClientRect());
@@ -183,12 +222,30 @@ const ESSAIS=3; // au troisième mauvais choix, la réponse s'affiche
 const nommer=(c,t)=>c+(t?' : '+t:'');
 const para=t=>{const p=document.createElement('p');p.append(composer(t));return p};
 const enCours=()=>actuel&&!actuel.fini;
-const replier=()=>{$('tomes').hidden=true;$('choisir').setAttribute('aria-expanded',false)};
+const pause=ms=>new Promise(f=>setTimeout(f,ms));
+const secouer=e=>jouer(e,[0,-9,8,-6,5,-3,0].map(x=>({transform:`translateX(${x}px)`})),420);
+// Trajet d'un bouton depuis le centre de l'écran jusqu'à sa place.
+const duCentre=b=>{const c=b.getBoundingClientRect();
+  return `translate(${innerWidth/2-c.left-c.width/2}px,${innerHeight/2-c.top-c.height/2}px) scale(.35)`};
+const deployer=()=>{
+  $('tomes').showModal();$('tomes').focus();$('tomes').scrollTop=0;
+  jouer($('voile'),[{opacity:0},{opacity:1}],380);
+  const l=[...$('liste').children],d=l.map(duCentre); // toutes les mesures d'abord, puis les animations
+  l.forEach((b,k)=>jouer(b,[{opacity:0,transform:d[k]},{opacity:1,offset:.45},{opacity:1,transform:'none'}],620,k*22));
+  entrer($('question'),180);entrer($('masquer'),420)};
+const replier=async()=>{
+  if(!$('tomes').open)return;
+  const l=[...$('liste').children],d=l.map(duCentre),finir=(e,etapes,duree)=>calme.matches?null:e.animate(etapes,{duration:duree,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'});
+  const a=[...l.map((b,k)=>finir(b,[{opacity:1,transform:'none'},{opacity:0,transform:d[k]}],260)),
+    finir($('question'),[{opacity:1},{opacity:0}],180),finir($('masquer'),[{opacity:1},{opacity:0}],180),
+    finir($('voile'),[{opacity:1},{opacity:0}],340)].filter(Boolean);
+  await Promise.all(a.map(x=>x.finished.catch(()=>{})));
+  $('tomes').close();a.forEach(x=>x.cancel())};
 const actualiser=()=>{$('choix').hidden=actuel.fini;$('tirer').setAttribute('aria-disabled',actuel.fini?'false':'true')};
 $('tirer').addEventListener('click',async()=>{
   if(occupe)return;
   if(enCours()){ // une partie se termine avant d'en ouvrir une autre
-    const b=$('tomes').hidden?$('choisir'):$('tomes');
+    const b=$('choisir');
     jouer(b,[{transform:'none'},{transform:'scale(1.03)'},{transform:'none'}],450);return}
   occupe=true;
   const premier=document.body.classList.contains('accueil');
@@ -204,7 +261,7 @@ $('tirer').addEventListener('click',async()=>{
     $('texte').replaceChildren(para(texte));
     $('texte').classList.toggle('long',texte.length>700);
     $('source').hidden=true;$('source').replaceChildren();
-    $('verdict').hidden=true;$('choix').style.opacity='';replier();actualiser();
+    $('verdict').hidden=true;$('choix').style.opacity='';actualiser();
     zone.hidden=false;zone.style.opacity='';
     const attente=premier?550:0; // le texte arrive quand la croix se pose
     entrer($('texte'),attente);entrer($('choix'),attente+140);
@@ -217,29 +274,37 @@ $('tirer').addEventListener('click',async()=>{
   clearTimeout(lent);occupe=false;
 });
 $('choisir').addEventListener('click',()=>{
-  if(occupe||actuel.fini)return;
-  if(!$('tomes').hidden){replier();return}
-  $('tomes').replaceChildren(...TOMES.filter(i=>!actuel.erreurs.includes(i)).map(i=>{
+  if(occupe||actuel.fini||$('tomes').open)return;
+  $('liste').replaceChildren(...TOMES.filter(i=>!actuel.erreurs.includes(i)).map(i=>{
     const b=document.createElement('button');b.type='button';b.textContent=LIVRES[i];
-    b.addEventListener('click',()=>proposer(i));return b}));
-  $('tomes').style.opacity='';$('tomes').hidden=false;$('choisir').setAttribute('aria-expanded',true);
-  entrer($('tomes'),0);
-  $('tomes').scrollIntoView({block:'nearest',behavior:calme.matches?'auto':'smooth'});
+    b.addEventListener('click',()=>proposer(i,b));return b}));
+  deployer();
 });
-const proposer=async i=>{
+// Masquer les tomes pour relire : par le bouton, un appui à côté ou la touche Échap.
+const masquer=async()=>{if(occupe)return;occupe=true;await replier();$('choisir').focus({preventScroll:true});occupe=false};
+$('masquer').addEventListener('click',masquer);
+$('cadre').addEventListener('click',e=>{if(e.target===$('cadre'))masquer()});
+$('tomes').addEventListener('cancel',e=>{e.preventDefault();masquer()});
+const proposer=async(i,bouton)=>{
   if(occupe||actuel.fini)return;
   occupe=true;
   const juste=i===actuel.n;
-  if(!juste)actuel.erreurs.push(i);
+  bouton.classList.add(juste?'juste':'faux');
+  if(juste){jouer(bouton,[{transform:'none'},{transform:'scale(1.08)'},{transform:'none'}],450);await pause(520)}
+  else{ // le coup de rouge
+    actuel.erreurs.push(i);
+    jouer($('coup'),[{opacity:0},{opacity:1,offset:.18},{opacity:0}],620);secouer(bouton);
+    navigator.vibrate?.(60);await pause(640)}
+  await replier();
   if(juste||actuel.erreurs.length===ESSAIS){await terminer(juste);occupe=false;return}
-  await Promise.all([sortir($('tomes')),sortir($('choix'))]);replier();
+  await sortir($('choix'));
   // Mauvais tome : la suite du passage sert d'indice.
   const suite=actuel.suite[actuel.erreurs.length-1],v=$('verdict'),neufs=[],reste=ESSAIS-actuel.erreurs.length;
   if(suite){
     if(suite[1]){const e=para('*');e.className='etoile';neufs.push(e)}
     neufs.push(para(suite[0]));$('texte').append(...neufs)}
-  const t=document.createElement('i');t.textContent=LIVRES[i];
-  v.replaceChildren('Ce n’est pas ',t,suite?'. Voici la suite. ':'. Le tome s’arrête ici. ',reste>1?`Encore ${reste} essais.`:'Dernier essai.');
+  const t=document.createElement('i'),non=document.createElement('b');t.textContent=LIVRES[i];non.append('Ce n’est pas ',t,'.');
+  v.replaceChildren(non,suite?' Voici la suite. ':' Le tome s’arrête ici. ',reste>1?`Encore ${reste} essais.`:'Dernier essai.');
   v.hidden=false;
   [...neufs,v,$('choix')].forEach((e,k)=>entrer(e,k*120));
   $('choisir').focus({preventScroll:true});
@@ -247,8 +312,8 @@ const proposer=async i=>{
   occupe=false};
 // Fin de la partie : le tome et, pour la première fois, le chapitre.
 const terminer=async juste=>{
-  await Promise.all([$('tomes'),$('choix'),$('verdict')].map(sortir));
-  replier();$('verdict').hidden=true;$('verdict').style.opacity='';
+  await Promise.all([$('choix'),$('verdict')].map(sortir));
+  $('verdict').hidden=true;$('verdict').style.opacity='';
   const ligne=(balise,texte,classe)=>{const e=document.createElement(balise);e.textContent=texte;if(classe)e.className=classe;return e};
   const vues=Math.min(actuel.erreurs.length,ESSAIS-1);
   const lignes=[ligne('span',juste?['Trouvé du premier coup :','Trouvé au deuxième essai :','Trouvé au troisième essai :'][actuel.erreurs.length]:'Trois erreurs. C’était :','bilan'),
