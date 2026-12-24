@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Empereurs</title>
+<meta name="theme-color" content="#eee4d2">
+<meta name="description" content="La vie d’un empereur romain, au hasard.">
+<link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="../polices/garamond.css">
+<link rel="preload" href="../polices/garamond-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../polices/garamond-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="expect" href="#pret" blocking="render">
+<link rel="stylesheet" href="../passage.css?v=2">
+<script src="../passage.js?v=2"></script>
+<style>
+:root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--doux:cubic-bezier(.22,.8,.3,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;scrollbar-gutter:stable}
+main{max-width:calc(38em + 40px);margin:0 auto;padding:clamp(64px,10vh,104px) 20px 64px}
+h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw,40px);line-height:1.05;view-transition-name:titre}
+button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tirer{display:block;width:104px;height:104px;margin:0 auto;padding:8px;border:0;border-radius:50%;perspective:600px}
+#tirer svg{display:block;width:100%;height:100%;transition:transform .7s var(--doux);view-transition-name:logo}
+#aide{margin:-14px 0 18px;font-size:20px;line-height:1.4;font-style:italic;color:var(--soft)}
+:focus{outline:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+sup{font-size:.62em;line-height:0}
+/* Le filtre : une petite glissière, un jeton d'encre quand l'Orient est compris. */
+#filtre{display:flex;align-items:center;gap:10px;width:fit-content;min-height:44px;margin:10px auto 0;padding:4px 6px;font-size:17px;line-height:1.3;font-style:italic;color:var(--soft);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#orient{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:34px;height:18px;margin:0;border:1px solid rgb(77 70 59/.65);border-radius:9px;background:none;cursor:pointer;transition:border-color .25s,background-color .25s}
+#orient::before{content:'';position:absolute;top:3px;left:3px;width:10px;height:10px;border:1px solid var(--soft);border-radius:50%;transition:transform .35s var(--doux),background-color .25s,border-color .25s}
+#orient:checked{border-color:var(--ink);background:rgb(77 70 59/.12)}
+#orient:checked::before{transform:translateX(16px);background:var(--ink);border-color:var(--ink)}
+#orient:checked+span{color:var(--ink)}
+#filtre span{transition:color .25s}
+#tirage{margin-top:22px}
+#nom{margin:0;font-weight:500;font-size:clamp(28px,5.4vw,34px);line-height:1.15;text-wrap:balance}
+#source{margin:6px 0 16px;font-size:16px;line-height:1.4;color:var(--soft)}
+#texte{font-size:calc(clamp(19px,3vw,21px)*var(--taille,1));line-height:1.5;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+#texte p{margin:0}#texte p+p{margin-top:.7em}
+#etat{margin:16px 0 0}
+@media(hover:hover){#tirer:hover svg{transform:rotate(-10deg)}#filtre:hover span{color:var(--ink)}}
+.accueil main{min-height:100vh;min-height:100dvh;padding-block:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.accueil #tirer{width:148px;height:148px}
+.accueil #filtre{margin-top:18px}
+@media(prefers-reduced-motion:reduce){#tirer svg,#orient,#orient::before,#filtre span{transition:none}}
+</style>
+<script src="../molette.js?v=5"></script>
+</head>
+<body class="accueil">
+<main>
+<h1><a href="../">Empereurs</a></h1>
+<p id="aide">Cliquez sur la pièce.</p>
+<button id="tirer" type="button" aria-label="Tirer un empereur au hasard">
+<svg viewBox="0 0 1000 1000" aria-hidden="true"><path fill="#0d0c0a" fill-rule="evenodd" d="M519 969l-5 0-30-2-10 2-19-2-10 3-13-4-11-1-15-5-26-2-11-4-8-4-13-1-20-6-16-8-20-5-8-8-10-8-4-2-9-3-10-7-7-4-8-8-8-5-7-7-9-6-17-17-13-14-12-10-5-7-2-10-3-6-15-10-5-7-8-7-4-8-8-8-12-20-12-13-8-14-13-29-13-17-2-5-3-12-5-9-2-11-5-9-2-13-7-20-4-13 2-14 1-3-3-7 1-9-1-4-2-1 0-7-4-18 0-9 0-7 2-16 0-9 3-1 2-4-1-5-5-3 1-6 1-14 6-18 1-20 2-12 5-14 0-12 6-20 4-14-1-11 6-14 3-16 5-7 9-23 6-13 1-8 6-12 8-8 13-19 11-12 14-13 5-8 6-7 10-8 7-9 22-13 14-13 7-5 9-7 8-4 5-5 12-7 7-3 12-6 11-3 19-7 10-6 11-2 6-3 20-8 11-6 9-1 6-3 9 0 11-3 11-5 6-1 7 1 11 0 10-1 10-3 13 1 15-4 11-1 10 1 15-2 22 7 9 10 4 5 3 0 1-1 1-2-2-9 1-3 5 2 26 6 6 2 10 1 8 3 8 3 10 5 14 0 6 1 19 12 11 4 13 8 20 6 13 3 22 13 11 9 14 7 11 4 10 10 12 5 17 14 13 5 20 17 6 8 11 7 5 8 15 11 2 2 0 7 2 3 9 8 10 8 4 13 13 15 2 6 3 13 15 25 6 9 6 12 1 14 7 19 5 20 10 20 7 20 2 22 0 13 3 11 0 6-3 1-4 2-2 2-1 4 1 3 2 2 5 1 2-2 2 1 1 30 2 9-3 16 1 27-1 9-3 9-2 12-5 16-5 10-2 13-5 12-2 12-11 16-10 24-14 17-3 6-3 8-11 16-21 26-3 4-8 7-5 10-5 6-15 11-6 10-7 8-7 5-12 13-2-4-3-7-3-1-1 1-2 4 0 5 3 3 5 2-4 4-16 11-10 9-8 5-12 11-7 4-8 2-7 7-8 4-14 9-2 0-1-2-4-1-2 2 0 2-1 2-6 4-24 12-1-1 2-1 0-3-2-4-5-2-5 1-1 2 2 4 10 4-8 3-15 3-20 7-15 3-12 5-10-2-10 2-8 2-29 3-9 2zM504 939l4-2 3-4 2-3-1-4-2-3-4-3-4-1-3 0-4 1-4 2-2 3 0 4 6 8 4 1zM456 936l4-1 2-4 1-3-1-6-3-3-4-2-3 0-3 1-7 4-1 3 0 4 4 3 5 4zM552 935l6-4 1-3 0-4-2-4-6-5-2-1-4 1-4 3-3 4 0 4 1 4 2 4 3 1 5 1zM599 928l3-3 3-3 2-6-2-4-4-4-7-2-4 0-3 3-1 12 2 4 3 3 4 1zM411 928l3-3 2-4 0-2-1-4-5-6-4 0-4 2-2 1-2 4 0 8 2 2 4 2 4 1zM644 917l2-2 3-5 1-8-1-5-2-3-3-2-5 0-3 3-4 6-1 5 2 4 5 5 2 2zM362 917l7-8 1-5-5-11-3-1-3-1-4 2-3 3-2 4-1 5 2 5 5 6 3 1zM686 899l4-1 2-3 4-5 2-4-2-4-2-3-4-2-4 0-9 7-2 2 0 3 1 3 4 5 2 2zM316 899l9-6 1-4-1-5-3-4-7-2-4 1-3 2-3 7 1 4 3 4 3 2zM465 888l10-2 10 0 7-2 13-2 14-4 9 1 18-7 12-2 23-20 4-5 1-5-1-6-4-9-8-6-5-9-14-15-6-13 0-10 2-33 6-10 9-7 7-4-1-2-22-11-14-15-12-8-7-6-8-5-7-10-6-5-1-2-1-6-1-6-1-7-4-10-2-14-3-7 0-4 3-4 3-1 2 0 3 4 6 22 1 10 14 21 9 9 9 6 7 9 11 5 9 7 10 12 3 4 13 6 5 7 14 3 7 3 5 1 12 0 21-4 7-4 8-2 8-6 6-7 4-10 3-21 0-4-4-8-13-16-1-4 1-3 2-3 11-4 6-6 3-6 0-8-8-9-10-7-7-1-14 2-7 0-6-3-1-4 2-3 3-2 23-4 11 2 15-1 10-9-1-3-10-7-12-14-2-5-1-9-5-3-9-3-6-5-1-4 1-5 5-7 5-4 7-5 4 0 2 1 0 4-4 10 1 4 4 4 7 3 4 4 8 1 13-3 5-2 4-7 1-4-2-11-8-18-7-7-8-6-4-9-6-8-6-15-7-7-5-9-3-8 1 0 5 0 4-2 1-4-1-2-5 0-6 4-3-4-4 8-6 4-3-1-7-3-10-3-7 0-9-2-7 1-10 4-18 10-5-1-3-2 0-3 2-5 16-13 16-9 6-2 6-1 7 2 7 0 9 3 4 2 3 7 3 4 3 0 2-5 3 1 1-1 2-8 5-9 1-3-2-8-5-13-2-8-4-8 1-6-7-7-11-8-8-3-10-1-1-2 1-3 9-5 11-11 2-2 4-12 3-11-3-1-7 2-1-3-3-1-1 2 1 1 2 1-1 2-5 1-6 0-14-14-11-5-9-11-17-12-10-5-30-7-9-5-11-4-39-3-10 3-16 2-10 2-14 6-10 7-9 2-27 14-25 19-4 6-10 10-4 7-7 6-9 11-16 32-5 6-3 10-5 12-9 12-6 15-1 17-3 8 1 14-1 14-5 20 1 7-1 7 3 21-2 12 1 4 3 6 1 7-1 2-7 8-5 12-2 3-8 3-2 3-8 20 0 7 4 10 1 8 3 7 0 9 2 9-4 9-2 8-4 9-4 10 0 6 0 1 3 0 7-4 5-12 6-7 7-14 3-15-4-11 0-14-3-9-1-8 2-5 9-7 8-12 2-2 2 0 2 3 5 13-3 8 1 15-3 24 3 15 1 5 8 13 7 16 4 14-1 8 1 12-3 7-3 17-5 10-1 6-3 10 0 4 3 2 4-2 5-14 3-13 6-9 12-27-1-10 0-8-3-11-5-11-9-17-2-5-1-8 0-9 0-6 1-10 1-1 3 1 16 17 13 8 9 3 10 8 9 9 8 4 11 17 3 10 3 8 4 22-2 10 0 20-3 10-1 8-4 16-6 17-6 10-2 9-13 20-1 16 3 4 8 6 10 10 14 11 18 6 9 4 17 3 6 2zM734 876l4-2 2-4 1-6-1-6-2-3-3-2-6 0-4 1-4 2-3 4-1 5 1 4 2 3 4 3 6 2zM280 873l3-2 1-3 0-5-3-5-3-3-3-1-6 2-3 3-2 5 0 5 3 2 4 2zM770 848l4-3 2-4 0-11-2-4-2-2-3-1-4 1-7 5-1 2 0 4 2 5 3 5 4 3zM240 844l6-5 1-4 0-4-2-3-3-2-10-2-3 1-3 4-1 3 1 4 2 4 4 3 4 2zM505 836l-5 1-4-2-5-7-9-7-1-1 0-1-2-1-6-3-5-9-9-7-13-14-5-16-1-8-4-7 3-10-6-14 0-8 1-4 2-2 3 0 4 4 2 22 4 8 3 6 7 12 4 12 17 22 9 7 7 10 6 3 4 4 2 5-1 3zM806 816l3 0 2-2 4-9 0-4-2-5-3-3-4-1-5 0-5 2-2 2-1 6 0 6 1 3 2 3 5 2zM199 811l3-1 3-2 1-4-1-4-1-3-3-3-3-1-4 0-4 2-2 3 0 6 2 4 2 3 3 1zM841 778l3-2 2-4 4-1 2-2 0-3-3-3-5 0-4-3-5-2-6 1-4 1-1 2 0 6 4 5 3 4 4 1zM171 778l4-2 3-4 1-3 0-5-3-4-5-4-3-1-5 1-4 2-3 3-2 5 1 4 3 5 3 2 5 1zM138 740l7-4 2-2 2-4-1-4-1-2-3-3-4-2-4 1-4 2-2 3-2 4 1 3 2 6 3 2zM866 738l4-2 3-2 0-5-1-7-2-3-2-1-6 0-4 1-7 5 0 2 1 4 3 4 4 3 3 1zM730 735l10-1 3-2 1-2 0-1-6-3-7-2-5 3-1 3 0 3 3 2zM811 733l10-7 7-10 4-15 0-6-4-6-7-5-5-2-7 0-5 3-4 7-2 2-13 6-3 1-2-1 2-4 1-4 0-3-3-3 10-6 9 0 3-4 0-2-3-3-9-4-4 1-7 4-3 3-6 11-7 10-1 4 1 5 3 5 12 9 6 2 6-3 18-15 6-2 5 1 2 3 1 4-2 6-2 4-6 5-3 1-7-1-2 1-1 1 1 3 4 2 5 2zM186 724l3-4 7-6 12-6 11-10 12-4-2-9 3-5-1-1-2 2-3 0-8-8-2 1-1 1 2 3 0 3-7 7-11 5-14 10-5 2-6-5-3 1-2 1-1 3 1 3 6 6 6 8 4 3zM890 698l4-2 4-4 1-2 0-4-4-5-6-4-4-1-4 0-2 3-3 6 0 5 2 4 2 2 4 2zM118 696l6-4 2-4 0-4-2-3-3-3-3-1-4-1-8 6-1 4 0 4 2 4 3 3 4 0zM162 690l2-2-1-6 1-2 12-8 10-2 8-4 6-2 4 1 2 4 3 1 3-1 2-3-5-14-3-4-2-1-3 2-1 6-2 3-24 11-4 0-1-3 6-8 6-6 6-4 4-6 1-2 0-6-2-4-2-1-16-2-7 1-2 0-1-2 19-9 3 0 3 3 2 1 2-2 1-3-6-16-4-6 0-13-3-10 0-7-1-4-3-1-2 2 0 8-2 2-7 2-6 1-3 0-2-3-1-13-1-4-3-5-4-1-12-2-4 1-4 2-5 6-4-3-5-2-6 5-2 5 1 2 3 2 6 0 6-3 2 4 1 1 8-1 12 0 5 3 3 3 0 3-1 1-12 6-7 1-8-4-1 2 0 2 1 8 2 18-2 7 6 13 8 8 4 0 17-1 14 4 1 2-5 8-7 6-5 6-6 4-1 4 0 3 8 17 3 2zM858 662l3-7 1-10-2-1-5 2-4-1-7-7-5-2-7-7-4-4-1-3 3-1 8 1 8-2 15-1 4 1 2 5 3 0 2-3 1-4 3-8 1-9-1-2-2 0-4 2-4 0 0-1 2-2-1-10-1-2-1 0-2 3 0 11-2 1-13 4-24 0-9 3-3 4 0 3 2 2 8 7 10 11 8 6 10 11 1 3 1 5 3 2zM440 652l-18 0-7-2-9-8-7-3-2-3 1-4 4-2 4 0 4 2 2 2 13 3 6 0 14-2 4 0 3 2 1 1 0 4-2 4-4 4zM100 653l7-5 1-6-1-4-1-3-4-2-4-1-4 1-5 3-3 3-2 3 1 4 3 4 3 2 5 2zM906 651l6-3 2-3 0-3-2-4-2-3-2-1-4-1-6 5-3 3 0 3 2 4 3 3 2 1zM778 616l7-7 0-3-1-1-3 1-2 2-5 2-1 1 1 3zM139 614l-4 0-8-8 2-11 2-1 11-1 12-4 12-2 6-2 4 2 2 8 0 3-8 4-9 2-6 3-9 3zM804 613l5-3 5-7 10-1 0-2-3-3-11-3-12-2-3 0-1 2 0 2 5 6 0 8 2 2zM437 611l-6 1-17-2-16-9-11-12-10-17 0-2 1-1 3-1 9 7 8 5 14 12 13 5 15 4 2 3 0 4-2 2zM921 607l4-2 3-3 1-3 0-4-3-5-2-3-5-2-4-1-4 2-2 2-2 3 0 4 7 10 4 2zM88 606l3-4 2-7 0-4-1-2-4-3-4-1-4 1-4 2-2 3-1 4 1 3 5 8 3 1zM384 602l-3 1-6-3-11-1-12-3-3-2-4-4-2-4-2-7-5-5-1-3-3-19 0-4 1-3 3-1 6 5 2 3 1 7 5 10 6 9 16 10 6 7 5 5zM489 568l-3 1-2-1-12-8-7-4-5-4-9-11-9-17-7-25 0-14 5-8 3-12 2-4 4-4 5-3 7 0 4 1 6 5 8 2 12 8 3 5 1 5-4 3-5 1-10-4-7-6-4-1-4 1-5 20 0 7 1 9 4 9 9 11 5 11 7 9 10 8 1 4zM878 565l7-1 1-3 1-6-1-11 5-18 0-16-2-5-3-1-10 0 0 2 1 2 4 1 2 2-1 8-2 3-6 1-10-1-9 0-7 0-16 2-1 5 0 5 1 1 7 0 9 3 11 2 8 2 12-2 2 1 1 7-2 4-2 2-8 1-2 4 0 3 2 3 4 1zM932 559l4-2 2-3 1-4-1-5-3-5-3-3-4-1-4 1-4 3-3 6-1 4 0 4 2 2 4 3 6 1zM80 559l5-4 0-3 0-3-7-10-3-1-4 1-4 3-2 4-1 4 2 5 2 2 7 2zM761 549l2-4-2-5-6-4-4 2-3 2 0 1 1 3 7 4zM393 542l-2 1-2-1-5-12 0-12-3-14 1-8 2-3 6-7 5-7 19-15 4-4 3-1 3 2 1 5-2 4-6 6-3 8-9 13-2 9-5 18-4 16zM485 531l-4 1-9-4-4-8-2-10 0-4 1-4 9-8 4-2 6-2 4 0 2 1 2 3-2 5-10 6 3 10 1 14zM349 525l-4 0-3-3-2-13 1-8-1-11 3-6 1-9 7-12 6-4 5-5 20-9 4-3 3 0 1 2 0 2-8 9-4 7-8 8-11 17-3 12-2 13-2 9zM59 521l4-2 2-5-4-2-8-2 0-2 3-7-2-2-5-3-3-1-2 3-2 7-1 4 8 10 5 2zM291 520l-2 0-7-1-2-1-1-16 3-11 0-12 2-6 2-3 2 0 4 6 9 13 9 2 2 1 0 2-13 15zM75 514l4-2 3-4 1-6 0-3-1-4-3-3-4-1-4 1-3 2-3 3-2 4 0 4 1 4 2 3 5 2zM929 513l7-4 2-3 0-5-1-5-2-4-4-2-3-1-4 1-3 2-2 4-1 5 1 5 2 5 4 2zM165 503l4-1 1-2 0-2-3-3 7-10-1-3-2-2-5-1-2 2-2 3 0 6 1 5-1 6zM102 488l3-3 3-10 7-7-1-4-3-2-3 2-3 3-7 12 0 3 0 4 2 2zM810 481l4-5 1-7-3-3-4 0-4 4 0 4 4 6zM628 476l-4 1-10-1-18-4-3-2-1-2-1-4 1-3 2-2 2-1 15 6 6 0 0-3-3-6 0-7-6 1-13 8-6 1-3 0-2-3-1-4 2-3 19-16 10-3 11-1 3 1 16 11 10 3 2 2 0 4-6 9-14 9zM844 468l10-3 6-7 2-6 1-17 3-6 4-3 4 0 2 2 5 12-2 5-7 7 0 3 0 2 4 2 9-1 2-2 1-2 0-4-2-9 1-10-8-11-3-4-7-3-10 1-7 3-3 4-2 11 1 10-2 8-1 3-3 1-4 0-4-1-3-4-1-5 0-5 2-5 8-10 1-5-3-2-9 1-5 2-2 2 0 26 0 6 3 7 2 3 4 2 7 2zM78 464l7-6 1-4 0-4-2-4-3-2-10 0-4 4-2 3-3 4 0 3 4 1 2 3 2 2 4 1zM925 463l4-2 5-3 3-3 0-3-1-3-2-3-3-2-5-1-4 1-3 2-3 3-1 5 0 2 2 3 4 3zM146 461l13-1 10-4 2-2 9-12 1-14-5-16-6-7-4 0-2 3 0 4 1 2 6 3 2 3 2 10-1 2-5 5-4 2-14 1-6 0-9-2-6-4-1-3-1-10 4-9 3-3 6-2 1-2-1-4-2-1-10-1-3 2-5 5-4 13-1 16 2 5 7 14 16 7zM38 458l1-3 0-9-1-1-4 2-3 3 0 5 3 3zM324 455l-2 1 1-5-5-5 0-5-8-15-2-7 0-4 8-15 10-6 5-5-1 9 2 13 1 11 2 6 1 2 18 6 10-3 7 1 1 1-2 4-5 4-10 0-20 7zM796 433l4-5 0-4-2-3-3 0-3 1-5 9 5 2zM701 432l1-2 1-1-2-6-2-3-4 0-2 4 0 4 3 2zM394 421l-2-1 3-5 10-9 0-2-1-2-3 0-6 1-11-1-20 3-3 0-1-3 4-41 10-9 11-4 9-5 3 1-5 10-1 8 0 14 1 10 2 3 8 7 18 1 8 2-1 1-2 2-26 17zM250 420l2-2 3-4-1-3-5 0-3 1-1 4 1 3zM920 415l6-3 3-3 0-4-1-4-3-2-9-2-4 1-3 2-1 2-1 4 2 4 3 4 4 1zM811 415l5-3 2-3-2-3-2-2-3 0-2 1-7 4-2 3 1 2 1 1zM85 414l6-4 1-4 0-4-1-2-2-2-3-2-4 0-3 1-3 3-2 8 1 3 3 2 3 2zM184 403l7-8 1-5 0-2-2-2-2-1-7 1-4-4 4-18 3-3 5 0 5 0 4 4 1 1 1-1 4-6 7-17 5-4 2-3 2-9 2-7 0-1-5-6-9-4-4-4 1-3 4-8 1 0 5 2 4-2 1-3-2-2-7-4-7-5-3-1-3 4 3 6 0 2-5 6-2 1-4-1-6-4-2-2 1-4 9-11 3-2 5 1 2-1 3-3-1-3-10-7-3 0-1 1-4 6-2 7-6 7-7 13-8 11 1 1 2 2 5-4 3 0 3 2 6 8 12 5 5 3 8 8-1 6 0 3-3 2-3 4-9 3-11-1-7 1-29-1-3 1-1 4 0 3 2 3 10 7 6 9 7 5 6 12 7 7 1 3 1 2zM708 389l1-1-2-8 2-14 4-7-2-1-1 0-5 4-9 2-2 4-1 3 2 5 8 10 2 2zM461 388l-2 0-2 0 7-5 2-4-2-3-5-2-5-1-10 0-8-2-10 0-5 1-2-2 1-4 10-17 3-14 0-9 2-4 6-4 23-5 5 0 2 1-1 4-8 11-8 23 1 7 3 3 4 4 9 4 17 3 13-1 23-11 1-2-6-7-8-2-14-4-7-2-1-2 7-8 5-9 8-22 2-1 8-1 7-3 8-1 6-4 8-2 6-4 5-1 1 2-1 0-10 4-6 6-7 4-12 17-1 2 1 14 2 4 12 14 10 3 4 3-8 5-13 5-10 6-20 1-25 9-10 0zM171 376l-2 1-3-1-5-6-4-4 0-2 5-2 12 0 2 0 1 2-1 5zM868 372l1-2 0-2-4-9-4-4-2 1-3 5-4 1-13 2-3-2-2 0-3 2-6-3 0-2 16-21 4-2 6 1 2-2 0-3-1-6-4-7-6-5-1 0-1 6-8 8-10 7-2-2-4 2-1 4 2 3-1 2-5 4-11 12 0 2 2 6 2 2 2 1 16 0 14-4 10 2 13 0 6 3zM908 369l4-1 3-3 2-5 0-4-2-4-4-3-5-1-4 0-7 5-1 3 0 4 1 4 4 3 3 2zM100 369l9-4 1-1 1-3-6-9-5-3-4-1-8 6-1 2-1 4 2 5 3 3 4 1zM598 349l-6-1-10-5-13-9-13-3-3-2 1-4 10-10 4-6 9-17 2-6 1-1 2 0 12 2 8-1 3 2 0 1-1 2-11 11-3 7-2 6 1 6 1 3 9 11 9 7-2 3zM886 329l4-1 4-3 2-3 0-4 0-4-2-5-3-3-3-2-4 1-5 4-1 4-1 6 0 3 2 4 3 2zM121 325l3-1 3-4 1-4-1-5-2-3-4-4-3-1-4 2-8 6-1 4 1 3 2 3 4 3 4 2zM359 324l-1 0-3-1-1-3 8-13 17-21 20-17 12-6 9-8 20-5 15-2 15-7 4 1 1 3 1 3-2 2-20 8-9 7-16 5-13 6-17 13-10 11-9 5-6 5zM422 320l-2 0 0-1 3-5 14-13 8-11 14-12 7-3 6-6 9-4 9-1 6-2 10-7 5-2 14-1 13-6 3-1 3 1 2 3 1 3-1 3-2 3-10 2-9 6-14 4-12 5-18 13-12 4-11 10-9 6-9 9-8 0zM650 315l16-6 8-6 7-7 5-2 10-18-1-1-1 0-8 1-5 1-7 0-12 3-11 9-10 12-2 5-1 5 1 3 2 2 4 0zM781 314l15-14 1-4-3-5-10-7-3 1 0 5-1 2-9 5-5-1-6-5-2-5 0-6 3-4 9-11 7-6 5 0 4-4 6 0 4 1 6 5 4 8 0 7-4 9 2 3 2 1 10-7 2-3 0-3-4-10-4-7-5-5-5-4-16-7-4-3-2 2-8 0-7 6-12 12-3 11 0 5 5 13 6 10 12 9 7 6zM231 310l9-7 3-4 0-3-1-2-4-3-6-2-1 1 1 5-2 6-1 9zM862 283l4-1 3-2 2-5 1-5-1-4-2-2-5-3-4 0-4 1-4 4-1 3 0 3 1 6 3 3 3 1zM141 282l8-6 1-2 0-4-1-4-3-2-10-2-4 1-3 3-2 4 1 4 2 5 2 2 4 1zM254 279l5-3 5-6 0-1-2 0-7 1-4 0-6-1-2 1 1 2 5 6 2 1zM881 270l3-1 1-1 0-4-2-3-4-1-4 1 0 4 2 4zM272 262l7-7 2-7-2-6-3-6-6-6-8 0-8 1-22 12-3-1-3-2-1-4 1-4 6-9 4-3 12-1-2-2-2-2-3 0-5 3-8 3-6 4-8 14 0 3 2 7 4 5 4 2 5 2 9 0 7-1 15-9 5 0 3 2 2 2 1 9zM165 246l7-3 3-3 1-5-2-8-4-2-4 0-7 3-3 3-1 4 1 4 3 5 2 2zM894 245l3-4-3-2-5-2-3 2 0 2 1 3 3 2zM840 245l4-1 3-3 1-5 0-5-2-5-3-4-4 0-5 1-6 5-3 6 0 4 3 3 3 4zM298 240l7-4 2-2-1-3-5 1-3-1-2-1 0-1-2 11 1 1zM701 238l19-8 14-9 6-6 6-3 5-2 5 2 4-3 0-3-2-2-13-7-2 1-1 2 1 5 0 1-9 5-8 7-11 5-1 0-1-2 1-5 4-10 2-11 2-4 5-2 1-4-14-11-6-6-3 0-3 2 0 2 5 4 0 3-5 13-9 39 2 4 4 2zM589 231l2-1-1-4-4-4-3-1-3 3 1 2 4 5zM296 229l1-8 12-7 5-1 4 1 1 1 1 5 1 2 3 1 7-6 11-6 2 0 2 2 3-1 1-2 0-4 10 1 2-1 13-12 0-2-5-2-1-2-4-9 0-3 1-2 5 1 11 6 9 8 3 0 7-3 10-2 0-3-2-3-7 0-3-1-11-7-6-6-1-4 4-6 2-4-1-4-4-5-8-5-13-1-12 4-7 6-8 4-3 2 0 2 4 1 2 2 3 10 8 15 4 15 0 3-4 5-8-3-2 3-4-4-20-11-14-13-10-2-4 1-3 1-1 3-1 2 3 8 1 9 5 8-1 8 2 6 4 8zM820 224l2-1 3-2 0-5-3-5-2-1-2 1-5 4-1 4 3 3zM300 211l-2 1-3-1-3-5 2-8 1-1 2 1 4 2 5 5 0 3zM204 209l2-3 1-2 1-8-1-4-3-3-4-3-4 0-3 2-3 3-2 5-1 5 1 4 3 3 4 1 5 1zM805 208l5-2 2-2 2-5 0-5-2-3-10-4-3 0-4 3-2 4 0 5 1 5 2 3 3 0zM655 207l1-5-2-2-1-2 0-26-4-8-1-5 2-17-1-2-7-3-3 1-19 22-10 9-8 9-7 2 0 2 1 3 10 5 4 1 3-3 0-3-2-4 1-2 4-1 13 1 5 3 1 4-1 5-4 3-1 2 0 2 11 3 12 6zM774 180l2-1 3-5 0-4-1-4-2-4-4-2-3-1-5 1-4 1-2 1-1 3 1 4 3 5 4 4 5 2zM235 179l4-2 3-3 3-4 1-4-3-5-7-5-4 0-3 2-3 3-1 3 4 12 2 2zM631 172l-5-1-3-3 1-4 5-6 2-2 3-1 2 3-2 12zM364 164l-3 1-2-2-6-13 2-4 6-2 4 1 3 1 3 4 2 4-2 5zM730 149l8-5 2-3 0-2-1-4-3-4-4-3-3 0-9 4-2 3 0 3 1 4 2 4 5 3zM274 148l7-4 2-3 0-2-1-4-2-3-4-1-4-1-7 5-2 4 1 3 2 4 4 1zM688 126l7-5 2-2 1-3-6-10-2-2-3 0-9 6-2 4-1 4 2 3 3 4 4 2zM319 125l5-2 2-2 2-6-2-4-5-5-6-2-4 2-3 4-2 5 0 5 2 3 3 2zM646 107l3-2 1-3 1-4-2-6-2-2-5-2-4 1-3 2-1 3 0 4 0 3 2 3 3 2 3 1zM361 107l3-2 4-4 1-2 0-4-1-4-3-3-4-2-4 0-4 4-3 4-2 4 0 3 2 3 2 2 6 1zM410 94l4-3 3-3 2-4 0-3-4-4-10-5-4 1-2 2-3 9 0 4 2 2 3 2 5 2zM600 93l4-3 3-5 0-5-1-4-4-3-9-1-4 2-3 2-1 4 1 5 2 4 4 3 4 1zM551 85l8-4 2-2 1-4-1-3-3-3-3-3-4-1-3 1-6 5-2 3 0 4 1 3 3 4 4 1zM459 85l3-3 2-3 0-5-2-6-2-3-2-1-4-1-5 2-4 3-3 4 0 6 1 3 2 3 5 2 4 0zM502 83l7-3 2-2 1-5 6 3 2 1 2-2 1-4-1-3-8-10-4-1-8 4-4 0-4 3-3 5 0 5 2 5 5 3z"/></svg>
+</button>
+<label id="filtre"><input id="orient" type="checkbox" role="switch"><span>Avec les empereurs d’Orient</span></label>
+<div class="molette"></div>
+<p id="etat" role="status" hidden></p>
+<article id="tirage" aria-live="polite" hidden>
+<h2 id="nom"></h2>
+<p id="source"></p>
+<div id="texte"></div>
+</article>
+</main>
+<script>
+{
+// empereurs.json : [[nom, règne, lignée, orient (0 ou 1), [paragraphes]]…]
+const $=i=>document.getElementById(i),hasard=n=>Math.floor(Math.random()*n);
+const calme=matchMedia('(prefers-reduced-motion: reduce)');
+const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(etapes,{duration:duree,delay:delai,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'}).finished.catch(()=>{});
+const sortir=e=>jouer(e,[{opacity:1},{opacity:0}],180).then(()=>{e.style.opacity=0});
+const entrer=(e,delai=0)=>{e.style.opacity='';return jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai)};
+let empereurs=null,chargement=null,dernier=-1,occupe=false;
+const vus=new Set();
+const charger=()=>chargement??=fetch('empereurs.json?v=09716879').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{empereurs=l}).catch(e=>{chargement=null;throw e});
+charger().catch(()=>{});
+
+// Le filtre est gardé d'une visite à l'autre. Il vaut à partir du tirage suivant.
+try{$('orient').checked=localStorage.getItem('orient')==='1'}catch{}
+$('orient').addEventListener('change',()=>{try{localStorage.setItem('orient',$('orient').checked?'1':'0')}catch{}});
+
+// Chaque empereur sort une fois avant qu'un autre ne revienne.
+const piocher=()=>{
+  const permis=[...empereurs.keys()].filter(k=>$('orient').checked||!empereurs[k][3]);
+  let reste=permis.filter(k=>!vus.has(k));
+  if(!reste.length){permis.forEach(k=>vus.delete(k));reste=permis.filter(k=>k!==dernier)}
+  dernier=reste[hasard(reste.length)];vus.add(dernier);
+  return empereurs[dernier]};
+// Ier, IIIe, 1er : la fin en exposant.
+const ecrire=t=>t.split(/((?<![\p{L}\d])(?:[IVX]+|1)(?:er|e)(?!\p{L}))/u).flatMap((m,k)=>{
+  if(!(k%2))return m;
+  const [,n,s]=m.match(/^(.*?)(er|e)$/);return [n,Object.assign(document.createElement('sup'),{textContent:s})]});
+const para=t=>{const p=document.createElement('p');p.append(...ecrire(t));return p};
+const quitterAccueil=()=>{
+  const m=[document.querySelector('h1'),$('tirer'),$('filtre')],a=$('aide'),ra=a.getBoundingClientRect(),avant=m.map(e=>e.getBoundingClientRect());
+  Object.assign(a.style,{position:'fixed',margin:0,left:ra.left+'px',top:ra.top+'px',width:ra.width+'px',opacity:0});
+  jouer(a,[{opacity:1},{opacity:0}],250).then(()=>{a.hidden=true});
+  document.body.classList.remove('accueil');scrollTo(0,0);
+  m.forEach((e,i)=>{const r=e.getBoundingClientRect(),k=avant[i].width/r.width;
+    e.style.transformOrigin='0 0';
+    jouer(e,[{transform:`translate(${avant[i].left-r.left}px,${avant[i].top-r.top}px) scale(${i===1?k:1})`},{transform:'none'}],1100).then(()=>{e.style.transformOrigin=''})})};
+// À chaque tirage, la pièce tourne sur sa tranche et retombe du côté face.
+const tourner=()=>jouer($('tirer').firstElementChild,[{transform:'rotateY(0deg)'},{transform:'rotateY(720deg)'}],1300);
+const tirer=async()=>{
+  if(occupe)return;occupe=true;
+  if(!empereurs){ // clic avant la fin du chargement : on attend, avec un mot si c'est long
+    const lent=setTimeout(()=>{$('etat').textContent='Un instant…';$('etat').hidden=false},500);
+    try{await charger();$('etat').hidden=true}
+    catch{$('etat').textContent='Les empereurs n’ont pas pu être chargés. Cliquez de nouveau.';$('etat').hidden=false;occupe=false;return}
+    finally{clearTimeout(lent)}}
+  const zone=$('tirage'),premier=document.body.classList.contains('accueil');
+  tourner();
+  if(premier)quitterAccueil();else await sortir(zone);
+  const [nom,regne,lignee,orient,paras]=piocher();
+  $('nom').replaceChildren(...ecrire(nom));
+  $('source').replaceChildren(...ecrire([regne,orient?'Empire d’Orient':'',lignee].filter(Boolean).join(' · ')));
+  $('texte').replaceChildren(...paras.map(para));
+  zone.hidden=false;zone.style.opacity='';
+  if(!premier&&scrollY>0)scrollTo({top:0,behavior:calme.matches?'auto':'smooth'});
+  const attente=premier?550:0;
+  [$('nom'),$('source'),$('texte')].forEach((e,i)=>entrer(e,attente+80*i));
+  occupe=false};
+$('tirer').addEventListener('click',tirer);
+// Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
+passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;
+  entrer($('aide'),120);entrer($('filtre'),220);jouer($('tirer'),[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],1000,200);tourner()});
+}
+</script>
+<i id="pret" hidden></i>
+</body>
+</html>
