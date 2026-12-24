@@ -1,0 +1,66 @@
+// Molette de la taille du texte, commune à Which DR ? et Petits traités.
+// La page pose <div class="molette"></div> et multiplie la taille de son texte par var(--taille,1).
+// Le choix est gardé dans le navigateur : il vaut pour les deux pages et pour les visites suivantes.
+{
+const MIN=.75,MAX=1.7,racine=document.documentElement;
+const borner=v=>Math.min(MAX,Math.max(MIN,v));
+const lire=()=>{try{return borner(parseFloat(localStorage.getItem('taille'))||1)}catch{return 1}};
+let taille=lire();
+const poser=()=>racine.style.setProperty('--taille',taille.toFixed(3));
+poser();
+document.head.insertAdjacentHTML('beforeend',`<style>
+.molette.molette{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;padding:0 4px;color:var(--soft);cursor:ew-resize;outline:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;line-height:1;animation:molette .6s ease .5s backwards}
+.molette.au-clavier{outline:2px solid var(--ink);outline-offset:0;border-radius:4px}
+.molette svg{display:block;width:78px;height:24px;overflow:visible}
+.molette span{width:14px;text-align:center}
+.molette span:first-child{font-size:15px}.molette span:last-child{font-size:23px}
+.accueil .molette{display:none}
+@media(max-width:350px){.molette svg{width:48px}.molette.molette{gap:4px}}
+@keyframes molette{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.molette.molette{animation:none}}
+</style>`);
+const monter=m=>{
+  m.innerHTML='<span aria-hidden="true">a</span><svg aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1"/><path fill="#0d0c0a"/></svg><span aria-hidden="true">A</span>';
+  Object.entries({role:'slider',tabindex:0,'aria-label':'Taille du texte','aria-valuemin':MIN*100,'aria-valuemax':MAX*100}).forEach(([a,v])=>m.setAttribute(a,v));
+  const svg=m.querySelector('svg'),[bord,crans]=svg.children,PAR_PX=.0042; // variation relative par pixel parcouru
+  // Une roue crantée vue par la tranche : les crans se resserrent et s'amincissent vers les bords.
+  const dessiner=()=>{
+    const L=svg.clientWidth||78,H=24,R=L/2,pas=Math.PI/15;
+    const angle=Math.log(taille)/PAR_PX/R;let d='';
+    for(let k=Math.ceil((-1.45-angle)/pas);k*pas+angle<1.45;k++){
+      const t=k*pas+angle,x=R+R*Math.sin(t),e=.35+1.25*Math.cos(t),h=2.5+2*(1-Math.cos(t));
+      d+=`M${(x-e/2).toFixed(2)} ${h.toFixed(2)}h${e.toFixed(2)}V${(H-h).toFixed(2)}h${(-e).toFixed(2)}z`}
+    svg.setAttribute('viewBox',`0 0 ${L} ${H}`);
+    bord.setAttribute('d',`M0 4Q${R} -3 ${L} 4V${H-4}Q${R} ${H+3} 0 ${H-4}Z`);crans.setAttribute('d',d);
+    m.setAttribute('aria-valuenow',Math.round(taille*100));m.setAttribute('aria-valuetext',Math.round(taille*100)+' %')};
+  const regler=v=>{taille=borner(v);poser();dessiner()};
+  const garder=()=>{try{localStorage.setItem('taille',taille.toFixed(3))}catch{}};
+  // Au doigt ou à la souris : on fait rouler ; un simple appui sur a ou A avance d'un cran.
+  let prise=null;
+  m.addEventListener('pointerdown',e=>{
+    if(prise||e.button)return;
+    m.classList.remove('au-clavier');m.setPointerCapture(e.pointerId);prise={id:e.pointerId,x:e.clientX,depart:e.clientX,roule:false}});
+  m.addEventListener('pointermove',e=>{
+    if(prise?.id!==e.pointerId)return;
+    if(!prise.roule){if(Math.abs(e.clientX-prise.depart)<4)return;prise.roule=true;prise.x=e.clientX;return}
+    regler(taille*Math.exp((e.clientX-prise.x)*PAR_PX));prise.x=e.clientX});
+  const lacher=e=>{
+    if(prise?.id!==e.pointerId)return;
+    if(!prise.roule&&e.type==='pointerup'){const r=m.getBoundingClientRect(),p=(e.clientX-r.left)/r.width;
+      if(p<.3)regler(taille/1.06);else if(p>.7)regler(taille*1.06)}
+    prise=null;garder()};
+  m.addEventListener('pointerup',lacher);m.addEventListener('pointercancel',lacher);
+  m.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}); // la page ne défile pas pendant le réglage
+  m.addEventListener('wheel',e=>{e.preventDefault();regler(taille*Math.exp(-(e.deltaY||e.deltaX)*.0012));garder()},{passive:false});
+  m.addEventListener('keydown',e=>{
+    const f={ArrowRight:1.06,ArrowUp:1.06,ArrowLeft:1/1.06,ArrowDown:1/1.06,PageUp:1.2,PageDown:1/1.2}[e.key];
+    if(f)regler(taille*f);else if(e.key==='Home')regler(MIN);else if(e.key==='End')regler(MAX);else return;
+    e.preventDefault();garder()});
+  m.addEventListener('keyup',e=>{if(e.key==='Tab')m.classList.add('au-clavier')});
+  m.addEventListener('blur',()=>m.classList.remove('au-clavier'));
+  new ResizeObserver(dessiner).observe(svg);dessiner();
+  // Retour sur une page gardée en mémoire, ou réglage fait dans un autre onglet.
+  const relire=()=>{taille=lire();poser();dessiner()};
+  addEventListener('pageshow',e=>{if(e.persisted)relire()});addEventListener('storage',e=>{if(e.key==='taille')relire()})};
+addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.molette').forEach(monter));
+}

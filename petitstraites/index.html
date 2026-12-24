@@ -19,7 +19,7 @@
 :root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--rouge:#7c2d24;--doux:cubic-bezier(.22,.8,.3,1)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;scrollbar-gutter:stable}
-main{max-width:calc(38em + 40px);margin:0 auto;padding:clamp(64px,10vh,104px) 20px 64px}
+main{position:relative;max-width:calc(38em + 40px);margin:0 auto;padding:clamp(64px,10vh,104px) 20px 64px}
 h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw,40px);line-height:1.05;view-transition-name:titre}
 button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;background:none;border-radius:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .homme{display:block;padding:8px;border:0;border-radius:8px}
@@ -32,10 +32,12 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;backgr
 [hidden]{display:none!important}
 #source{margin:26px 0 12px;font-size:16px;line-height:1.4;color:var(--soft)}
 #source sup{font-size:.7em;line-height:0}
-#texte{margin:0 0 24px;font-size:clamp(20px,3.4vw,24px);line-height:1.5;white-space:pre-line;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+/* La molette : à droite du dessin, au-dessus du texte, qui grandit ainsi sans la déplacer. */
+.molette{position:absolute;right:12px;margin-top:-78px}
+#texte{margin:0 0 24px;font-size:calc(clamp(20px,3.4vw,24px)*var(--taille,1));line-height:1.5;white-space:pre-line;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 #texte p{margin:0}#texte p+p{margin-top:.7em}
 #texte .vers{text-align:left;-webkit-hyphens:manual;hyphens:manual}
-#texte.long{font-size:clamp(18px,2.8vw,20px)}
+#texte.long{font-size:calc(clamp(18px,2.8vw,20px)*var(--taille,1))}
 #bas{display:flex;align-items:center;gap:16px;min-height:64px}
 #suite{position:relative;border:1px solid rgb(77 70 59/.35);padding:4px 14px;min-height:38px;font-size:17px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
 #suite::after{content:'';position:absolute;inset:-5px}
@@ -57,6 +59,7 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;backgr
 #entree{margin-top:26px}
 @media(prefers-reduced-motion:reduce){.homme svg,#suite{transition:none}#suite:active{transform:none}}
 </style>
+<script src="../molette.js?v=1"></script>
 </head>
 <body class="accueil">
 <main>
@@ -71,6 +74,7 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;backgr
 <button type="submit">Entrer</button>
 <p id="refus" role="status"></p>
 </form>
+<div class="molette"></div>
 <p id="etat" role="status" hidden></p>
 <article id="tirage" hidden>
 <p id="source" tabindex="-1"></p>
