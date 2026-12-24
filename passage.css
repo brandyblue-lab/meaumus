@@ -1,0 +1,25 @@
+/* Passage d'une page du site à l'autre : le logo et le titre glissent, le reste se fond. Voir passage.js. */
+@view-transition{navigation:auto}
+::view-transition{background:#eee4d2}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
+::view-transition-old(root){animation:passage-sortie .28s ease both}
+::view-transition-new(root){animation:passage-entree .5s ease .22s both}
+::view-transition-group(titre),::view-transition-group(logo){animation-duration:.72s;animation-timing-function:cubic-bezier(.45,.05,.15,1)}
+/* On garde toujours l'image la plus grande des deux, pour que les lettres restent nettes pendant le trajet. */
+::view-transition-old(titre),::view-transition-old(logo){animation:none;opacity:0}
+::view-transition-new(titre),::view-transition-new(logo){animation:none;opacity:1;mix-blend-mode:normal}
+.retour::view-transition-old(titre),.retour::view-transition-old(logo){opacity:1;mix-blend-mode:normal}
+.retour::view-transition-new(titre),.retour::view-transition-new(logo){animation:passage-entree .16s linear .56s both}
+/* Un titre ou un logo sans vis-à-vis (page défilée, par exemple) se fond comme le reste. */
+::view-transition-new(titre):only-child,::view-transition-new(logo):only-child{animation:passage-entree .5s ease .22s both}
+::view-transition-old(titre):only-child,::view-transition-old(logo):only-child{animation:passage-sortie .28s ease both}
+/* La croix de Malte fait un quart de tour en route : elle se retrouve pareille à l'arrivée. */
+.croix::view-transition-image-pair(logo){animation:passage-tour .72s cubic-bezier(.45,.05,.15,1) both}
+.croix.retour::view-transition-image-pair(logo){animation-direction:reverse;animation-timing-function:cubic-bezier(.85,0,.55,.95)}
+@keyframes passage-sortie{to{opacity:0}}
+@keyframes passage-entree{from{opacity:0}}
+@keyframes passage-tour{from{transform:rotate(-90deg)}}
+/* Navigateurs sans ces transitions : un simple fondu. */
+.fondu body{animation:passage-entree .4s ease both}
+.fondu.part body{animation:passage-sortie .2s ease both}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}.fondu body,.fondu.part body{animation:none}}

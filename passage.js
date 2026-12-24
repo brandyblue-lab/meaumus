@@ -1,0 +1,35 @@
+// Passage de l'accueil aux pages et retour. À charger dans le <head>, avant le premier affichage.
+// Sur une page : le <h1> porte view-transition-name:titre et le dessin view-transition-name:logo.
+// Sur l'accueil : chaque lien de <nav> a un <svg> et un <b> ; seuls ceux du lien suivi reçoivent ces noms.
+// passage.debut : promesse, vraie si la page arrive en glissant ; passage.fin : quand le mouvement est fini.
+self.passage=(()=>{
+  const racine=document.documentElement,moderne='onpagereveal' in self,calme=matchMedia('(prefers-reduced-motion: reduce)');
+  const cle='passage',lire=()=>{try{return sessionStorage.getItem(cle)}catch{return null}},ecrire=u=>{try{sessionStorage.setItem(cle,u)}catch{}};
+  const liens=()=>[...document.querySelectorAll('nav a')];
+  const croix=u=>racine.classList.toggle('croix',/\/whichdr\//.test(u||''));
+  const nommer=adresse=>{
+    for(const a of liens()){const oui=a.href===adresse;
+      a.querySelector('b').style.viewTransitionName=oui?'titre':'';
+      a.querySelector('svg').style.viewTransitionName=oui?'logo':''}
+    croix(adresse)};
+  const sansAncre=u=>u&&u.split(/[?#]/)[0];
+  let debut,fin;const p={debut:new Promise(f=>debut=f),fin:new Promise(f=>fin=f)};
+  addEventListener('pageswap',e=>{const u=sansAncre(e.activation?.entry?.url);if(e.viewTransition&&u&&liens().length)nommer(u)});
+  addEventListener('pagereveal',e=>{
+    const t=e.viewTransition;
+    if(t&&liens().length){nommer(sansAncre(self.navigation?.activation?.from?.url)||lire());racine.classList.add('retour')}
+    else if(t)croix(location.pathname);
+    debut(!!t);
+    if(t)t.finished.finally(()=>{racine.classList.remove('retour','croix');if(liens().length)nommer(null);fin()});else fin()});
+  if(!moderne){racine.classList.add('fondu');debut(false);fin()}
+  setTimeout(()=>{debut(false);fin()},2500); // au cas où l'événement ne viendrait pas
+  addEventListener('pageshow',e=>{if(e.persisted)racine.classList.remove('part')});
+  addEventListener('click',e=>{
+    const a=e.target.closest?.('a');
+    if(!a||a.origin!==location.origin||a.target||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    if(liens().includes(a)){ecrire(a.href);if(moderne)nommer(a.href)}
+    if(!moderne&&!calme.matches){e.preventDefault();racine.classList.add('part');setTimeout(()=>{location.href=a.href},200)}});
+  // La page suivante est déjà là au moment du clic.
+  addEventListener('load',()=>setTimeout(()=>{
+    for(const a of document.querySelectorAll('nav a,#retour'))fetch(a.href,{priority:'low'}).catch(()=>{})},600));
+  return p})();
