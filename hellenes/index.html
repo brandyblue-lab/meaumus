@@ -88,7 +88,7 @@ const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(
 const entrer=(e,delai=0)=>{e.style.opacity='';return jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai)};
 let vies=null,chargement=null,courant=-1,occupe=false;
 const vus=new Set();
-const charger=()=>chargement??=fetch('vies.json?v=ae1d9450').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{vies=l}).catch(e=>{chargement=null;throw e});
+const charger=()=>chargement??=fetch('vies.json?v=e6f6e5fc').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{vies=l}).catch(e=>{chargement=null;throw e});
 charger().catch(()=>{});
 
 // Chacun sort une fois avant qu'un autre ne revienne.
