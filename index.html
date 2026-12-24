@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meaume</title>
+<meta name="claude:search" content="Page d'accueil du site personnel de Meaume. Un nom, une gravure de paysage romain au soleil couchant, puis la liste des pages du site, dont le jeu de lecture Which DR ? Fond beige minimaliste, texte noir en Garamond. Site personnel, portfolio, accueil.">
+<meta name="description" content="Le site personnel de Meaume.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--doux:cubic-bezier(.22,.8,.3,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:19px/1.5 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip}
+h1{margin:0;padding:clamp(32px,8vh,84px) 20px clamp(24px,5vh,48px);font-weight:500;font-size:clamp(46px,9vw,68px);line-height:1.05;text-align:center}
+#gravure{display:block;width:100%;height:clamp(230px,46vh,480px)}
+nav{flex:1;display:grid;place-items:center;padding:clamp(28px,6vh,64px) 20px}
+ul{margin:0;padding:0;list-style:none;display:grid;gap:22px}
+a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 18px;align-items:center;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a svg{width:44px;height:44px;transition:transform .7s var(--doux)}
+a b{display:block;font-weight:500;font-size:28px;line-height:1.2}
+a span span{color:var(--soft);font-style:italic;line-height:1.35;display:block}
+@media(hover:hover){a:hover svg{transform:rotate(45deg)}a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:8px;border-radius:2px}
+@media(prefers-reduced-motion:reduce){a svg{transition:none}}
+</style>
+</head>
+<body>
+<h1>Meaume</h1>
+<svg id="gravure" role="img" aria-label="Gravure : le soleil se couche sur la mer, derrière des collines et des pins parasols"></svg>
+<nav aria-label="Pages du site">
+<ul>
+<!-- Une page du site = un <li>. Copier ce bloc pour en ajouter une. -->
+<li><a href="whichdr/">
+<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#0d0c0a" d="M50 50L23 2 50 19 77 2ZM50 50L98 23 81 50 98 77ZM50 50L77 98 50 81 23 98ZM50 50L2 77 19 50 2 23Z"/><path fill="#453e33" d="M50 50V19L77 2ZM50 50H81L98 77ZM50 50V81L23 98ZM50 50H19L2 23Z"/></svg>
+<span><b>Which DR ?</b><span>Un jeu de lecture dans le Dernier Royaume</span></span>
+</a></li>
+</ul>
+</nav>
+<script>
+{
+// La gravure : des tailles horizontales dont l'épaisseur suit l'ombre du paysage, comme au burin.
+const svg=document.getElementById('gravure');
+const borne=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const bruit=(x,y)=>{const s=Math.sin(x*12.9898+y*78.233)*43758.5453;return s-Math.floor(s)};
+const dessiner=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const pas=H/76,mer=H*.62,sx=W*.5,sy=H*.47,r=H*.17;
+  // Pins parasols : [x, pied, hauteur, largeur]. Moins nombreux sur un écran étroit.
+  const pins=[[W*.13,H*.97,H*.72,H*.25],[W*.13+H*.3,H,H*.5,H*.17],[W*.88,H*.97,H*.62,H*.22]];
+  const colline=x=>{const u=x/W;return mer-H*(.2*Math.exp(-(((u-1)/.24)**2))+.11*Math.exp(-(((u-.7)/.1)**2))+.13*Math.exp(-(((u-.02)/.2)**2)))+Math.sin(x*.045)*H*.004};
+  const rive=x=>{const u=Math.abs(x/W-.5)*2;return H*(1.02-.2*u**3)+Math.sin(x*.03)*H*.008};
+  if(W<700)pins.splice(1,1);
+  const j=y=>Math.round(y/pas);
+  const ton=(x,y)=>{
+    for(const [px,pied,h,l] of pins){
+      const haut=pied-h,dx=x-px-Math.sin((y-haut)/h*2)*H*.02;
+      const bosse=1+.09*Math.sin(x*.16)+.06*Math.sin(x*.37),e=((x-px)/l)**2+((y-haut)/(y<haut?h*.17*bosse:h*.055*bosse))**2;
+      if(e<1)return borne(.98-(y<haut?.42*(haut-y)/(h*.17):0),.5,1);
+      if(y>haut&&y<pied&&Math.abs(dx)<H*.009+H*.007*(y-haut)/h)return 1;
+      const b=(y-haut)/(h*.2);if(b>0&&b<1&&Math.abs(Math.abs(x-px)-(1-b)*l*.5)<H*.007)return 1;
+    }
+    if(y>rive(x))return .86+.12*bruit(Math.round(x/9),y);
+    const d=Math.hypot(x-sx,y-sy);
+    if(y<mer){
+      if(y>colline(x))return borne(.5+.35*(y-colline(x))/(H*.2)+.1*Math.sin(x*.07+y*.2),.35,.85);
+      if(d<r)return 0;
+      const nuage=.16*borne(Math.sin(x/W*9+y/H*14)*Math.sin(y/H*31+x/W*3));
+      return .1+.42*borne((d-r)/(H*1.1))+nuage}
+    const p=(y-mer)/(H-mer),lar=r*(.55+p*.9),q=Math.abs(x-sx)/lar;
+    const eclat=q<1&&bruit(Math.round(x/(14+20*p)),Math.round(y/pas))>q*.9;
+    return eclat?.04:borne(.36+.26*p+.1*Math.sin(x*.018/(.4+p)+j(y)*2.3)+.05*Math.sin(x*.05+j(y)*4.1),.15,.8)};
+  let t='';
+  for(let j=0;j<76;j++){
+    const y=(j+.5)*pas,haut=[],bas=[];
+    for(let x=0;x<=W+3;x+=3){
+      const o=Math.sin(x*.011+j*.35)*pas*.12,e=ton(x,y)*pas*.47;
+      haut.push(x+' '+(y+o-e).toFixed(1));bas.push(x+' '+(y+o+e).toFixed(1))}
+    t+='M'+haut.join('L')+'L'+bas.reverse().join('L')+'Z'}
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d',t);p.setAttribute('fill','#0d0c0a');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.replaceChildren(p)};
+const suivi=new ResizeObserver(dessiner);suivi.observe(svg);
+}
+</script>
+</body>
+</html>

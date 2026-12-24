@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which DR ?</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Un jeu de lecture : on tire au hasard un paragraphe dans douze livres de Pascal Quignard, en cliquant sur une croix de Malte, d'abord seule au centre de l'écran. On peut lire la suite jusqu'à deux fois comme indice, puis révéler le tome et le chapitre. Un petit i en haut à droite donne la liste des tomes. Page beige minimaliste, texte noir en Garamond. Devinette littéraire, tirage au sort de citations, Dernier Royaume.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--doux:cubic-bezier(.22,.8,.3,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;scrollbar-gutter:stable}
+main{max-width:calc(38em + 40px);margin:0 auto;padding:clamp(36px,12vh,120px) 20px 64px}
+h1{margin:0 0 24px;font-weight:500;font-size:clamp(40px,8vw,52px);line-height:1.05}
+button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radius:4px;cursor:pointer;border:1.5px solid var(--ink);-webkit-tap-highlight-color:transparent;transition:background-color .25s,color .25s,transform .25s var(--doux)}
+#tirer{display:block;width:84px;height:84px;min-height:0;padding:8px;margin-left:-8px;border:0;border-radius:50%;background:none;transition:opacity .4s}
+#tirer svg{display:block;width:100%;height:100%;transition:transform .7s var(--doux)}
+#tirer[aria-disabled=true]{opacity:.22;cursor:default}
+#choix{display:flex;flex-wrap:wrap;gap:10px}
+#choix button{position:relative;background:none;border:1px solid rgb(77 70 59/.35);border-radius:4px;padding:4px 12px;min-height:36px;font-size:16px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
+#choix button::after{content:'';position:absolute;inset:-5px}
+@media(hover:hover){#tirer:not([aria-disabled=true]):hover svg{transform:rotate(45deg)}#choix button:hover{color:var(--ink);border-color:var(--ink);background:rgb(77 70 59/.07)}}
+#choix button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+#texte{margin:28px 0 24px;font-size:clamp(20px,3.4vw,24px);line-height:1.5;white-space:pre-line;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+#texte p{margin:0}#texte p+p{margin-top:.7em}#texte .etoile{text-align:center}
+#texte.long{font-size:clamp(18px,2.8vw,20px)}
+#source{margin:10px 0 0;font-size:20px;line-height:1.4}
+#source:focus{outline:0}
+#source b{display:block;font-weight:400;font-style:italic;font-size:30px;line-height:1.2;margin-bottom:4px}
+#source span{display:block;color:var(--soft)}
+#source .rejouer{margin-top:26px;font-size:17px;font-style:italic}
+#info,#fermer{border:0;background:none;padding:0;width:44px;height:44px;min-height:0;color:var(--soft);display:grid;place-items:center}
+#info{position:absolute;top:12px;right:12px}
+#info span{width:26px;height:26px;border:1px solid;border-radius:50%;font-size:17px;line-height:23px;font-style:italic;text-align:center;transition:color .25s,background-color .25s}
+@media(hover:hover){#info:hover span{background:var(--ink);border-color:var(--ink);color:var(--bg)}#fermer:hover{color:var(--ink)}}
+dialog{width:min(27em,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:30px 30px 28px;border:1px solid rgb(77 70 59/.35);border-radius:4px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(40 32 20/.35)}
+dialog p{margin:0}
+#infos-titre{margin-right:36px;font-size:19px;line-height:1.4}
+dialog ol{margin:14px 0 22px;padding-left:2.9em;list-style:upper-roman;font-size:19px;line-height:1.55;font-style:italic}
+dialog li::marker{color:var(--soft);font-style:normal;font-size:15px}
+dialog .mention{padding-top:16px;border-top:1px solid rgb(77 70 59/.25);font-size:15px;line-height:1.45;color:var(--soft)}
+#fermer{position:absolute;top:14px;right:14px}
+#aide{margin:-14px 0 18px;font-size:20px;line-height:1.4;font-style:italic;color:var(--soft);overflow:hidden}
+.accueil main{min-height:100vh;min-height:100dvh;padding-block:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.accueil #tirer{margin:0}
+.accueil #aide{margin-bottom:26px}
+#etat{margin:16px 0 0}
+@media(prefers-reduced-motion:reduce){button,#tirer svg{transition:none}#choix button:active{transform:none}}
+#entree{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#entree label{flex-basis:100%;font-size:20px;font-style:italic;color:var(--soft)}
+#entree input{font:inherit;font-size:19px;width:15em;max-width:100%;min-height:48px;padding:8px 14px;border:1px solid rgb(77 70 59/.5);border-radius:4px;background:none;color:var(--ink)}
+#entree input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#entree button{background:none;border-width:1px}
+#entree p{flex-basis:100%;margin:4px 0 0;min-height:1.55em}
+#retour{position:absolute;top:12px;left:20px;line-height:44px;color:var(--soft);font-style:italic;text-decoration:none}
+#retour:hover{color:var(--ink)}
+</style>
+</head>
+<body class="accueil">
+<a id="retour" href="../">Meaume</a>
+<main>
+<h1>Which DR ?</h1>
+<form id="entree">
+<label for="mdp">Cette page est protégée par un mot de passe.</label>
+<input id="mdp" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+<button type="submit">Entrer</button>
+<p id="refus" role="status"></p>
+</form>
+<p id="aide" hidden>Cliquez sur la croix de Malte.</p>
+<button id="tirer" type="button" hidden aria-label="Tirer un paragraphe au hasard">
+<svg viewBox="0 0 100 100" aria-hidden="true">
+<path fill="#0d0c0a" d="M50 50L23 2 50 19 77 2ZM50 50L98 23 81 50 98 77ZM50 50L77 98 50 81 23 98ZM50 50L2 77 19 50 2 23Z"/>
+<path fill="#453e33" d="M50 50V19L77 2ZM50 50H81L98 77ZM50 50V81L23 98ZM50 50H19L2 23Z"/>
+</svg>
+</button>
+<p id="etat" role="status" hidden></p>
+<section id="tirage" aria-live="polite" hidden>
+<div id="texte"></div>
+<div id="choix">
+<button id="suite" type="button">Révéler la suite</button>
+<button id="montrer" type="button">Révéler le tome et le chapitre</button>
+</div>
+<p id="source" tabindex="-1" hidden></p>
+</section>
+</main>
+<button id="info" type="button" aria-label="Informations" aria-haspopup="dialog"><span aria-hidden="true">i</span></button>
+<dialog id="infos" aria-labelledby="infos-titre">
+<button id="fermer" type="button" aria-label="Fermer"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="1.3"/></svg></button>
+<p id="infos-titre">Les 12 tomes du <i>Dernier Royaume</i> de Pascal Quignard sont :</p>
+<ol>
+<li>Les Ombres errantes</li>
+<li>Sur le jadis</li>
+<li>Abîmes</li>
+<li>Les Paradisiaques</li>
+<li>Sordidissimes</li>
+<li>La Barque silencieuse</li>
+<li>Les Désarçonnés</li>
+<li>Vie secrète</li>
+<li>Mourir de penser</li>
+<li>L’Enfant d’Ingolstadt</li>
+<li>L’Homme aux trois lettres</li>
+<li>Les Heures heureuses</li>
+</ol>
+<p class="mention">Site personnel, conçu à titre purement récréatif et sans but commercial. Il n’est lié ni à Pascal Quignard ni à ses éditeurs. Les textes cités restent la propriété de leurs ayants droit.</p>
+</dialog>
+<script>
+{
+// L'ordre suit les fichiers livres/1.json à livres/12.json : [chapitre, titre du chapitre, paragraphe, suite].
+// suite : les deux paragraphes suivants du tome, [texte, 1 si un * le précède, et s'il ouvre un autre chapitre : chapitre, titre].
+const LIVRES=["Les Ombres errantes","Sur le jadis","Abîmes","Les Paradisiaques","Sordidissimes","La Barque silencieuse","Les Désarçonnés","Mourir de penser","L’Enfant d’Ingolstadt","L’Homme aux trois lettres","Les Heures heureuses","Vie secrète"];
+const $=i=>document.getElementById(i),charges={};
+const hasard=n=>Math.floor(Math.random()*n);
+let actuel=null,occupe=false,suivant=hasard(LIVRES.length);
+// Fondus : sortie brève, entrée plus lente avec une légère montée. Sans mouvement si le lecteur le demande.
+const calme=matchMedia('(prefers-reduced-motion: reduce)');
+const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(etapes,{duration:duree,delay:delai,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'}).finished.catch(()=>{});
+const sortir=e=>jouer(e,[{opacity:1},{opacity:0}],180).then(()=>{e.style.opacity=0});
+const entrer=(e,delai)=>{e.style.opacity='';return jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai)};
+let livres=null;
+const charger=async i=>charges[i]??={l:livres[i],reste:[]};
+// Les livres sont chiffrés : sans le mot de passe, livres.bin est illisible.
+let fichier=null;
+const telecharger=()=>fichier??=fetch('livres.bin').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
+const ouvrir=async mdp=>{
+  const b=await telecharger();
+  const brut=await crypto.subtle.importKey('raw',new TextEncoder().encode(mdp),'PBKDF2',false,['deriveKey']);
+  const cle=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:600000},brut,{name:'AES-GCM',length:256},false,['decrypt']);
+  const clair=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},cle,b.slice(28));
+  livres=await new Response(new Blob([clair]).stream().pipeThrough(new DecompressionStream('gzip'))).json()};
+const memoire={lire(){try{return localStorage.getItem('whichdr')}catch{return null}},
+  ecrire(m){try{m?localStorage.setItem('whichdr',m):localStorage.removeItem('whichdr')}catch{}}};
+const entrerAvec=async mdp=>{
+  const bouton=$('entree').querySelector('button');bouton.disabled=true;$('refus').textContent='Ouverture…';
+  try{
+    await ouvrir(mdp);memoire.ecrire(mdp);
+    $('entree').hidden=true;$('aide').hidden=false;$('tirer').hidden=false;
+    preparer();
+  }catch(e){
+    if(!self.crypto?.subtle)$('refus').textContent='Ouvrez cette page avec une adresse en https.';
+    else if(e.name==='OperationError'){memoire.ecrire(null);$('refus').textContent='Ce n’est pas le bon mot de passe.';$('mdp').select()}
+    else $('refus').textContent='Les livres n’ont pas pu être chargés. Réessayez.'}
+  bouton.disabled=false};
+// Le texte est inséré comme du texte ; seules les balises <i> deviennent des italiques.
+const composer=t=>{
+  const f=document.createDocumentFragment();
+  t.split(/<i>([\s\S]*?)<\/i>/).forEach((m,k)=>{
+    if(k%2){const i=document.createElement('i');i.textContent=m;f.append(i)}else f.append(m)});
+  return f};
+const preparer=()=>{suivant=hasard(LIVRES.length);charger(suivant).catch(()=>{})};
+$('entree').addEventListener('submit',e=>{e.preventDefault();entrerAvec($('mdp').value.trim().toLowerCase())});
+telecharger().catch(()=>{});
+const connu=memoire.lire();if(connu){$('mdp').value=connu;entrerAvec(connu)}
+// Au premier clic, l'accueil centré devient la page de lecture : on mesure avant et après, puis on fait glisser.
+const quitterAccueil=()=>{
+  const m=[document.querySelector('h1'),$('tirer')],a=$('aide'),ra=a.getBoundingClientRect(),avant=m.map(e=>e.getBoundingClientRect());
+  Object.assign(a.style,{position:'fixed',margin:0,left:ra.left+'px',top:ra.top+'px',width:ra.width+'px'});
+  a.style.opacity=0;jouer(a,[{opacity:1},{opacity:0}],250).then(()=>{a.hidden=true});
+  document.body.classList.remove('accueil');scrollTo(0,0);
+  m.forEach((e,i)=>{const r=e.getBoundingClientRect();
+    jouer(e,[{translate:`${avant[i].left-r.left}px ${avant[i].top-r.top}px`},{translate:'0px 0px'}],1100)})};
+// Fenêtre d'information : se ferme par la croix, la touche Échap ou un clic à côté.
+$('info').addEventListener('click',()=>{const d=$('infos');d.showModal();d.scrollTop=0;
+  jouer(d,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],350)});
+const fermerInfos=()=>jouer($('infos'),[{opacity:1},{opacity:0}],160).then(()=>$('infos').close());
+$('fermer').addEventListener('click',fermerInfos);
+$('infos').addEventListener('click',e=>{if(e.target!==$('infos'))return;
+  const r=$('infos').getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)fermerInfos()});
+const MAX=2; // nombre d'indices avant de devoir révéler la réponse
+const nommer=(c,t)=>c+(t?' : '+t:'');
+const para=t=>{const p=document.createElement('p');p.append(composer(t));return p};
+const epuise=()=>actuel&&!actuel.revele&&actuel.indices===MAX;
+const actualiser=()=>{
+  $('suite').hidden=actuel.revele||actuel.indices>=Math.min(MAX,actuel.suite.length);
+  $('montrer').hidden=actuel.revele;$('choix').hidden=actuel.revele;
+  $('tirer').setAttribute('aria-disabled',epuise())};
+$('tirer').addEventListener('click',async()=>{
+  if(occupe)return;
+  if(epuise()){ // après deux indices, il faut d'abord révéler la réponse
+    $('montrer').focus();
+    jouer($('montrer'),[{transform:'none'},{transform:'scale(1.05)'},{transform:'none'}],450);return}
+  occupe=true;
+  const premier=document.body.classList.contains('accueil');
+  if(premier)quitterAccueil();
+  jouer($('tirer').firstElementChild,[{rotate:'0deg'},{rotate:premier?'-360deg':'180deg'}],1100);
+  const zone=$('tirage'),n=suivant;
+  const lent=setTimeout(()=>{$('etat').textContent='Le livre s’ouvre…';$('etat').hidden=false},600);
+  try{
+    const [d]=await Promise.all([charger(n),zone.hidden?null:sortir(zone)]);
+    if(!d.reste.length)d.reste=[...d.l.keys()];
+    const [ch,titre,texte,suite]=d.l[d.reste.splice(hasard(d.reste.length),1)[0]];
+    actuel={livre:LIVRES[n],ch,titre,suite,indices:0,revele:false};
+    $('texte').replaceChildren(para(texte));
+    $('texte').classList.toggle('long',texte.length>700);
+    $('source').hidden=true;$('source').replaceChildren();
+    $('choix').style.opacity='';actualiser();
+    zone.hidden=false;zone.style.opacity='';
+    const attente=premier?550:0; // le texte arrive quand la croix se pose
+    entrer($('texte'),attente);entrer($('choix'),attente+140);
+    preparer();
+    $('etat').hidden=true;
+  }catch{
+    zone.style.opacity='';
+    $('etat').textContent='Le paragraphe n’a pas pu être chargé. Cliquez de nouveau.';$('etat').hidden=false;
+  }
+  clearTimeout(lent);occupe=false;
+});
+$('suite').addEventListener('click',()=>{
+  if(occupe||actuel.revele||actuel.indices>=Math.min(MAX,actuel.suite.length))return;
+  const [texte,etoile]=actuel.suite[actuel.indices++],avant=$('choix').getBoundingClientRect().top,neufs=[];
+  if(etoile){const e=para('*');e.className='etoile';neufs.push(e)}
+  neufs.push(para(texte));
+  $('texte').append(...neufs);actualiser();
+  if($('suite').hidden)$('montrer').focus({preventScroll:true});
+  neufs.forEach(e=>entrer(e,120));
+  // Les boutons glissent vers leur nouvelle place au lieu de sauter.
+  jouer($('choix'),[{transform:`translateY(${avant-$('choix').getBoundingClientRect().top}px)`},{transform:'none'}],500);
+});
+$('montrer').addEventListener('click',async()=>{
+  if(occupe||actuel.revele)return;
+  occupe=true;
+  await sortir($('choix'));
+  const l=document.createElement('b'),c=document.createElement('span'),lignes=[l,c];
+  l.textContent=actuel.livre;c.textContent=nommer(actuel.ch,actuel.titre);
+  // Si un indice a débordé sur le chapitre suivant, le dire.
+  for(const x of actuel.suite.slice(0,actuel.indices))if(x[2]){
+    const d=document.createElement('span');d.textContent='La suite passe au '+x[2][0].toLowerCase()+nommer(x[2],x[3]).slice(1);lignes.push(d);break}
+  const rejouer=document.createElement('span');rejouer.className='rejouer';
+  rejouer.textContent='Cliquez sur la croix de Malte pour rejouer.';lignes.push(rejouer);
+  actuel.revele=true;actualiser();
+  $('source').replaceChildren(...lignes);$('source').hidden=false;
+  $('source').focus({preventScroll:true});
+  lignes.forEach((e,i)=>entrer(e,e===rejouer?700:i*140));
+  occupe=false;
+});
+}
+</script>
+</body>
+</html>
