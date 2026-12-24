@@ -108,7 +108,7 @@ const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(
 const entrer=(e,delai=0)=>{e.style.opacity='';return jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai)};
 let empereurs=null,chargement=null,courant=-1,occupe=false;
 const vus=new Set();
-const charger=()=>chargement??=fetch('empereurs.json?v=b1b80f6c').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{empereurs=l}).catch(e=>{chargement=null;throw e});
+const charger=()=>chargement??=fetch('empereurs.json?v=0be6216b').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{empereurs=l}).catch(e=>{chargement=null;throw e});
 charger().catch(()=>{});
 
 // Le filtre est gardé d'une visite à l'autre. Il vaut pour la frise tout de suite, pour la pièce au tirage suivant.
@@ -155,7 +155,7 @@ const tirer=async()=>{
   frise.aller(k,premier);
   await afficher(k,premier?550:380);
   occupe=false};
-// Change la fiche sans déplacer la page. Si une autre est demandée entre-temps, c'est la dernière qui compte.
+// Change la fiche. Si une autre est demandée entre-temps, c'est la dernière qui compte.
 let demande=0;
 const afficher=async(k,delai=0)=>{
   const moi=++demande,zone=$('tirage'),neuf=zone.hidden;
@@ -165,10 +165,12 @@ const afficher=async(k,delai=0)=>{
   const [nom,regne,lignee,est,paras]=empereurs[k];
   $('nom').replaceChildren(...ecrire(nom));
   $('source').replaceChildren(...ecrire([regne,est?'Empire d’Orient':'',lignee].filter(Boolean).join(' · ')));
-  // Une fiche plus courte ne doit pas faire remonter la page de celui qui lit plus bas.
-  const y=scrollY;zone.style.minHeight=y>0?zone.offsetHeight+'px':'';
   $('texte').replaceChildren(...paras.map(para));
   zone.hidden=false;zone.style.opacity='';
+  // Qui lisait plus bas retrouve la nouvelle fiche à son début, le nom juste sous la frise ; sinon la page ne bouge pas.
+  const y=scrollY+$('nom').getBoundingClientRect().top-$('frise').offsetHeight-18;
+  zone.style.minHeight=scrollY>y?innerHeight+'px':'';
+  if(scrollY>y)scrollTo(0,y);
   encre.paraitre([$('nom'),$('source'),...$('texte').children],{delai})};
 
 // La frise. #rouleau défile comme n'importe quelle page (inertie et arrêt sur un nom viennent du navigateur) ;
