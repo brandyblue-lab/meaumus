@@ -16,8 +16,8 @@
 <link rel="preload" href="../polices/garamond-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
 <link rel="stylesheet" href="../couleurs.css?v=1">
-<link rel="stylesheet" href="../passage.css?v=3">
-<script src="../passage.js?v=2"></script>
+<link rel="stylesheet" href="../passage.css?v=4">
+<script src="../passage.js?v=3"></script>
 <style>
 :root{--doux:cubic-bezier(.22,.8,.3,1)}
 *{box-sizing:border-box;min-width:0}
@@ -36,13 +36,15 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;backgr
 [hidden]{display:none!important}
 sup{font-size:.62em;line-height:0}
 /* La frise : une roue de noms vue par la tranche, dans l'ordre des naissances. Le doigt fait défiler #rouleau, invisible ; le script, plus bas, peint les noms. */
-#frise{position:fixed;z-index:1;inset:0 0 auto;height:calc(54px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
-#frise::before{content:'';position:absolute;inset:0 0 -14px;background:var(--bg);-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent);pointer-events:none}
+/* La flèche du menu tient dans la même bande, à gauche : la frise lui laisse sa place, et autant à droite pour rester centrée. */
+.menu.menu{position:fixed;top:calc(1px + env(safe-area-inset-top))}
+#frise{position:fixed;z-index:1;inset:0 50px auto;height:calc(54px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+#frise::before{content:'';position:absolute;inset:0 -50px -14px;background:var(--bg);-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent);pointer-events:none}
 #noms{position:relative;height:54px;overflow:hidden;pointer-events:none}
 #noms::after{content:'';position:absolute;left:50%;bottom:7px;width:1px;height:9px;background:var(--ink)}
 #noms>span{position:absolute;left:50%;top:11px;display:block;white-space:nowrap;font-size:16px;line-height:24px;font-style:italic;color:var(--ink);visibility:hidden;will-change:transform,opacity}
 #noms>span::after{content:'';position:absolute;left:50%;top:29px;width:1px;height:5px;background:currentColor}
-#rouleau{position:absolute;inset:env(safe-area-inset-top) 24px 0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#rouleau{position:absolute;inset:env(safe-area-inset-top) 0 0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #rouleau::-webkit-scrollbar{display:none}
 #rouleau.libre{scroll-snap-type:none}#rouleau.tenu{cursor:grabbing}
 #rouleau i{flex:none;height:54px;scroll-snap-align:center}#rouleau b{flex:none;height:54px}
@@ -63,6 +65,7 @@ body:not(.accueil) main{padding-top:clamp(92px,13vh,120px)}
 <script src="../encre.js?v=1"></script>
 </head>
 <body class="accueil">
+<a class="menu" href="../" aria-label="Retour au menu principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12H3M9.5 5.2Q7 10 2.6 12Q7 14 9.5 18.8"/></svg></a>
 <main>
 <h1><a href="../">Hellenes</a></h1>
 <p id="aide">Cliquez sur la chouette.</p>

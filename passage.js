@@ -26,8 +26,8 @@ self.passage=(()=>{
     const a=e.target.closest?.('a');
     if(!a||a.origin!==location.origin||a.target||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     if(liens().includes(a)){ecrire(a.href);if(moderne)nommer(a.href)}
-    // Le titre ramène à l'accueil d'où l'on vient, sans empiler une page de plus dans l'historique.
-    if(a.closest('h1')&&history.length>1&&document.referrer&&sansAncre(document.referrer)===a.href){e.preventDefault();
+    // Le titre et la flèche ramènent à l'accueil d'où l'on vient, sans empiler une page de plus dans l'historique.
+    if(a.matches('h1 a,.menu')&&history.length>1&&document.referrer&&sansAncre(document.referrer)===a.href){e.preventDefault();
       if(!moderne&&!calme.matches){racine.classList.add('part');setTimeout(()=>history.back(),200)}else history.back();return}
     if(!moderne&&!calme.matches){e.preventDefault();racine.classList.add('part');setTimeout(()=>{location.href=a.href},200)}});
   // La page suivante est déjà là au moment du clic.
