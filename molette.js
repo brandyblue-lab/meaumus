@@ -9,13 +9,17 @@ let taille=lire();
 const poser=()=>racine.style.setProperty('--taille',taille.toFixed(3));
 poser();
 document.head.insertAdjacentHTML('beforeend',`<style>
-.molette.molette{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;padding:0 4px;color:var(--soft);cursor:ew-resize;outline:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;line-height:1;animation:molette .6s ease .5s backwards}
+.molette.molette{display:flex;align-items:center;justify-content:center;gap:6px;height:52px;padding:0 4px 0 18px;color:var(--soft);cursor:ew-resize;outline:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;line-height:1;animation:molette .6s ease .5s backwards}
+/* Pâle au repos, nette pendant le réglage. */
+.molette>*{opacity:.5;transition:opacity .35s ease}
+.molette.active>*,.molette.au-clavier>*{opacity:1}
+@media(hover:hover){.molette:hover>*{opacity:1}}
 .molette.au-clavier{outline:2px solid var(--ink);outline-offset:0;border-radius:4px}
-.molette svg{display:block;width:78px;height:24px;overflow:visible}
+.molette svg{display:block;width:64px;height:19px;overflow:visible}
 .molette span{width:14px;text-align:center}
-.molette span:first-child{font-size:15px}.molette span:last-child{font-size:23px}
+.molette span:first-child{font-size:13px}.molette span:last-child{font-size:19px}
 .accueil .molette{display:none}
-@media(max-width:350px){.molette svg{width:48px}.molette.molette{gap:4px}}
+@media(max-width:350px){.molette svg{width:44px}.molette.molette{gap:4px;padding-left:6px}}
 @keyframes molette{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.molette.molette{animation:none}}
 </style>`);
@@ -25,13 +29,13 @@ const monter=m=>{
   const svg=m.querySelector('svg'),[bord,crans]=svg.children,PAR_PX=.0042; // variation relative par pixel parcouru
   // Une roue crantée vue par la tranche : les crans se resserrent et s'amincissent vers les bords.
   const dessiner=()=>{
-    const L=svg.clientWidth||78,H=24,R=L/2,pas=Math.PI/15;
+    const L=svg.clientWidth||64,H=19,R=L/2,pas=Math.PI/15;
     const angle=Math.log(taille)/PAR_PX/R;let d='';
     for(let k=Math.ceil((-1.45-angle)/pas);k*pas+angle<1.45;k++){
-      const t=k*pas+angle,x=R+R*Math.sin(t),e=.35+1.25*Math.cos(t),h=2.5+2*(1-Math.cos(t));
+      const t=k*pas+angle,x=R+R*Math.sin(t),e=.3+1*Math.cos(t),h=2.2+2*(1-Math.cos(t));
       d+=`M${(x-e/2).toFixed(2)} ${h.toFixed(2)}h${e.toFixed(2)}V${(H-h).toFixed(2)}h${(-e).toFixed(2)}z`}
     svg.setAttribute('viewBox',`0 0 ${L} ${H}`);
-    bord.setAttribute('d',`M0 4Q${R} -3 ${L} 4V${H-4}Q${R} ${H+3} 0 ${H-4}Z`);crans.setAttribute('d',d);
+    bord.setAttribute('d',`M0 3.2Q${R} -2.4 ${L} 3.2V${H-3.2}Q${R} ${H+2.4} 0 ${H-3.2}Z`);crans.setAttribute('d',d);
     m.setAttribute('aria-valuenow',Math.round(taille*100));m.setAttribute('aria-valuetext',Math.round(taille*100)+' %')};
   const regler=v=>{taille=borner(v);poser();dessiner()};
   const garder=()=>{try{localStorage.setItem('taille',taille.toFixed(3))}catch{}};
@@ -39,7 +43,7 @@ const monter=m=>{
   let prise=null;
   m.addEventListener('pointerdown',e=>{
     if(prise||e.button)return;
-    m.classList.remove('au-clavier');m.setPointerCapture(e.pointerId);prise={id:e.pointerId,x:e.clientX,depart:e.clientX,roule:false}});
+    m.classList.remove('au-clavier');m.classList.add('active');m.setPointerCapture(e.pointerId);prise={id:e.pointerId,x:e.clientX,depart:e.clientX,roule:false}});
   m.addEventListener('pointermove',e=>{
     if(prise?.id!==e.pointerId)return;
     if(!prise.roule){if(Math.abs(e.clientX-prise.depart)<4)return;prise.roule=true;prise.x=e.clientX;return}
@@ -48,7 +52,7 @@ const monter=m=>{
     if(prise?.id!==e.pointerId)return;
     if(!prise.roule&&e.type==='pointerup'){const r=m.getBoundingClientRect(),p=(e.clientX-r.left)/r.width;
       if(p<.3)regler(taille/1.06);else if(p>.7)regler(taille*1.06)}
-    prise=null;garder()};
+    prise=null;garder();setTimeout(()=>{if(!prise)m.classList.remove('active')},700)};
   m.addEventListener('pointerup',lacher);m.addEventListener('pointercancel',lacher);
   m.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}); // la page ne défile pas pendant le réglage
   m.addEventListener('wheel',e=>{e.preventDefault();regler(taille*Math.exp(-(e.deltaY||e.deltaX)*.0012));garder()},{passive:false});

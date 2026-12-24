@@ -95,7 +95,7 @@ h1{view-transition-name:titre}
 #refus{color:var(--rouge)}
 #entree p{flex-basis:100%;margin:4px 0 0;min-height:1.55em}
 </style>
-<script src="../molette.js?v=1"></script>
+<script src="../molette.js?v=2"></script>
 </head>
 <body class="accueil">
 <main>
@@ -155,8 +155,9 @@ h1{view-transition-name:titre}
 </dialog>
 <script>
 {
-// L'ordre suit les fichiers livres/1.json à livres/12.json : [chapitre, titre du chapitre, paragraphe, suite].
-// Chaque entrée est le début d'un fragment (après un * ou en tête de chapitre) ; suite : ses paragraphes suivants, jusqu'à la fin du fragment.
+// L'ordre suit les fichiers livres/1.json à livres/12.json : [chapitre, titre du chapitre, blocs].
+// Chaque entrée est le début d'un fragment (après un * ou en tête de chapitre) ; un bloc = quelques paragraphes soudés pour faire
+// au moins quelques phrases ; le premier est proposé, les suivants servent d'indices, et tous ensemble font le fragment entier.
 const LIVRES=["Les Ombres errantes","Sur le jadis","Abîmes","Les Paradisiaques","Sordidissimes","La Barque silencieuse","Les Désarçonnés","Mourir de penser","L’Enfant d’Ingolstadt","L’Homme aux trois lettres","Les Heures heureuses","Vie secrète"];
 const $=i=>document.getElementById(i),charges={};
 const hasard=n=>Math.floor(Math.random()*n);
@@ -171,7 +172,7 @@ let livres=null;
 const charger=async i=>{await ouvert();return charges[i]??={l:livres[i],reste:[]}};
 // Les livres sont chiffrés : sans le mot de passe, livres.bin est illisible.
 let fichier=null;
-const telecharger=()=>fichier??=fetch('livres.bin?v=b9cb232e').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
+const telecharger=()=>fichier??=fetch('livres.bin?v=c4e650bc').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
 const ouvrir=async mdp=>{
   const b=await telecharger();
   const brut=await crypto.subtle.importKey('raw',new TextEncoder().encode(mdp),'PBKDF2',false,['deriveKey']);
@@ -238,7 +239,7 @@ $('fermer').addEventListener('click',fermerInfos);
 $('infos').addEventListener('click',e=>{if(e.target!==$('infos'))return;
   const r=$('infos').getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)fermerInfos()});
-const SEUL='Ceci est le seul paragraphe du passage.';
+const SEUL='Ceci est le seul paragraphe du passage.',ENTIER='Ceci est le passage entier.';
 const ESSAIS=3; // au troisième mauvais choix, la réponse s'affiche
 const nommer=(c,t)=>c+(t?' : '+t:'');
 const para=t=>{const p=document.createElement('p');p.append(composer(t));return p};
@@ -277,12 +278,13 @@ $('tirer').addEventListener('click',async()=>{
   try{
     const [d]=await Promise.all([charger(n),zone.hidden?null:sortir(zone)]);
     if(!d.reste.length)d.reste=[...d.l.keys()];
-    const [ch,titre,texte,suite]=d.l[d.reste.splice(hasard(d.reste.length),1)[0]];
-    actuel={n,ch,titre,suite,erreurs:[],fini:false};
-    $('texte').replaceChildren(para(texte));
-    $('texte').classList.toggle('long',texte.length>700);
+    const [ch,titre,[texte,...suite]]=d.l[d.reste.splice(hasard(d.reste.length),1)[0]];
+    const seul=suite.length?'':texte.length>1?ENTIER:SEUL;
+    actuel={n,ch,titre,suite,seul,montres:0,erreurs:[],fini:false};
+    $('texte').replaceChildren(...texte.map(para));
+    $('texte').classList.toggle('long',texte.join('').length>700);
     $('source').hidden=$('fin').hidden=true;$('source').replaceChildren();
-    $('verdict').hidden=suite.length>0;$('verdict').textContent=suite.length?'':SEUL;$('verdict').style.opacity='';$('choix').style.opacity='';actualiser();
+    $('verdict').hidden=suite.length>0;$('verdict').textContent=seul;$('verdict').style.opacity='';$('choix').style.opacity='';actualiser();
     zone.hidden=false;zone.style.opacity='';
     const attente=premier?550:0; // le texte arrive quand la croix se pose
     entrer($('texte'),attente);if(!suite.length)entrer($('verdict'),attente+80);entrer($('choix'),attente+140);
@@ -324,15 +326,15 @@ const proposer=async(i,bouton)=>{
   await sortir($('choix'));
   // Mauvais tome : la suite du passage sert d'indice.
   const suite=actuel.suite[actuel.erreurs.length-1],v=$('verdict'),neufs=[],reste=ESSAIS-actuel.erreurs.length;
-  if(suite){neufs.push(para(suite));$('texte').append(...neufs)}
-  v.textContent=(suite?'':actuel.suite.length?'Le passage s’arrête ici. ':SEUL+' ')+`Encore ${reste} essai${reste>1?'s':''}.`;
+  if(suite){neufs.push(...suite.map(para));actuel.montres++;$('texte').append(...neufs)}
+  v.textContent=(suite?'':actuel.seul?actuel.seul+' ':'Le passage s’arrête ici. ')+`Encore ${reste} essai${reste>1?'s':''}.`;
   v.hidden=false;
   [...neufs,v,$('choix')].forEach((e,k)=>entrer(e,k*120));
   $('choisir').focus({preventScroll:true});
   (neufs[0]||v).scrollIntoView({block:'nearest',behavior:calme.matches?'auto':'smooth'});
   occupe=false};
 // Partie finie : un bouton déroule les paragraphes du passage qui n'ont pas encore été montrés.
-const resteALire=()=>actuel.suite.slice($('texte').children.length-1);
+const resteALire=()=>actuel.suite.slice(actuel.montres).flat();
 $('lire').addEventListener('click',async()=>{
   if(occupe||!actuel.fini)return;
   occupe=true;
