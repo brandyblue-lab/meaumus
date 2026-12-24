@@ -6,30 +6,31 @@ self.passage=(()=>{
   const racine=document.documentElement,moderne='onpagereveal' in self,calme=matchMedia('(prefers-reduced-motion: reduce)');
   const cle='passage',lire=()=>{try{return sessionStorage.getItem(cle)}catch{return null}},ecrire=u=>{try{sessionStorage.setItem(cle,u)}catch{}};
   const liens=()=>[...document.querySelectorAll('nav a')];
-  const croix=u=>racine.classList.toggle('croix',/\/whichdr\//.test(u||''));
   const nommer=adresse=>{
     for(const a of liens()){const oui=a.href===adresse;
       a.querySelector('b').style.viewTransitionName=oui?'titre':'';
-      a.querySelector('svg').style.viewTransitionName=oui?'logo':''}
-    croix(adresse)};
+      a.querySelector('svg').style.viewTransitionName=oui?'logo':''}};
   const sansAncre=u=>u&&u.split(/[?#]/)[0];
   let debut,fin;const p={debut:new Promise(f=>debut=f),fin:new Promise(f=>fin=f)};
   addEventListener('pageswap',e=>{const u=sansAncre(e.activation?.entry?.url);if(e.viewTransition&&u&&liens().length)nommer(u)});
   addEventListener('pagereveal',e=>{
     const t=e.viewTransition;
     if(t&&liens().length){nommer(sansAncre(self.navigation?.activation?.from?.url)||lire());racine.classList.add('retour')}
-    else if(t)croix(location.pathname);
+    else if(liens().length)nommer(null); // retour par le geste du téléphone : il n'y a pas de glissement
     debut(!!t);
-    if(t)t.finished.finally(()=>{racine.classList.remove('retour','croix');if(liens().length)nommer(null);fin()});else fin()});
+    if(t)t.finished.finally(()=>{racine.classList.remove('retour');if(liens().length)nommer(null);fin()});else fin()});
   if(!moderne){racine.classList.add('fondu');debut(false);fin()}
   setTimeout(()=>{debut(false);fin()},2500); // au cas où l'événement ne viendrait pas
-  addEventListener('pageshow',e=>{if(e.persisted)racine.classList.remove('part')});
+  addEventListener('pageshow',e=>{if(e.persisted)racine.classList.remove('part','retour')});
   addEventListener('click',e=>{
     const a=e.target.closest?.('a');
     if(!a||a.origin!==location.origin||a.target||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     if(liens().includes(a)){ecrire(a.href);if(moderne)nommer(a.href)}
+    // Le titre ramène à l'accueil d'où l'on vient, sans empiler une page de plus dans l'historique.
+    if(a.closest('h1')&&history.length>1&&document.referrer&&sansAncre(document.referrer)===a.href){e.preventDefault();
+      if(!moderne&&!calme.matches){racine.classList.add('part');setTimeout(()=>history.back(),200)}else history.back();return}
     if(!moderne&&!calme.matches){e.preventDefault();racine.classList.add('part');setTimeout(()=>{location.href=a.href},200)}});
   // La page suivante est déjà là au moment du clic.
   addEventListener('load',()=>setTimeout(()=>{
-    for(const a of document.querySelectorAll('nav a,#retour'))fetch(a.href,{priority:'low'}).catch(()=>{})},600));
+    for(const a of document.querySelectorAll('nav a,h1 a'))fetch(a.href,{priority:'low'}).catch(()=>{})},600));
   return p})();

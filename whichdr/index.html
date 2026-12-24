@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Which DR ?</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#eee4d2">
 <meta name="claude:search" content="Un jeu de lecture : on tire au hasard un paragraphe dans douze livres de Pascal Quignard, en cliquant sur une croix de Malte, d'abord seule au centre de l'écran. On choisit le tome dont il vient ; à chaque erreur, la suite du passage s'affiche. Après trois essais, le tome et le chapitre sont révélés. Un petit i en haut à droite donne la liste des tomes. Page beige minimaliste, texte noir en Garamond. Devinette littéraire, tirage au sort de citations, Dernier Royaume.">
 <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
@@ -13,8 +14,8 @@
 <link rel="preload" href="../polices/garamond-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../polices/garamond-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
-<link rel="stylesheet" href="../passage.css">
-<script src="../passage.js"></script>
+<link rel="stylesheet" href="../passage.css?v=2">
+<script src="../passage.js?v=2"></script>
 <style>
 :root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--rouge:#7c2d24;--vert:#4c5a3c;--doux:cubic-bezier(.22,.8,.3,1)}
 *{box-sizing:border-box;min-width:0}
@@ -97,7 +98,7 @@ h1{view-transition-name:titre}
 </head>
 <body class="accueil">
 <main>
-<h1>Which DR ?</h1>
+<h1><a href="../">Which DR ?</a></h1>
 <p id="aide" hidden>Cliquez sur la croix de Malte.</p>
 <button id="tirer" type="button" aria-label="Tirer un paragraphe au hasard">
 <svg viewBox="0 0 1000 1000" aria-hidden="true">

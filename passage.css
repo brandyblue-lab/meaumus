@@ -1,24 +1,30 @@
-/* Passage d'une page du site à l'autre : le logo et le titre glissent, le reste se fond. Voir passage.js. */
+/* Passage d'une page du site à l'autre, le même à l'aller et au retour, le même pour toutes les pages :
+   1. le reste de la page s'efface ; 2. le logo et le titre glissent seuls sur le papier ; 3. la nouvelle page paraît autour d'eux.
+   Rien ne paraît avant que le titre soit passé : il ne croise donc aucun texte. Voir passage.js. */
 @view-transition{navigation:auto}
+html{background:#eee4d2}
 ::view-transition{background:#eee4d2}
 ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
-::view-transition-old(root){animation:passage-sortie .28s ease both}
-::view-transition-new(root){animation:passage-entree .5s ease .22s both}
-::view-transition-group(titre),::view-transition-group(logo){animation-duration:.72s;animation-timing-function:cubic-bezier(.45,.05,.15,1)}
+::view-transition-old(root){animation:passage-sortie .2s ease-out both}
+::view-transition-new(root){animation:passage-entree .36s ease-out .46s both}
+.retour::view-transition-new(root){animation-delay:.54s}
+::view-transition-group(titre),::view-transition-group(logo){animation-duration:.6s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.5,0,.15,1)}
+/* Celui qui ouvre la route part un peu avant : le titre à l'aller, le logo au retour. Ils ne se touchent pas. */
+::view-transition-group(logo),.retour::view-transition-group(titre){animation-delay:.08s}
+.retour::view-transition-group(logo){animation-delay:0s}
 /* On garde toujours l'image la plus grande des deux, pour que les lettres restent nettes pendant le trajet. */
 ::view-transition-old(titre),::view-transition-old(logo){animation:none;opacity:0}
 ::view-transition-new(titre),::view-transition-new(logo){animation:none;opacity:1;mix-blend-mode:normal}
-.retour::view-transition-old(titre),.retour::view-transition-old(logo){opacity:1;mix-blend-mode:normal}
-.retour::view-transition-new(titre),.retour::view-transition-new(logo){animation:passage-entree .16s linear .56s both}
+.retour::view-transition-old(titre),.retour::view-transition-old(logo){animation:passage-sortie .1s linear .64s both;opacity:1;mix-blend-mode:normal}
+.retour::view-transition-new(titre),.retour::view-transition-new(logo){animation:passage-entree .1s linear .56s both}
 /* Un titre ou un logo sans vis-à-vis (page défilée, par exemple) se fond comme le reste. */
-::view-transition-new(titre):only-child,::view-transition-new(logo):only-child{animation:passage-entree .5s ease .22s both}
-::view-transition-old(titre):only-child,::view-transition-old(logo):only-child{animation:passage-sortie .28s ease both}
-/* La croix de Malte fait un quart de tour en route : elle se retrouve pareille à l'arrivée. */
-.croix::view-transition-image-pair(logo){animation:passage-tour .72s cubic-bezier(.45,.05,.15,1) both}
-.croix.retour::view-transition-image-pair(logo){animation-direction:reverse;animation-timing-function:cubic-bezier(.85,0,.55,.95)}
+::view-transition-new(titre):only-child,::view-transition-new(logo):only-child{animation:passage-entree .36s ease-out .46s both}
+::view-transition-old(titre):only-child,::view-transition-old(logo):only-child{animation:passage-sortie .2s ease-out both;opacity:1}
+/* Le titre d'une page ramène à l'accueil, sans en avoir l'air. */
+h1 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+h1 a:focus{outline:0}h1 a:focus-visible{outline:2px solid currentColor;outline-offset:6px;border-radius:2px}
 @keyframes passage-sortie{to{opacity:0}}
 @keyframes passage-entree{from{opacity:0}}
-@keyframes passage-tour{from{transform:rotate(-90deg)}}
 /* Navigateurs sans ces transitions : un simple fondu. */
 .fondu body{animation:passage-entree .4s ease both}
 .fondu.part body{animation:passage-sortie .2s ease both}
