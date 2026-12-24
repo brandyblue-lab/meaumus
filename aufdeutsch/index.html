@@ -86,7 +86,7 @@ const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(
 const entrer=(e,delai=0)=>{e.style.opacity='';return jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai)};
 let livre=null,chargement=null,courant=-1,occupe=false,choisi=null;
 const vus=new Set();
-const charger=()=>chargement??=fetch('phrases.json?v=138f7cde').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{livre=l}).catch(e=>{chargement=null;throw e});
+const charger=()=>chargement??=fetch('phrases.json?v=4422e8fe').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{livre=l}).catch(e=>{chargement=null;throw e});
 charger().catch(()=>{});
 // Chaque phrase sort une fois avant qu'une autre ne revienne.
 const piocher=()=>{
