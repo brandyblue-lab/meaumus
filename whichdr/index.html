@@ -41,7 +41,7 @@ button:focus{outline:0}
 .clavier button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
 #texte{margin:28px 0 24px;font-size:clamp(20px,3.4vw,24px);line-height:1.5;white-space:pre-line;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
-#texte p{margin:0}#texte p+p{margin-top:.7em}#texte .etoile{text-align:center}
+#texte p{margin:0}#texte p+p{margin-top:.7em}
 #texte.long{font-size:clamp(18px,2.8vw,20px)}
 #source{margin:10px 0 0;font-size:20px;line-height:1.4}
 #source:focus{outline:0}
@@ -145,7 +145,7 @@ h1{view-transition-name:titre}
 <script>
 {
 // L'ordre suit les fichiers livres/1.json à livres/12.json : [chapitre, titre du chapitre, paragraphe, suite].
-// suite : les deux paragraphes suivants du tome, [texte, 1 si un * le précède, et s'il ouvre un autre chapitre : chapitre, titre].
+// Chaque entrée est le début d'un fragment (après un * ou en tête de chapitre) ; suite : ses deux paragraphes suivants au plus.
 const LIVRES=["Les Ombres errantes","Sur le jadis","Abîmes","Les Paradisiaques","Sordidissimes","La Barque silencieuse","Les Désarçonnés","Mourir de penser","L’Enfant d’Ingolstadt","L’Homme aux trois lettres","Les Heures heureuses","Vie secrète"];
 const $=i=>document.getElementById(i),charges={};
 const hasard=n=>Math.floor(Math.random()*n);
@@ -160,7 +160,7 @@ let livres=null;
 const charger=async i=>charges[i]??={l:livres[i],reste:[]};
 // Les livres sont chiffrés : sans le mot de passe, livres.bin est illisible.
 let fichier=null;
-const telecharger=()=>fichier??=fetch('livres.bin').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
+const telecharger=()=>fichier??=fetch('livres.bin?v=f0dfe94a').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
 const ouvrir=async mdp=>{
   const b=await telecharger();
   const brut=await crypto.subtle.importKey('raw',new TextEncoder().encode(mdp),'PBKDF2',false,['deriveKey']);
@@ -218,6 +218,7 @@ $('fermer').addEventListener('click',fermerInfos);
 $('infos').addEventListener('click',e=>{if(e.target!==$('infos'))return;
   const r=$('infos').getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)fermerInfos()});
+const SEUL='Ceci est le seul paragraphe du passage.';
 const ESSAIS=3; // au troisième mauvais choix, la réponse s'affiche
 const nommer=(c,t)=>c+(t?' : '+t:'');
 const para=t=>{const p=document.createElement('p');p.append(composer(t));return p};
@@ -264,10 +265,10 @@ $('tirer').addEventListener('click',async()=>{
     $('texte').replaceChildren(para(texte));
     $('texte').classList.toggle('long',texte.length>700);
     $('source').hidden=true;$('source').replaceChildren();
-    $('verdict').hidden=true;$('choix').style.opacity='';actualiser();
+    $('verdict').hidden=suite.length>0;$('verdict').textContent=suite.length?'':SEUL;$('verdict').style.opacity='';$('choix').style.opacity='';actualiser();
     zone.hidden=false;zone.style.opacity='';
     const attente=premier?550:0; // le texte arrive quand la croix se pose
-    entrer($('texte'),attente);entrer($('choix'),attente+140);
+    entrer($('texte'),attente);if(!suite.length)entrer($('verdict'),attente+80);entrer($('choix'),attente+140);
     preparer();
     $('etat').hidden=true;
   }catch{
@@ -303,10 +304,8 @@ const proposer=async(i,bouton)=>{
   await sortir($('choix'));
   // Mauvais tome : la suite du passage sert d'indice.
   const suite=actuel.suite[actuel.erreurs.length-1],v=$('verdict'),neufs=[],reste=ESSAIS-actuel.erreurs.length;
-  if(suite){
-    if(suite[1]){const e=para('*');e.className='etoile';neufs.push(e)}
-    neufs.push(para(suite[0]));$('texte').append(...neufs)}
-  v.textContent=(suite?'':'Le tome s’arrête ici. ')+`Encore ${reste} essai${reste>1?'s':''}.`;
+  if(suite){neufs.push(para(suite));$('texte').append(...neufs)}
+  v.textContent=(suite?'':actuel.suite.length?'Le passage s’arrête ici. ':SEUL+' ')+`Encore ${reste} essai${reste>1?'s':''}.`;
   v.hidden=false;
   [...neufs,v,$('choix')].forEach((e,k)=>entrer(e,k*120));
   $('choisir').focus({preventScroll:true});
@@ -317,12 +316,8 @@ const terminer=async juste=>{
   await Promise.all([$('choix'),$('verdict')].map(sortir));
   $('verdict').hidden=true;$('verdict').style.opacity='';
   const ligne=(balise,texte,classe)=>{const e=document.createElement(balise);e.textContent=texte;if(classe)e.className=classe;return e};
-  const vues=Math.min(actuel.erreurs.length,ESSAIS-1);
   const lignes=[ligne('span',juste?['Trouvé du premier coup :','Trouvé au deuxième essai :','Trouvé au troisième essai :'][actuel.erreurs.length]:'Trois erreurs. C’était :','bilan'),
     ligne('b',LIVRES[actuel.n]),ligne('span',nommer(actuel.ch,actuel.titre))];
-  // Si la suite affichée a débordé sur le chapitre suivant, le dire.
-  const x=actuel.suite.slice(0,vues).find(x=>x[2]);
-  if(x)lignes.push(ligne('span','La suite passe au '+x[2][0].toLowerCase()+nommer(x[2],x[3]).slice(1)));
   const rejouer=ligne('span','Cliquez sur la croix de Malte pour rejouer.','rejouer');lignes.push(rejouer);
   actuel.fini=true;actualiser();
   $('source').replaceChildren(...lignes);$('source').hidden=false;
