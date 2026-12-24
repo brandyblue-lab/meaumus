@@ -1,6 +1,6 @@
 // Molette de la taille du texte, commune à Which DR ? et Petits traités.
 // La page pose <div class="molette"></div> et multiplie la taille de son texte par var(--taille,1).
-// Elle reste en haut à droite de l'écran, où que l'on soit dans le texte.
+// Elle reste en bas à droite de l'écran, où que l'on soit dans le texte.
 // Le choix est gardé dans le navigateur : il vaut pour les deux pages et pour les visites suivantes.
 {
 const MIN=.75,MAX=1.7,racine=document.documentElement;
@@ -10,10 +10,14 @@ let taille=lire();
 const poser=()=>racine.style.setProperty('--taille',taille.toFixed(3));
 poser();
 document.head.insertAdjacentHTML('beforeend',`<style>
-html{scroll-padding:68px 0 16px;overflow-anchor:none}
-.molette.molette{position:fixed;z-index:1;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:center;gap:6px;height:52px;padding:0 4px 0 18px;color:var(--soft);cursor:ew-resize;outline:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;line-height:1;animation:molette .6s ease .5s backwards}
+html{scroll-padding-bottom:96px;overflow-anchor:none}
+main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
+.molette.molette{position:fixed;z-index:1;right:calc(18px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:6px;height:52px;padding:0 4px 0 18px;color:var(--soft);cursor:ew-resize;outline:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;line-height:1;animation:molette .6s ease .5s backwards}
 /* Un voile de papier : les lignes qui passent dessous ne se mêlent pas à la roue. */
-.molette::before{content:'';position:absolute;z-index:-1;inset:-30px -30px 9px 8px;border-radius:0 0 0 17px;background:var(--bg);box-shadow:0 0 7px 6px var(--bg)}
+.molette::before{content:'';position:absolute;z-index:-1;inset:-9px -18px -9px -18px;border-radius:35px;background:var(--bg);filter:blur(11px)}
+/* L'accroche, invisible, déborde du dessin surtout à gauche et en haut : on saisit la roue loin des bords,
+   où l'iPhone garde ses propres gestes (page suivante, barre d'accueil). */
+.molette::after{content:'';position:absolute;inset:-44px -18px -22px -72px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Pâle au repos, nette pendant le réglage. */
 .molette>*{opacity:.5;transition:opacity .35s ease}
 .molette.active>*,.molette.au-clavier>*{opacity:1}
@@ -59,11 +63,16 @@ const monter=m=>{
     regler(taille*Math.exp((e.clientX-prise.x)*PAR_PX));prise.x=e.clientX});
   const lacher=e=>{
     if(prise?.id!==e.pointerId)return;
-    if(!prise.roule&&e.type==='pointerup'){const r=m.getBoundingClientRect(),p=(e.clientX-r.left)/r.width;
-      if(p<.3)regler(taille/1.06);else if(p>.7)regler(taille*1.06)}
+    if(!prise.roule&&e.type==='pointerup'){
+      const r=m.getBoundingClientRect(),p=(e.clientX-r.left)/r.width,dedans=p>=0&&p<=1.15&&e.clientY>=r.top&&e.clientY<=r.bottom;
+      if(dedans){if(p<.3)regler(taille/1.06);else if(p>.7)regler(taille*1.06)}
+      // Un simple appui dans l'accroche, hors du dessin, revient au bouton ou au lien qui se trouve dessous.
+      else document.elementsFromPoint(e.clientX,e.clientY).find(x=>!m.contains(x))?.closest('button,a')?.click()}
     prise=null;garder();setTimeout(()=>{if(!prise)m.classList.remove('active')},700)};
   m.addEventListener('pointerup',lacher);m.addEventListener('pointercancel',lacher);
-  m.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}); // la page ne défile pas pendant le réglage
+  // Ni défilement, ni sélection, ni loupe quand le doigt se pose sur l'accroche.
+  for(const t of ['touchstart','touchmove'])m.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+  m.addEventListener('contextmenu',e=>e.preventDefault());
   m.addEventListener('wheel',e=>{e.preventDefault();regler(taille*Math.exp(-(e.deltaY||e.deltaX)*.0012));garder()},{passive:false});
   m.addEventListener('keydown',e=>{
     const f={ArrowRight:1.06,ArrowUp:1.06,ArrowLeft:1/1.06,ArrowDown:1/1.06,PageUp:1.2,PageDown:1/1.2}[e.key];
