@@ -1,6 +1,6 @@
 // Molette de la taille du texte, commune à Which DR ? et Petits traités.
 // La page pose <div class="molette"></div> et multiplie la taille de son texte par var(--taille,1).
-// Elle reste en bas à droite de l'écran, où que l'on soit dans le texte.
+// Elle reste en haut à droite de l'écran, où que l'on soit dans le texte.
 // Le choix est gardé dans le navigateur : il vaut pour les deux pages et pour les visites suivantes.
 {
 const MIN=.75,MAX=1.7,racine=document.documentElement;
@@ -10,11 +10,10 @@ let taille=lire();
 const poser=()=>racine.style.setProperty('--taille',taille.toFixed(3));
 poser();
 document.head.insertAdjacentHTML('beforeend',`<style>
-html{scroll-padding-bottom:76px;overflow-anchor:none}
-main{padding-bottom:92px!important}.accueil main{padding-bottom:64px!important}
-.molette.molette{position:fixed;z-index:1;right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:6px;height:52px;padding:0 4px 0 18px;color:var(--soft);cursor:ew-resize;outline:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;line-height:1;animation:molette .6s ease .5s backwards}
+html{scroll-padding:68px 0 16px;overflow-anchor:none}
+.molette.molette{position:fixed;z-index:1;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:center;gap:6px;height:52px;padding:0 4px 0 18px;color:var(--soft);cursor:ew-resize;outline:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;line-height:1;animation:molette .6s ease .5s backwards}
 /* Un voile de papier : les lignes qui passent dessous ne se mêlent pas à la roue. */
-.molette::before{content:'';position:absolute;z-index:-1;inset:9px 0 9px 8px;border-radius:17px;background:var(--bg);box-shadow:0 0 7px 6px var(--bg)}
+.molette::before{content:'';position:absolute;z-index:-1;inset:-30px -30px 9px 8px;border-radius:0 0 0 17px;background:var(--bg);box-shadow:0 0 7px 6px var(--bg)}
 /* Pâle au repos, nette pendant le réglage. */
 .molette>*{opacity:.5;transition:opacity .35s ease}
 .molette.active>*,.molette.au-clavier>*{opacity:1}

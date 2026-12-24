@@ -57,7 +57,7 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;backgr
 #entree{margin-top:26px}
 @media(prefers-reduced-motion:reduce){.homme svg,#suite{transition:none}#suite:active{transform:none}}
 </style>
-<script src="../molette.js?v=3"></script>
+<script src="../molette.js?v=4"></script>
 </head>
 <body class="accueil">
 <main>
@@ -195,7 +195,7 @@ $('suite').addEventListener('click',()=>{
   if($('suite').hidden){p.tabIndex=-1;p.focus({preventScroll:true})}
   // Le nouveau paragraphe reste lisible depuis son début, même s'il est plus long que l'écran.
   const r=p.getBoundingClientRect(),bas=$('bas').getBoundingClientRect().bottom+16-innerHeight;
-  if(bas>0)scrollBy({top:Math.min(bas,r.top-24),behavior:calme.matches?'auto':'smooth'})});
+  if(bas>0)scrollBy({top:Math.min(bas,r.top-72),behavior:calme.matches?'auto':'smooth'})});
 }
 </script>
 <i id="pret" hidden></i>
