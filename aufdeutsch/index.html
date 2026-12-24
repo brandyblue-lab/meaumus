@@ -126,8 +126,8 @@ const choisir=e=>{
     const oui=m===nouveau;m.classList.toggle('choisi',oui);m.setAttribute('aria-pressed',oui);
     m.classList.toggle('pair',!oui&&!!nouveau&&nouveau.fiche.numero>0&&m.fiche.numero===nouveau.fiche.numero)}
   remplirNote(nouveau?fiche(nouveau):[invite()]);
-  // La note doit se voir : si elle tombe sous l'écran, la page monte juste ce qu'il faut, sans chasser le mot touché.
-  if(nouveau){const bas=$('note').getBoundingClientRect().bottom-innerHeight+24,marge=nouveau.getBoundingClientRect().top-16;
+  // La note doit se voir : si elle tombe sous l'écran, la page monte juste ce qu'il faut, et passe au-dessus de la molette, sans chasser le mot touché.
+  if(nouveau){const bas=$('note').getBoundingClientRect().bottom-innerHeight+96,marge=nouveau.getBoundingClientRect().top-16;
     if(bas>0&&marge>0)scrollBy({top:Math.min(bas,marge),behavior:calme.matches?'auto':'smooth'})}};
 $('tirage').addEventListener('click',ev=>{const e=ev.target.closest('.mot');if(e)choisir(e)});
 $('tirage').addEventListener('keydown',ev=>{const e=ev.target.closest('.mot');if(e&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();choisir(e)}});
