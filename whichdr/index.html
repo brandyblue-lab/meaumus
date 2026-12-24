@@ -9,7 +9,7 @@
 <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="../polices/garamond.css">
+<link rel="stylesheet" href="../polices/garamond.css?v=2">
 <link rel="preload" href="../polices/garamond-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../polices/garamond-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
@@ -38,7 +38,7 @@ button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radiu
 #question{font-size:24px;line-height:1.25}
 #liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,400px)}
 @media(min-width:700px){#liste{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:640px}}
-#liste button{min-height:52px;padding:6px 8px;background:var(--bg);border:1px solid rgb(77 70 59/.45);font-size:17px;line-height:1.2;font-style:italic;color:var(--ink);transition:background-color .45s ease,color .45s ease,border-color .45s ease}
+#liste button{min-height:52px;padding:6px 8px;background:var(--bg);border:1px solid rgb(77 70 59/.45);font-size:17px;line-height:1.2;font-style:italic;font-weight:700;color:var(--ink);transition:background-color .45s ease,color .45s ease,border-color .45s ease}
 #liste .faux{background:var(--rouge);border-color:var(--rouge);color:#fff8ec}
 #liste .juste{background:var(--vert);border-color:var(--vert);color:#fff8ec}
 #masquer{background:none;border:0;padding:8px 16px;font-size:17px;font-style:italic;color:var(--soft);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
@@ -303,6 +303,8 @@ $('choisir').addEventListener('click',()=>{
     b.addEventListener('click',()=>proposer(i,b));return b}));
   deployer();
 });
+// Le gras des titres est prêt avant la première ouverture de la liste.
+document.fonts?.load('italic 700 17px "EB Garamond"').catch(()=>{});
 // Masquer les tomes pour relire : par le bouton, un appui à côté ou la touche Échap.
 const masquer=async()=>{if(occupe)return;occupe=true;await replier();$('choisir').focus({preventScroll:true});occupe=false};
 $('masquer').addEventListener('click',masquer);
