@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Un jeu de lecture : on tire au hasard un paragraphe dans douze livres de Pascal Quignard, en cliquant sur une croix de Malte, d'abord seule au centre de l'écran. On choisit le tome dont il vient ; à chaque erreur, la suite du passage s'affiche. Après trois essais, le tome et le chapitre sont révélés. Un petit i en haut à droite donne la liste des tomes. Page beige minimaliste, texte noir en Garamond. Devinette littéraire, tirage au sort de citations, Dernier Royaume.">
 <link rel="stylesheet" href="../polices/garamond.css">
 <style>
-:root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--rouge:#a5281c;--doux:cubic-bezier(.22,.8,.3,1)}
+:root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--rouge:#7c2d24;--vert:#4c5a3c;--doux:cubic-bezier(.22,.8,.3,1)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;scrollbar-gutter:stable}
 main{max-width:calc(38em + 40px);margin:0 auto;padding:clamp(36px,12vh,120px) 20px 64px}
@@ -24,14 +24,15 @@ button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radiu
 #tomes::backdrop{background:none}
 #voile,#coup{position:fixed;inset:0}
 #voile{background:rgb(238 228 210/.62);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
-#coup{background:radial-gradient(circle,rgb(165 40 28/.18),rgb(165 40 28/.62));opacity:0;pointer-events:none}
+#coup{background:radial-gradient(circle,rgb(124 45 36/.06),rgb(124 45 36/.4));opacity:0;pointer-events:none}
+#coup.vert{background:radial-gradient(circle,rgb(76 90 60/.06),rgb(76 90 60/.4))}
 #cadre{position:relative;min-height:100%;padding:28px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
 #question{font-size:24px;line-height:1.25}
 #liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,400px)}
 @media(min-width:700px){#liste{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:640px}}
-#liste button{min-height:52px;padding:6px 8px;background:var(--bg);border:1px solid rgb(77 70 59/.45);font-size:17px;line-height:1.2;font-style:italic;color:var(--ink);transition:background-color .2s,color .2s,border-color .2s}
+#liste button{min-height:52px;padding:6px 8px;background:var(--bg);border:1px solid rgb(77 70 59/.45);font-size:17px;line-height:1.2;font-style:italic;color:var(--ink);transition:background-color .45s ease,color .45s ease,border-color .45s ease}
 #liste .faux{background:var(--rouge);border-color:var(--rouge);color:#fff8ec}
-#liste .juste{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#liste .juste{background:var(--vert);border-color:var(--vert);color:#fff8ec}
 #masquer{background:none;border:0;padding:8px 16px;font-size:17px;font-style:italic;color:var(--soft);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 #choix button{position:relative;background:none;border:1px solid rgb(77 70 59/.35);border-radius:4px;padding:4px 12px;min-height:36px;font-size:16px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
 #choix button::after{content:'';position:absolute;inset:-5px}
@@ -79,7 +80,7 @@ h1{view-transition-name:titre}
 #entree button{min-width:7em}
 #entree button:disabled{color:var(--soft);border-color:rgb(77 70 59/.4)}
 #entree input{transition:border-color .25s,background-color .25s}
-#entree.refus input{border-color:var(--rouge);background:rgb(165 40 28/.08)}
+#entree.refus input{border-color:var(--rouge);background:rgb(124 45 36/.08)}
 #refus{color:var(--rouge)}
 #entree p{flex-basis:100%;margin:4px 0 0;min-height:1.55em}
 #retour{position:absolute;top:12px;left:20px;line-height:44px;color:var(--soft);font-style:italic;text-decoration:none}
@@ -227,7 +228,7 @@ const enCours=()=>actuel&&!actuel.fini;
 addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.add('clavier')});
 addEventListener('pointerdown',()=>document.body.classList.remove('clavier'));
 const pause=ms=>new Promise(f=>setTimeout(f,ms));
-const secouer=e=>jouer(e,[0,-9,8,-6,5,-3,0].map(x=>({transform:`translateX(${x}px)`})),420);
+const secouer=e=>jouer(e,[0,-5,5,-3.5,2.5,-1,0].map(x=>({transform:`translateX(${x}px)`})),560);
 // Trajet d'un bouton depuis le centre de l'écran jusqu'à sa place.
 const duCentre=b=>{const c=b.getBoundingClientRect();
   return `translate(${innerWidth/2-c.left-c.width/2}px,${innerHeight/2-c.top-c.height/2}px) scale(.35)`};
@@ -294,11 +295,14 @@ const proposer=async(i,bouton)=>{
   occupe=true;
   const juste=i===actuel.n;
   bouton.classList.add(juste?'juste':'faux');
-  if(juste){jouer(bouton,[{transform:'none'},{transform:'scale(1.08)'},{transform:'none'}],450);await pause(520)}
-  else{ // le coup de rouge
+  // Une lueur, verte ou rouge, monte doucement puis se retire.
+  $('coup').classList.toggle('vert',juste);
+  if(!calme.matches)$('coup').animate([{opacity:0},{opacity:1,offset:.4},{opacity:0}],{duration:1150,easing:'ease-in-out'});
+  if(juste)jouer(bouton,[{transform:'none'},{transform:'scale(1.05)'},{transform:'none'}],800);
+  else{
     actuel.erreurs.push(i);
-    jouer($('coup'),[{opacity:0},{opacity:1,offset:.18},{opacity:0}],620);secouer(bouton);
-    navigator.vibrate?.(60);await pause(640)}
+    secouer(bouton);navigator.vibrate?.(40)}
+  await pause(1000);
   await replier();
   if(juste||actuel.erreurs.length===ESSAIS){await terminer(juste);occupe=false;return}
   await sortir($('choix'));
