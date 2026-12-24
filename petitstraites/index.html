@@ -58,6 +58,7 @@ button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;backgr
 @media(prefers-reduced-motion:reduce){.homme svg,#suite{transition:none}#suite:active{transform:none}}
 </style>
 <script src="../molette.js?v=5"></script>
+<script src="../encre.js?v=1"></script>
 </head>
 <body class="accueil">
 <main>
@@ -176,7 +177,7 @@ const tirer=async()=>{
     finally{clearTimeout(lent)}}
   const zone=$('tirage'),premier=document.body.classList.contains('accueil');
   basculer();
-  if(premier)quitterAccueil();else await sortir(zone);
+  if(premier)quitterAccueil();else await encre.effacer(zone);
   const f=piocher();
   actuel={paras:f[2],lus:1};
   $('source').replaceChildren(...situer(f));
@@ -185,13 +186,13 @@ const tirer=async()=>{
   actualiser();
   zone.hidden=false;zone.style.opacity='';
   const attente=premier?550:0;
-  entrer($('source'),attente);entrer($('texte'),attente+80);entrer($('bas'),attente+180);
+  encre.paraitre([$('source'),...$('texte').children,$('bas')],{delai:attente});
   occupe=false};
 $('tirer').addEventListener('click',tirer);
 $('suite').addEventListener('click',()=>{
   if(occupe||actuel.lus===actuel.paras.length)return;
   const p=para(actuel.paras[actuel.lus++]);$('texte').append(p);actualiser();
-  entrer(p);
+  encre.paraitre([p]);
   if($('suite').hidden){p.tabIndex=-1;p.focus({preventScroll:true})}
   // Le nouveau paragraphe reste lisible depuis son début, même s'il est plus long que l'écran.
   const r=p.getBoundingClientRect(),bas=$('bas').getBoundingClientRect().bottom+16-innerHeight;

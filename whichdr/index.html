@@ -100,6 +100,7 @@ h1{view-transition-name:titre}
 #entree p{flex-basis:100%;margin:4px 0 0;min-height:1.55em}
 </style>
 <script src="../molette.js?v=5"></script>
+<script src="../encre.js?v=1"></script>
 </head>
 <body class="accueil">
 <main>
@@ -289,7 +290,7 @@ $('tirer').addEventListener('click',async()=>{
   const zone=$('tirage'),n=suivant;
   const lent=setTimeout(()=>{$('etat').textContent='Le livre s’ouvre…';$('etat').hidden=false},600);
   try{
-    const [d]=await Promise.all([charger(n),zone.hidden?null:sortir(zone)]);
+    const [d]=await Promise.all([charger(n),zone.hidden?null:encre.effacer(zone)]);
     if(!d.reste.length)d.reste=[...d.l.keys()];
     const [ch,titre,[texte,...suite]]=d.l[d.reste.splice(hasard(d.reste.length),1)[0]];
     const seul=suite.length?'':texte.length>1?ENTIER:SEUL;
@@ -300,7 +301,7 @@ $('tirer').addEventListener('click',async()=>{
     $('verdict').hidden=suite.length>0;$('verdict').textContent=seul;$('verdict').style.opacity='';$('choix').style.opacity='';actualiser();
     zone.hidden=false;zone.style.opacity='';
     const attente=premier?550:0; // le texte arrive quand la croix se pose
-    entrer($('texte'),attente);if(!suite.length)entrer($('verdict'),attente+80);entrer($('choix'),attente+140);
+    encre.paraitre([...$('texte').children,$('verdict'),$('choix')],{delai:attente});
     preparer();
     $('etat').hidden=true;
   }catch{
@@ -344,7 +345,7 @@ const proposer=async(i,bouton)=>{
   if(suite){neufs.push(...suite.map(para));actuel.montres++;$('texte').append(...neufs)}
   v.textContent=(suite?'':actuel.seul?actuel.seul+' ':'Le passage s’arrête ici. ')+`Encore ${reste} essai${reste>1?'s':''}.`;
   v.hidden=false;$('reveler').hidden=false; // dès la première erreur, on peut demander la réponse
-  [...neufs,v,$('choix')].forEach((e,k)=>entrer(e,k*120));
+  encre.paraitre([...neufs,v,$('choix')]);
   $('choisir').focus({preventScroll:true});
   (neufs[0]||v).scrollIntoView({block:'nearest',behavior:calme.matches?'auto':'smooth'});
   occupe=false};
@@ -359,7 +360,7 @@ $('lire').addEventListener('click',async()=>{
   await sortir($('fin'));
   const neufs=resteALire().map(para);
   $('fin').hidden=true;$('texte').append(...neufs);
-  neufs.forEach((e,k)=>entrer(e,Math.min(k,6)*120));entrer($('source'),200);
+  encre.paraitre([...neufs,$('source')]);
   neufs[0].tabIndex=-1;neufs[0].focus({preventScroll:true});
   occupe=false});
 // Fin de la partie : le tome et, pour la première fois, le chapitre.
