@@ -108,7 +108,7 @@ const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(
 const entrer=(e,delai=0)=>{e.style.opacity='';return jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai)};
 let empereurs=null,chargement=null,courant=-1,occupe=false;
 const vus=new Set();
-const charger=()=>chargement??=fetch('empereurs.json?v=0be6216b').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{empereurs=l}).catch(e=>{chargement=null;throw e});
+const charger=()=>chargement??=fetch('empereurs.json?v=f96bd2b4').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{empereurs=l}).catch(e=>{chargement=null;throw e});
 charger().catch(()=>{});
 
 // Le filtre est gardé d'une visite à l'autre. Il vaut pour la frise tout de suite, pour la pièce au tirage suivant.
