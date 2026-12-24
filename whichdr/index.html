@@ -19,7 +19,6 @@ button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radiu
 #tirer[aria-disabled=true]{opacity:.22;cursor:default}
 #choix{display:flex;flex-wrap:wrap;gap:10px}
 #verdict{margin:0 0 16px;font-size:18px;line-height:1.4;color:var(--soft)}
-#verdict b{font-weight:400;color:var(--rouge)}
 /* Le choix du tome : un voile qui floute la page, et les tomes qui se déploient depuis le centre. */
 #tomes{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overscroll-behavior:contain}
 #tomes::backdrop{background:none}
@@ -38,7 +37,8 @@ button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radiu
 #choix button::after{content:'';position:absolute;inset:-5px}
 @media(hover:hover){#tirer:not([aria-disabled=true]):hover svg{transform:rotate(45deg)}#liste button:not(.faux,.juste):hover{border-color:var(--ink);background:#e4d8c2}#masquer:hover{color:var(--ink)}#choix button:hover{color:var(--ink);border-color:var(--ink);background:rgb(77 70 59/.07)}}
 #choix button:active,#liste button:active{transform:scale(.97)}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+button:focus{outline:0}
+.clavier button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
 #texte{margin:28px 0 24px;font-size:clamp(20px,3.4vw,24px);line-height:1.5;white-space:pre-line;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 #texte p{margin:0}#texte p+p{margin-top:.7em}#texte .etoile{text-align:center}
@@ -222,6 +222,9 @@ const ESSAIS=3; // au troisième mauvais choix, la réponse s'affiche
 const nommer=(c,t)=>c+(t?' : '+t:'');
 const para=t=>{const p=document.createElement('p');p.append(composer(t));return p};
 const enCours=()=>actuel&&!actuel.fini;
+// Le contour des boutons ne sert qu'à la navigation au clavier : jamais après un appui du doigt.
+addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.add('clavier')});
+addEventListener('pointerdown',()=>document.body.classList.remove('clavier'));
 const pause=ms=>new Promise(f=>setTimeout(f,ms));
 const secouer=e=>jouer(e,[0,-9,8,-6,5,-3,0].map(x=>({transform:`translateX(${x}px)`})),420);
 // Trajet d'un bouton depuis le centre de l'écran jusqu'à sa place.
@@ -303,8 +306,7 @@ const proposer=async(i,bouton)=>{
   if(suite){
     if(suite[1]){const e=para('*');e.className='etoile';neufs.push(e)}
     neufs.push(para(suite[0]));$('texte').append(...neufs)}
-  const t=document.createElement('i'),non=document.createElement('b');t.textContent=LIVRES[i];non.append('Ce n’est pas ',t,'.');
-  v.replaceChildren(non,suite?' Voici la suite. ':' Le tome s’arrête ici. ',reste>1?`Encore ${reste} essais.`:'Dernier essai.');
+  v.textContent=(suite?'':'Le tome s’arrête ici. ')+`Encore ${reste} essai${reste>1?'s':''}.`;
   v.hidden=false;
   [...neufs,v,$('choix')].forEach((e,k)=>entrer(e,k*120));
   $('choisir').focus({preventScroll:true});
