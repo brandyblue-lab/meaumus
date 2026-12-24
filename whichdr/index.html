@@ -17,9 +17,8 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1
 main{max-width:calc(38em + 40px);margin:0 auto;padding:clamp(36px,12vh,120px) 20px 64px}
 h1{margin:0 0 24px;font-weight:500;font-size:clamp(40px,8vw,52px);line-height:1.05}
 button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radius:4px;cursor:pointer;border:1.5px solid var(--ink);-webkit-tap-highlight-color:transparent;transition:background-color .25s,color .25s,transform .25s var(--doux)}
-#tirer{display:block;width:84px;height:84px;min-height:0;padding:8px;margin-left:-8px;border:0;border-radius:50%;background:none;transition:opacity .4s}
+#tirer{display:block;width:84px;height:84px;min-height:0;padding:8px;margin-left:-8px;border:0;border-radius:50%;background:none}
 #tirer svg{display:block;width:100%;height:100%;transition:transform .7s var(--doux)}
-#tirer[aria-disabled=true]{opacity:.22;cursor:default}
 #choix,#fin{display:flex;flex-wrap:wrap;gap:10px}
 #fin{margin-bottom:28px}
 #verdict{margin:0 0 16px;font-size:18px;line-height:1.4;color:var(--soft)}
@@ -40,7 +39,7 @@ button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radiu
 #masquer{background:none;border:0;padding:8px 16px;font-size:17px;font-style:italic;color:var(--soft);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 :is(#choix,#fin) button{position:relative;background:none;border:1px solid rgb(77 70 59/.35);border-radius:4px;padding:4px 12px;min-height:36px;font-size:16px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
 :is(#choix,#fin) button::after{content:'';position:absolute;inset:-5px}
-@media(hover:hover){#tirer:not([aria-disabled=true]):hover svg{transform:rotate(45deg)}#liste button:not(.faux,.juste):hover{border-color:var(--ink);background:#e4d8c2}#masquer:hover{color:var(--ink)}:is(#choix,#fin) button:hover{color:var(--ink);border-color:var(--ink);background:rgb(77 70 59/.07)}}
+@media(hover:hover){#tirer:hover svg{transform:rotate(45deg)}#liste button:not(.faux,.juste):hover{border-color:var(--ink);background:#e4d8c2}#masquer:hover{color:var(--ink)}:is(#choix,#fin) button:hover{color:var(--ink);border-color:var(--ink);background:rgb(77 70 59/.07)}}
 :is(#choix,#fin) button:active,#liste button:active{transform:scale(.97)}
 button:focus{outline:0}
 .clavier button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -227,7 +226,6 @@ const SEUL='Ceci est le seul paragraphe du passage.';
 const ESSAIS=3; // au troisième mauvais choix, la réponse s'affiche
 const nommer=(c,t)=>c+(t?' : '+t:'');
 const para=t=>{const p=document.createElement('p');p.append(composer(t));return p};
-const enCours=()=>actuel&&!actuel.fini;
 // Le contour des boutons ne sert qu'à la navigation au clavier : jamais après un appui du doigt.
 addEventListener('keydown',e=>{if(e.key==='Tab')document.body.classList.add('clavier')});
 addEventListener('pointerdown',()=>document.body.classList.remove('clavier'));
@@ -250,12 +248,10 @@ const replier=async()=>{
     finir($('voile'),[{opacity:1},{opacity:0}],340)].filter(Boolean);
   await Promise.all(a.map(x=>x.finished.catch(()=>{})));
   $('tomes').close();a.forEach(x=>x.cancel())};
-const actualiser=()=>{$('choix').hidden=actuel.fini;$('tirer').setAttribute('aria-disabled',actuel.fini?'false':'true')};
+const actualiser=()=>{$('choix').hidden=actuel.fini};
+// La croix tire un passage à tout moment ; une partie en cours est simplement abandonnée.
 $('tirer').addEventListener('click',async()=>{
   if(occupe)return;
-  if(enCours()){ // une partie se termine avant d'en ouvrir une autre
-    const b=$('choisir');
-    jouer(b,[{transform:'none'},{transform:'scale(1.03)'},{transform:'none'}],450);return}
   occupe=true;
   const premier=document.body.classList.contains('accueil');
   if(premier)quitterAccueil();
