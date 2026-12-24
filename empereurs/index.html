@@ -50,6 +50,7 @@ sup{font-size:.62em;line-height:0}
 @media(prefers-reduced-motion:reduce){#tirer svg,#orient,#orient::before,#filtre span{transition:none}}
 </style>
 <script src="../molette.js?v=5"></script>
+<script src="../encre.js?v=1"></script>
 </head>
 <body class="accueil">
 <main>
@@ -73,11 +74,10 @@ sup{font-size:.62em;line-height:0}
 const $=i=>document.getElementById(i),hasard=n=>Math.floor(Math.random()*n);
 const calme=matchMedia('(prefers-reduced-motion: reduce)');
 const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(etapes,{duration:duree,delay:delai,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'}).finished.catch(()=>{});
-const sortir=e=>jouer(e,[{opacity:1},{opacity:0}],180).then(()=>{e.style.opacity=0});
 const entrer=(e,delai=0)=>{e.style.opacity='';return jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai)};
 let empereurs=null,chargement=null,dernier=-1,occupe=false;
 const vus=new Set();
-const charger=()=>chargement??=fetch('empereurs.json?v=09716879').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{empereurs=l}).catch(e=>{chargement=null;throw e});
+const charger=()=>chargement??=fetch('empereurs.json?v=d29e2725').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{empereurs=l}).catch(e=>{chargement=null;throw e});
 charger().catch(()=>{});
 
 // Le filtre est gardé d'une visite à l'autre. Il vaut à partir du tirage suivant.
@@ -115,7 +115,7 @@ const tirer=async()=>{
     finally{clearTimeout(lent)}}
   const zone=$('tirage'),premier=document.body.classList.contains('accueil');
   tourner();
-  if(premier)quitterAccueil();else await sortir(zone);
+  if(premier)quitterAccueil();else await encre.effacer(zone);
   const [nom,regne,lignee,orient,paras]=piocher();
   $('nom').replaceChildren(...ecrire(nom));
   $('source').replaceChildren(...ecrire([regne,orient?'Empire d’Orient':'',lignee].filter(Boolean).join(' · ')));
@@ -123,7 +123,7 @@ const tirer=async()=>{
   zone.hidden=false;zone.style.opacity='';
   if(!premier&&scrollY>0)scrollTo({top:0,behavior:calme.matches?'auto':'smooth'});
   const attente=premier?550:0;
-  [$('nom'),$('source'),$('texte')].forEach((e,i)=>entrer(e,attente+80*i));
+  encre.paraitre([$('nom'),$('source'),...$('texte').children],{delai:attente});
   occupe=false};
 $('tirer').addEventListener('click',tirer);
 // Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
