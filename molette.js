@@ -1,5 +1,6 @@
 // Molette de la taille du texte, commune à Which DR ? et Petits traités.
 // La page pose <div class="molette"></div> et multiplie la taille de son texte par var(--taille,1).
+// Elle reste en bas à droite de l'écran, où que l'on soit dans le texte.
 // Le choix est gardé dans le navigateur : il vaut pour les deux pages et pour les visites suivantes.
 {
 const MIN=.75,MAX=1.7,racine=document.documentElement;
@@ -9,7 +10,11 @@ let taille=lire();
 const poser=()=>racine.style.setProperty('--taille',taille.toFixed(3));
 poser();
 document.head.insertAdjacentHTML('beforeend',`<style>
-.molette.molette{display:flex;align-items:center;justify-content:center;gap:6px;height:52px;padding:0 4px 0 18px;color:var(--soft);cursor:ew-resize;outline:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;line-height:1;animation:molette .6s ease .5s backwards}
+html{scroll-padding-bottom:76px;overflow-anchor:none}
+main{padding-bottom:92px!important}.accueil main{padding-bottom:64px!important}
+.molette.molette{position:fixed;z-index:1;right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:6px;height:52px;padding:0 4px 0 18px;color:var(--soft);cursor:ew-resize;outline:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;line-height:1;animation:molette .6s ease .5s backwards}
+/* Un voile de papier : les lignes qui passent dessous ne se mêlent pas à la roue. */
+.molette::before{content:'';position:absolute;z-index:-1;inset:9px 0 9px 8px;border-radius:17px;background:var(--bg);box-shadow:0 0 7px 6px var(--bg)}
 /* Pâle au repos, nette pendant le réglage. */
 .molette>*{opacity:.5;transition:opacity .35s ease}
 .molette.active>*,.molette.au-clavier>*{opacity:1}
@@ -37,7 +42,12 @@ const monter=m=>{
     svg.setAttribute('viewBox',`0 0 ${L} ${H}`);
     bord.setAttribute('d',`M0 3.2Q${R} -2.4 ${L} 3.2V${H-3.2}Q${R} ${H+2.4} 0 ${H-3.2}Z`);crans.setAttribute('d',d);
     m.setAttribute('aria-valuenow',Math.round(taille*100));m.setAttribute('aria-valuetext',Math.round(taille*100)+' %')};
-  const regler=v=>{taille=borner(v);poser();dessiner()};
+  // Au milieu d'un long texte, la ligne que l'on lit reste à sa hauteur pendant que la taille change.
+  const regler=v=>{
+    const y=innerHeight*.4,p=scrollY>0&&[...document.querySelectorAll('#texte p')].find(e=>{const r=e.getBoundingClientRect();return r.top<=y&&r.bottom>y});
+    const r=p&&p.getBoundingClientRect(),part=p&&(y-r.top)/r.height;
+    taille=borner(v);poser();dessiner();
+    if(p){const n=p.getBoundingClientRect();scrollBy({top:n.top+part*n.height-y,behavior:'instant'})}};
   const garder=()=>{try{localStorage.setItem('taille',taille.toFixed(3))}catch{}};
   // Au doigt ou à la souris : on fait rouler ; un simple appui sur a ou A avance d'un cran.
   let prise=null;

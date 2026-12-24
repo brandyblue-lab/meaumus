@@ -19,7 +19,7 @@
 :root{color-scheme:light;--bg:#eee4d2;--ink:#0d0c0a;--soft:#4d463b;--rouge:#7c2d24;--vert:#4c5a3c;--doux:cubic-bezier(.22,.8,.3,1)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;scrollbar-gutter:stable}
-main{position:relative;max-width:calc(38em + 40px);margin:0 auto;padding:clamp(36px,12vh,120px) 20px 64px}
+main{max-width:calc(38em + 40px);margin:0 auto;padding:clamp(36px,12vh,120px) 20px 64px}
 h1{width:fit-content;margin:0 0 24px;font-weight:500;font-size:clamp(40px,8vw,52px);line-height:1.05}
 button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radius:4px;cursor:pointer;border:1.5px solid var(--ink);-webkit-tap-highlight-color:transparent;transition:background-color .25s,color .25s,transform .25s var(--doux)}
 #tirer{display:block;width:84px;height:84px;min-height:0;padding:8px;margin-left:-8px;border:0;border-radius:50%;background:none}
@@ -49,8 +49,6 @@ button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radiu
 button:focus{outline:0}
 .clavier button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
-/* La molette : à droite de la croix, au-dessus du texte, qui grandit ainsi sans la déplacer. */
-.molette{position:absolute;right:16px;margin-top:-68px}
 #texte{margin:28px 0 24px;font-size:calc(clamp(20px,3.4vw,24px)*var(--taille,1));line-height:1.5;white-space:pre-line;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 #texte p{margin:0}#texte p+p{margin-top:.7em}
 #texte.long{font-size:calc(clamp(18px,2.8vw,20px)*var(--taille,1))}
@@ -95,7 +93,7 @@ h1{view-transition-name:titre}
 #refus{color:var(--rouge)}
 #entree p{flex-basis:100%;margin:4px 0 0;min-height:1.55em}
 </style>
-<script src="../molette.js?v=2"></script>
+<script src="../molette.js?v=3"></script>
 </head>
 <body class="accueil">
 <main>
