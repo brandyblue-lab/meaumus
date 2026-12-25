@@ -35,12 +35,13 @@ sup{font-size:.62em;line-height:0}
 #texte{margin:0 0 26px;font-size:calc(clamp(20px,3.4vw,23px)*var(--taille,1));line-height:1.5;overflow-wrap:break-word}
 #texte>*+*{margin-top:.7em}
 #texte p{margin:0;white-space:pre-line;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
+#texte p+p{margin-top:.7em}
 #texte h2{margin:0 0 .6em;font-weight:400;font-style:italic;font-size:.88em;line-height:1.35;color:var(--soft)}
 /* Des vers : jamais justifiés ni coupés. Un vers plus long que l'écran se replie en retrait. */
 #texte .vers{font-size:calc(clamp(16.5px,4.5vw,23px)*var(--taille,1))}
 #texte .vers+.vers{margin-top:1.6em}
-#texte .vers p{padding-left:1.4em;text-indent:-1.4em}
-#texte :is(.vers,.phrase,.traduction,.lignes) p{text-align:left;-webkit-hyphens:manual;hyphens:manual;text-wrap:pretty}
+#texte .vers p{margin:0;padding-left:1.4em;text-indent:-1.4em}
+#texte :is(.vers p,.phrase p,.traduction p,.lignes){text-align:left;-webkit-hyphens:manual;hyphens:manual;text-wrap:pretty}
 #texte .phrase{font-weight:500;font-size:calc(clamp(26px,5.2vw,33px)*var(--taille,1));line-height:1.28}
 #texte .traduction{font-style:italic;font-size:calc(clamp(21px,3.9vw,25px)*var(--taille,1));line-height:1.36}
 #bas{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
@@ -108,10 +109,10 @@ const composer=t=>{
   return racine};
 const el=(nom,texte)=>{const e=document.createElement(nom);e.append(composer(texte));return e};
 const bloc=({t,titre,forme,lang})=>{
-  const s=document.createElement('section');if(forme)s.className=forme;else if(t.includes('\n'))s.className='lignes';
+  const s=document.createElement('section');if(forme)s.className=forme;
   if(lang)s.lang=lang;
   if(titre)s.append(el('h2',titre));
-  s.append(...[t].flat().map(x=>el('p',x)));return s};
+  s.append(...[t].flat().map(x=>{const p=el('p',x);if(x.includes('\n'))p.className='lignes';return p}));return s};
 const actualiser=()=>{$('suite').hidden=actuel.lus>=actuel.blocs.length};
 // Le dé saute et retombe après un tour, comme sur l'accueil.
 const lancer=()=>{if(calme.matches)return;

@@ -7,7 +7,7 @@
 //   tirer    fonction asynchrone qui rend un fragment pris au hasard : {source, blocs}
 //     source   d'où il vient : auteur, œuvre, lieu
 //     blocs    le fragment, puis ce que « Lire la suite » ajoutera, un bloc à la fois. Un bloc = {t: texte, titre?, forme?, lang?}
-//              t : du texte, où seules les balises <i> et <sup> comptent ; un tableau de vers si forme est 'vers'
+//              t : du texte, où seules les balises <i> et <sup> comptent ; un tableau de vers si forme est 'vers', ou de paragraphes
 //              forme : 'vers', 'phrase' (grande), 'traduction' ; rien pour la prose
 //     tete     combien de blocs paraissent d'emblée (1 si on ne dit rien)
 //   secret   true si le texte est chiffré : la page n'entre dans le tirage que sur un appareil où le mot de passe est déjà connu
@@ -76,4 +76,24 @@ const MODULES=(()=>{
     const l=await lire('../petrarque/poemes.json'),[numero,genre,argument,strophes]=l[piocher('petrarque',l.length)];
     return{source:`Pétrarque, <i>Canzoniere</i>, ${numero} · ${genre} · traduction de Francisque Reynard`,tete:4,
       blocs:strophes.map((t,k)=>k?{t}:{titre:argument,t})}}},
+
+  {nom:'Homère',adresse:'../homere/',async tirer(){
+    // Les deux œuvres ont la même chance, puis les vingt-quatre chants. Seulement les textes du site, jamais l'EPUB gardé sur l'appareil.
+    const [oeuvre,dossier,traducteur]=[['Iliade','iliade','Leconte de Lisle'],['Odyssée','odyssee','Victor Bérard']][hasard(2)],c=1+hasard(24),blocs=[];
+    let passage=[];
+    for(const p of await lire(`../homere/${dossier}/${c}.json`)){ // quelques paragraphes par passage, sans séparer un discours de son annonce
+      passage.push(p);if(passage.join('').length>=600&&!/:$/.test(p)){blocs.push({t:passage});passage=[]}}
+    if(passage.length)blocs.push({t:passage});
+    return{source:`Homère, <i>${oeuvre}</i>, chant ${romain(c)} · traduction de ${traducteur}`,blocs:blocs.slice(hasard(blocs.length))}}},
+
+  {nom:'Horace',adresse:'../horace/',async tirer(){
+    // [ce qui précède le numéro du poème, nombre de poèmes], dans l'ordre des fichiers : les 160 poèmes ont la même chance.
+    const LIVRES=[['Odes, livre premier, ode',38],['Odes, livre deuxième, ode',20],['Odes, livre troisième, ode',30],['Odes, livre quatrième, ode',15],['Épode',15],['Chant séculaire',1],['Satires, livre premier, satire',10],['Satires, livre deuxième, satire',8],['Épîtres, livre premier, épître',20],['Épîtres, livre deuxième, épître',2],['Art poétique',1]];
+    let k=piocher('horace',LIVRES.reduce((s,l)=>s+l[1],0)),n=0;while(k>=LIVRES[n][1])k-=LIVRES[n++][1];
+    const [numero,titre,,morceaux,debuts]=(await lire(`../horace/${n}.json`))[k];
+    // Un morceau : [genre, texte] ; 0, la suite du même alinéa ; 2, le nom de celui qui parle.
+    const passages=debuts.map((d,i)=>({t:morceaux.slice(d,debuts[i+1]).reduce((l,[genre,x])=>{
+      if(genre===0&&l.length)l.push(l.pop()+' '+x);else l.push(genre===2?`<i>${x}</i>`:x);return l},[])})).slice(hasard(debuts.length));
+    if(titre)passages[0].titre=titre;
+    return{source:`Horace, ${LIVRES[n][0]}${LIVRES[n][1]>1?' '+romain(numero):''} · traduction de Leconte de Lisle`,blocs:passages}}},
   ].filter(m=>!m.secret||motDePasse()&&self.crypto?.subtle)})();
