@@ -11,8 +11,8 @@
 <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
-<script src="../reglages.js?v=1"></script>
-<link rel="stylesheet" href="../polices/choix.css?v=2">
+<script src="../reglages.js?v=2"></script>
+<link rel="stylesheet" href="../polices/choix.css?v=3">
 <link rel="preload" href="../polices/pleiade-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../polices/pleiade-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
@@ -46,7 +46,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 #note .tete b{font-weight:500}
 #note .detail{margin-top:2px;font-size:16px;line-height:1.45;color:var(--soft)}
 #note .etymologie{margin-top:9px;font-size:calc(clamp(18px,2.8vw,20px)*var(--taille,1));line-height:1.48;overflow-wrap:break-word}
-#analyse{margin-top:22px;font-size:calc(clamp(18px,2.8vw,20px)*var(--taille,1));line-height:1.5;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+#analyse{margin-top:22px;font-size:calc(clamp(18px,2.8vw,20px)*var(--taille,1));line-height:1.5;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
 #analyse h2{margin:0 0 6px;font-size:16px;line-height:1.4;font-weight:400;color:var(--soft)}
 #analyse p{margin:0}#analyse p+p{margin-top:.7em}
 #etat{margin:16px 0 0}
@@ -55,7 +55,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 .accueil #tirer{width:156px;height:156px}
 @media(prefers-reduced-motion:reduce){#tirer svg,.mot{transition:none}}
 </style>
-<script src="../molette.js?v=10"></script>
+<script src="../molette.js?v=11"></script>
 <script src="../encre.js?v=1"></script>
 </head>
 <body class="accueil">

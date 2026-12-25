@@ -11,8 +11,8 @@
 <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
-<script src="../reglages.js?v=1"></script>
-<link rel="stylesheet" href="../polices/choix.css?v=2">
+<script src="../reglages.js?v=2"></script>
+<link rel="stylesheet" href="../polices/choix.css?v=3">
 <link rel="preload" href="../polices/pleiade-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../polices/pleiade-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
@@ -32,7 +32,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
 [hidden]{display:none!important}
 #source{margin:30px 0 12px;font-size:16px;line-height:1.4;color:var(--soft)}
-#texte{font-size:calc(clamp(25px,5vw,31px)*var(--taille,1));line-height:1.36;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+#texte{font-size:calc(clamp(25px,5vw,31px)*var(--taille,1));line-height:1.36;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
 #texte.long{font-size:calc(clamp(22px,4vw,26px)*var(--taille,1));line-height:1.42}
 #texte p{margin:0}#texte p+p{margin-top:.5em}
 #suite{display:block;margin-top:24px;font-family:inherit;background:none;border-radius:4px;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;position:relative;border:1px solid rgb(var(--trait)/.35);padding:4px 14px;min-height:38px;font-size:17px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
@@ -71,7 +71,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 #choix .versets{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}
 #choix .nombres button{min-height:46px;padding:0;font-size:18px}
 #choix .ici,#choix button:active,#voisins button:active{background:rgb(var(--trait)/.14)}
-#chapitre{max-width:34em;margin:0 auto;font-size:calc(19px*var(--taille-lecteur,1));line-height:1.55;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+#chapitre{max-width:34em;margin:0 auto;font-size:calc(19px*var(--taille-lecteur,1));line-height:1.55;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
 #chapitre p{margin:0}#chapitre p+p{margin-top:.4em}
 #chapitre i{margin-right:.45em;font-style:normal;font-size:.68em;color:var(--soft);-webkit-user-select:none;user-select:none}
 #chapitre mark{background:rgb(var(--trait)/.17);color:inherit;border-radius:3px;padding:.08em .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -81,7 +81,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 @media(hover:hover){#codex:hover svg{transform:rotate(-5deg) scale(1.06)}#lecteur header button:hover,#voisins button:hover{color:var(--ink)}#choix button:hover,#voisins button:hover{background:rgb(var(--trait)/.1)}}
 @media(prefers-reduced-motion:reduce){#suite,#codex svg,#ombre,#ombre.la,#choix button,#voisins button{transition:none}}
 </style>
-<script src="../molette.js?v=10"></script>
+<script src="../molette.js?v=11"></script>
 <script src="../encre.js?v=1"></script>
 <script src="feu.js?v=2"></script>
 </head>

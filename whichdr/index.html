@@ -12,8 +12,8 @@
 <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
-<script src="../reglages.js?v=1"></script>
-<link rel="stylesheet" href="../polices/choix.css?v=2">
+<script src="../reglages.js?v=2"></script>
+<link rel="stylesheet" href="../polices/choix.css?v=3">
 <link rel="preload" href="../polices/pleiade-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../polices/pleiade-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
@@ -56,7 +56,7 @@ button{font:inherit;font-size:19px;min-height:48px;padding:8px 22px;border-radiu
 button:focus{outline:0}
 .clavier button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
-#texte{margin:28px 0 24px;font-size:calc(clamp(20px,3.4vw,24px)*var(--taille,1));line-height:1.5;white-space:pre-line;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+#texte{margin:28px 0 24px;font-size:calc(clamp(20px,3.4vw,24px)*var(--taille,1));line-height:1.5;white-space:pre-line;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
 #texte p{margin:0}#texte p+p{margin-top:.7em}
 #texte.long{font-size:calc(clamp(18px,2.8vw,20px)*var(--taille,1))}
 #source{margin:10px 0 0;font-size:20px;line-height:1.4}
@@ -79,7 +79,7 @@ dialog p{margin:0}
 #infos-titre{margin-right:36px;font-size:19px;line-height:1.4}
 dialog ol{margin:14px 0 22px;padding-left:2.9em;list-style:upper-roman;font-size:19px;line-height:1.55;font-style:italic}
 dialog li::marker{color:var(--soft);font-style:normal;font-size:15px}
-dialog .mention{padding-top:16px;border-top:1px solid rgb(var(--trait)/.25);font-size:15px;line-height:1.45;color:var(--soft);text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+dialog .mention{padding-top:16px;border-top:1px solid rgb(var(--trait)/.25);font-size:15px;line-height:1.45;color:var(--soft);text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
 #fermer{position:absolute;top:14px;right:14px}
 #codex{display:block;width:60px;height:60px;min-height:0;margin:14px 0 0 -9px;padding:5px;border:0;background:none}
 #codex svg{display:block;width:100%;height:100%;transition:transform .5s var(--doux)}
@@ -96,7 +96,7 @@ dialog .mention{padding-top:16px;border-top:1px solid rgb(var(--trait)/.25);font
 /* La molette du lecteur : même bouton « Aa », dans le coin de la fenêtre, avec sa propre taille. */
 #lecteur .molette.molette{position:absolute;right:14px;bottom:14px;background:var(--panneau)}
 #page:focus{outline:0}
-#chapitre{max-width:34em;margin:0 auto;font-size:calc(19px*var(--taille-lecteur,1));line-height:1.55;white-space:pre-line;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+#chapitre{max-width:34em;margin:0 auto;font-size:calc(19px*var(--taille-lecteur,1));line-height:1.55;white-space:pre-line;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
 #chapitre p+p{margin-top:.6em}
 #chapitre mark{background:rgb(var(--trait)/.17);color:inherit;border-radius:3px;padding:.08em .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #chapitre .etoile{margin:1.1em 0;text-align:center}
@@ -122,7 +122,7 @@ h1{view-transition-name:titre}
 #refus{color:var(--alerte)}
 #entree p{flex-basis:100%;margin:4px 0 0;min-height:1.55em}
 </style>
-<script src="../molette.js?v=10"></script>
+<script src="../molette.js?v=11"></script>
 <script src="../encre.js?v=1"></script>
 </head>
 <body class="accueil">

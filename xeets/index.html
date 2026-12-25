@@ -11,8 +11,8 @@
 <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
-<script src="../reglages.js?v=1"></script>
-<link rel="stylesheet" href="../polices/choix.css?v=2">
+<script src="../reglages.js?v=2"></script>
+<link rel="stylesheet" href="../polices/choix.css?v=3">
 <link rel="preload" href="../polices/pleiade-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../polices/pleiade-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
@@ -44,7 +44,7 @@ main{padding-top:clamp(92px,13vh,120px)}
 .heure{display:block;margin-bottom:6px;font-size:15px;line-height:1.6;font-style:italic;color:var(--soft);opacity:.85}
 .heure a{color:inherit;text-decoration:none}@media(hover:hover){.heure a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
 .texte{margin:0 0 24px;font-size:calc(clamp(20px,3.4vw,24px)*var(--taille,1));line-height:1.5}
-.texte p,.cite p{margin:0;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+.texte p,.cite p{margin:0;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
 .texte p.suite,.cite p.suite{margin-top:.7em}
 .texte a,.cite a{color:inherit;overflow-wrap:anywhere;text-decoration-thickness:1px;text-underline-offset:4px}
 .cite{margin:0 0 24px;padding-left:18px;border-left:1px solid rgb(var(--trait)/.45);font-size:calc(clamp(17px,2.8vw,19px)*var(--taille,1));line-height:1.5;color:var(--soft)}
@@ -69,7 +69,7 @@ dialog p{margin:0}
 #recent svg{view-transition-name:logo}
 @media(prefers-reduced-motion:reduce){#recent svg{transition:none}}
 </style>
-<script src="../molette.js?v=10"></script>
+<script src="../molette.js?v=11"></script>
 <script src="../encre.js?v=1"></script>
 <script src="../jours.js?v=1"></script>
 </head>

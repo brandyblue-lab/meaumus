@@ -1,21 +1,21 @@
-// Le mode (clair, sombre, auto) et la police, pour tout le site. À charger tout en haut du <head>, avant les styles : la page paraît d'emblée comme il faut.
-// Les choix se font dans le bouton « aA » (molette.js) et sont gardés dans le navigateur, pour toutes les pages et les visites suivantes.
-// <html data-nuit> : les couleurs de nuit de couleurs.css ; <html data-police> : la police de polices/choix.css.
-// L'événement « reglages » est envoyé à la fenêtre quand la police ou le mode change : une page qui mesure son texte doit alors recommencer.
+// Le mode (clair, sombre, auto), la police et l'alignement du texte (justifié ou non), pour tout le site. À charger tout en haut du <head>, avant les styles : la page paraît d'emblée comme il faut.
+// Les choix se font dans le bouton « Aa » (molette.js) et sont gardés dans le navigateur, pour toutes les pages et les visites suivantes.
+// <html data-nuit> : les couleurs de nuit de couleurs.css ; <html data-police> et <html data-aligne> : la police et l'alignement de polices/choix.css.
+// L'événement « reglages » est envoyé à la fenêtre quand l'un d'eux change : une page qui mesure son texte doit alors recommencer.
 self.reglages=(()=>{
   const racine=document.documentElement,sombre=matchMedia('(prefers-color-scheme: dark)');
-  const CHOIX={mode:['auto','clair','sombre'],police:['garamond','didot','baskerville','cardo','fell']}; // le premier est celui du départ
+  const CHOIX={mode:['auto','clair','sombre'],police:['garamond','didot','baskerville','cardo','fell'],aligne:['justifie','gauche']}; // le premier est celui du départ
   const FOND={jour:'#eee4d2',nuit:'#1a1612'}; // --bg de couleurs.css, pour la barre de l'appareil
   const lire=cle=>{let v;try{v=localStorage.getItem(cle)}catch{}return CHOIX[cle].includes(v)?v:CHOIX[cle][0]};
-  const etat={mode:lire('mode'),police:lire('police')};
+  const etat={mode:lire('mode'),police:lire('police'),aligne:lire('aligne')};
   const barre=()=>{for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=racine.hasAttribute('data-nuit')?FOND.nuit:FOND.jour};
   const poser=()=>{
     racine.toggleAttribute('data-nuit',etat.mode==='sombre'||etat.mode==='auto'&&sombre.matches);
-    racine.dataset.police=etat.police;barre()};
+    racine.dataset.police=etat.police;racine.dataset.aligne=etat.aligne;barre()};
   const appliquer=()=>{poser();dispatchEvent(new Event('reglages'))};
   poser();addEventListener('DOMContentLoaded',barre);
   // L'appareil change de mode, le réglage est fait dans un autre onglet, ou la page revient de la mémoire du navigateur.
-  const relire=()=>{etat.mode=lire('mode');etat.police=lire('police');appliquer()};
+  const relire=()=>{for(const cle in CHOIX)etat[cle]=lire(cle);appliquer()};
   sombre.addEventListener('change',()=>{if(etat.mode==='auto')appliquer()});
   addEventListener('storage',e=>{if(e.key in CHOIX||e.key===null)relire()});
   addEventListener('pageshow',e=>{if(e.persisted)relire()});

@@ -12,8 +12,8 @@
 <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
-<script src="../reglages.js?v=1"></script>
-<link rel="stylesheet" href="../polices/choix.css?v=2">
+<script src="../reglages.js?v=2"></script>
+<link rel="stylesheet" href="../polices/choix.css?v=3">
 <link rel="preload" href="../polices/pleiade-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../polices/pleiade-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
@@ -54,7 +54,7 @@ body:not(.accueil) main{padding-top:clamp(92px,13vh,120px)}
 .marge button{position:relative;opacity:.85;text-decoration:underline;text-decoration-color:rgb(var(--trait)/.35);text-decoration-thickness:1px;text-underline-offset:4px}
 .marge button::after{content:'';position:absolute;inset:-6px -8px}
 .ecrit p,#texte{font-size:calc(clamp(20px,3.2vw,23px)*var(--taille,1));line-height:1.5}
-.ecrit p{margin:0;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+.ecrit p{margin:0;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
 .ecrit p.suite{margin-top:.75em}
 #vide{margin:0;font-size:19px;font-style:italic;color:var(--soft)}
 #vide button{font-style:italic;display:block;margin-top:10px;font-size:16px;padding:6px 0;text-decoration:underline;text-decoration-color:rgb(var(--trait)/.35);text-decoration-thickness:1px;text-underline-offset:4px}
@@ -106,7 +106,7 @@ body:not(.accueil) main{padding-top:clamp(92px,13vh,120px)}
 #phrase{display:block;width:100%;min-height:46px;margin-bottom:14px;padding:6px 12px;font:18px/1.4 var(--police);border:1px solid rgb(var(--trait)/.5);border-radius:4px;background:none;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#tirer svg{transition:none}}
 </style>
-<script src="../molette.js?v=10"></script>
+<script src="../molette.js?v=11"></script>
 <script src="../encre.js?v=1"></script>
 <script src="../jours.js?v=1"></script>
 <script src="image.js?v=2"></script>

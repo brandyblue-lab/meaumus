@@ -6,6 +6,9 @@
    Didot : celle que les appareils Apple ont déjà, sans rien télécharger ; ailleurs, Bodoni Moda, sa voisine libre la plus proche. */
 :root{--garamond:"Garamond Pléiade",Garamond,Georgia,serif;--police:var(--garamond);
   --didot:"Didot locale","Didot de secours",var(--garamond);--baskerville:"Baskervville",var(--garamond);--cardo:"Cardo",var(--garamond);--fell:"IM Fell English",var(--garamond)}
+/* Texte justifié ou non, choisi dans le même bouton. Un texte justifiable s'écrit : text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure). */
+:root{--aligne:justify;--cesure:auto}
+[data-aligne=gauche]{--aligne:left;--cesure:manual}
 [data-police=didot]{--police:var(--didot)}
 [data-police=baskerville]{--police:var(--baskerville)}
 [data-police=cardo]{--police:var(--cardo)}

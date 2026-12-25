@@ -11,8 +11,8 @@
 <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
-<script src="../reglages.js?v=1"></script>
-<link rel="stylesheet" href="../polices/choix.css?v=2">
+<script src="../reglages.js?v=2"></script>
+<link rel="stylesheet" href="../polices/choix.css?v=3">
 <link rel="preload" href="../polices/pleiade-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../polices/pleiade-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
@@ -54,7 +54,7 @@ body:not(.accueil) main{padding-top:clamp(92px,13vh,120px)}
 #tirage{margin-top:22px}
 #nom{margin:0;font-weight:500;font-size:clamp(28px,5.4vw,34px);line-height:1.15;text-wrap:balance}
 #source{margin:6px 0 16px;font-size:16px;line-height:1.4;color:var(--soft)}
-#texte{font-size:calc(clamp(19px,3vw,21px)*var(--taille,1));line-height:1.5;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+#texte{font-size:calc(clamp(19px,3vw,21px)*var(--taille,1));line-height:1.5;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
 #texte p{margin:0}#texte p+p{margin-top:.7em}
 #etat{margin:16px 0 0}
 @media(hover:hover){#tirer:hover .tete{transform:rotate(-13deg)}}
@@ -62,7 +62,7 @@ body:not(.accueil) main{padding-top:clamp(92px,13vh,120px)}
 .accueil #tirer{width:148px;height:148px}
 @media(prefers-reduced-motion:reduce){#tirer .tete{transition:none}}
 </style>
-<script src="../molette.js?v=10"></script>
+<script src="../molette.js?v=11"></script>
 <script src="../encre.js?v=1"></script>
 </head>
 <body class="accueil">
