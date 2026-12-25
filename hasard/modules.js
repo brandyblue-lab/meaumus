@@ -1,0 +1,79 @@
+// Les pages qui entrent dans le tirage au hasard (hasard/index.html). Chacune a la même chance d'être tirée, quelle que soit sa longueur.
+// Hellenes et Imperatores n'y sont pas, à la demande de Meaume.
+//
+// POUR INSCRIRE UNE PAGE : une entrée de plus dans MODULES, et rien d'autre à toucher.
+//   nom      ce que dit le lien, « Ouvrir … »
+//   adresse  son dossier
+//   tirer    fonction asynchrone qui rend un fragment pris au hasard : {source, blocs}
+//     source   d'où il vient : auteur, œuvre, lieu
+//     blocs    le fragment, puis ce que « Lire la suite » ajoutera, un bloc à la fois. Un bloc = {t: texte, titre?, forme?, lang?}
+//              t : du texte, où seules les balises <i> et <sup> comptent ; un tableau de vers si forme est 'vers'
+//              forme : 'vers', 'phrase' (grande), 'traduction' ; rien pour la prose
+//     tete     combien de blocs paraissent d'emblée (1 si on ne dit rien)
+//   secret   true si le texte est chiffré : la page n'entre dans le tirage que sur un appareil où le mot de passe est déjà connu
+// Lire les données que la page publie déjà, sans en faire de copie : lire('../page/fichier.json') les garde pour la visite.
+const MODULES=(()=>{
+  const hasard=n=>Math.floor(Math.random()*n),gardes={};
+  // no-cache : le navigateur demande si le fichier a changé, et ne le recharge que dans ce cas.
+  const garder=(cle,faire)=>gardes[cle]??=faire().catch(e=>{delete gardes[cle];throw e});
+  const chercher=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r});
+  const lire=u=>garder(u,()=>chercher(u).then(r=>r.json()));
+  // Les livres chiffrés, ouverts avec le mot de passe que Which DR ? et Petits traités ont gardé ; le texte clair ne quitte pas la page.
+  const motDePasse=()=>{try{return localStorage.getItem('whichdr')}catch{return null}};
+  const dechiffrer=u=>garder(u,async()=>{
+    const b=await chercher(u).then(r=>r.arrayBuffer());
+    const brut=await crypto.subtle.importKey('raw',new TextEncoder().encode(motDePasse()),'PBKDF2',false,['deriveKey']);
+    const cle=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:600000},brut,{name:'AES-GCM',length:256},false,['decrypt']);
+    const clair=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},cle,b.slice(28));
+    await passage.fin; // la lecture du livre ne doit pas saccader l'arrivée de la page
+    return new Response(new Blob([clair]).stream().pipeThrough(new DecompressionStream('gzip'))).json()});
+  // Un rang au hasard parmi n ; aucun ne revient avant que tous soient sortis.
+  const vus={};
+  const piocher=(cle,n)=>{
+    const v=vus[cle]??=new Set();if(v.size>=n)v.clear();
+    let k;do k=hasard(n);while(v.has(k));
+    v.add(k);return k};
+  const romain=n=>[[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s,[v,c])=>{while(n>=v){s+=c;n-=v}return s},'');
+  const prose=l=>l.map(t=>({t}));
+  // Une phrase mot à mot : la phrase et sa traduction ; la suite est l'analyse de la traduction.
+  const phrase=async(page,lang)=>{
+    const {phrases}=await lire(`../${page}/phrases.json`),[auteur,oeuvre,date,texte,traduction,analyse]=phrases[piocher(page,phrases.length)];
+    const joindre=l=>l.map(m=>typeof m==='string'?m:m[0]).join('');
+    return{source:[auteur,oeuvre,date].join(' · '),tete:2,
+      blocs:[{t:joindre(texte),forme:'phrase',lang},{t:joindre(traduction),forme:'traduction'},...prose(analyse.map(t=>t.replace(/\*([^*]+)\*/g,'<i>$1</i>')))]}};
+
+  return[
+  {nom:'Which DR ?',adresse:'../whichdr/',secret:true,async tirer(){
+    // L'ordre est celui des livres chiffrés ; Vie secrète est le tome VIII. Le tome d'abord, à chances égales, puis le fragment, comme dans le jeu.
+    const TOMES=['Les Ombres errantes','Sur le jadis','Abîmes','Les Paradisiaques','Sordidissimes','La Barque silencieuse','Les Désarçonnés','Mourir de penser','L’Enfant d’Ingolstadt','L’Homme aux trois lettres','Les Heures heureuses','Vie secrète'];
+    const livres=await dechiffrer('../whichdr/livres.bin'),n=hasard(TOMES.length),[chapitre,titre,blocs]=livres[n][piocher('dr'+n,livres[n].length)];
+    return{source:['Pascal Quignard',`<i>${TOMES[n]}</i>`,chapitre,titre].filter(Boolean).join(' · '),blocs:prose(blocs)}}},
+
+  {nom:'Petits traités',adresse:'../petitstraites/',secret:true,async tirer(){
+    const {tomes,traites,fragments}=await dechiffrer('../petitstraites/livre.bin'),[n,section,paras]=fragments[piocher('pt',fragments.length)],[tome,num,titre]=traites[n];
+    return{source:['Pascal Quignard',`<i>Petits traités</i>, tome ${tomes[tome]}`,`${num==='I'?'Premier traité':num+'<sup>e</sup> traité'}, <i>${titre}</i>`,section].filter(Boolean).join(' · '),blocs:prose(paras)}}},
+
+  {nom:'Auf Deutsch',adresse:'../aufdeutsch/',tirer:()=>phrase('aufdeutsch','de')},
+
+  {nom:'Latine',adresse:'../latine/',tirer:()=>phrase('latine')}, // sans lang="la" : la police y changerait les u en v
+
+  {nom:'Ancien Testament',adresse:'../ancientestament/',async tirer(){
+    // [livre, versets à tirer, …], recopié de sa page : tous les versets ont la même chance, et seul le livre tiré est chargé.
+    const LIVRES=[["Genèse",1049],["Exode",848],["Lévitique",403],["Nombres",570],["Deutéronome",463],["Josué",352],["Juges",432],["Ruth",60],["Premier livre de Samuel",663],["Second livre de Samuel",554],["Premier livre des Rois",562],["Second livre des Rois",564],["Premier livre des Paralipomènes",664],["Second livre des Paralipomènes",617],["Esdras",115],["Néhémias",209],["Tobie",215],["Judith",235],["Esther",177],["Job",830],["Psaumes",1904],["Proverbes",743],["Ecclésiaste",176],["Cantique des cantiques",101],["Sagesse",288],["Ecclésiastique",1241],["Isaïe",1071],["Jérémie",1014],["Lamentations de Jérémie",147],["Baruch",129],["Ézéchiel",949],["Daniel",383],["Osée",183],["Joël",66],["Amos",129],["Abdias",21],["Jonas",37],["Michée",94],["Nahum",46],["Habacuc",54],["Sophonie",44],["Aggée",28],["Zacharie",178],["Malachie",47],["Premier livre des Machabées",581],["Second livre des Machabées",334]];
+    const entier=t=>/^[(A-ZÀ-ÝŒÆ]/.test(t)&&/[.?!]\)?$/.test(t)&&t.split('(').length===t.split(')').length;
+    let k=hasard(LIVRES.reduce((s,l)=>s+l[1],0)),n=0;while(k>=LIVRES[n][1])k-=LIVRES[n++][1];
+    const permis=(await lire(`../ancientestament/${n}.json`)).flatMap(([chapitre,versets])=>versets.flatMap(([v,t],i)=>entier(t)?[{chapitre,versets,v,i}]:[]));
+    const {chapitre,versets,v,i}=permis[hasard(permis.length)],nom=LIVRES[n][0];
+    return{source:`${nom==='Psaumes'?'Psaume':nom+', chapitre'} ${romain(chapitre)}, verset ${v} · traduction de Sacy`,blocs:prose(versets.slice(i).map(x=>x[1]))}}},
+
+  {nom:'Géorgiques',adresse:'../georgiques/',async tirer(){
+    const poeme=await lire('../georgiques/poeme.json'),passages=poeme.flatMap((livre,n)=>livre.map((p,i)=>({n,i})));
+    const {n,i}=passages[piocher('georgiques',passages.length)],de=1+poeme[n].slice(0,i).reduce((s,p)=>s+p[1].length,0);
+    return{source:`Virgile, <i>Géorgiques</i>, ${['livre premier','livre deuxième','livre troisième','livre quatrième'][n]}, à partir du vers ${de} · traduction de Delille`,
+      blocs:poeme[n].slice(i).map(([titre,vers])=>({titre,t:vers,forme:'vers'}))}}},
+
+  {nom:'Canzoniere',adresse:'../petrarque/',async tirer(){
+    const l=await lire('../petrarque/poemes.json'),[numero,genre,argument,strophes]=l[piocher('petrarque',l.length)];
+    return{source:`Pétrarque, <i>Canzoniere</i>, ${numero} · ${genre} · traduction de Francisque Reynard`,tete:4,
+      blocs:strophes.map((t,k)=>k?{t}:{titre:argument,t})}}},
+  ].filter(m=>!m.secret||motDePasse()&&self.crypto?.subtle)})();
