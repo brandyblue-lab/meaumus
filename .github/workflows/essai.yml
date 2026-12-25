@@ -1,0 +1,13 @@
+name: Essai
+on:
+  push:
+    branches: [essai-oembed]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/essai.py
