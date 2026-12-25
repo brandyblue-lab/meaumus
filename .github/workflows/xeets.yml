@@ -18,6 +18,10 @@ jobs:
       - run: python3 .github/nouveaux-posts.py
         env:
           X_BEARER: ${{ secrets.X_BEARER }}
+      - run: python3 .github/posts-supprimes.py
+        continue-on-error: true
+        env:
+          X_BEARER: ${{ secrets.X_BEARER }}
       - name: Publier
         env:
           GH_TOKEN: ${{ github.token }}
@@ -25,7 +29,7 @@ jobs:
           git diff --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -qam 'Xeets : nouveaux posts'
+          git commit -qam 'Xeets : mise à jour des posts'
           git pull -q --rebase origin main
           git push origin HEAD:main HEAD:gh-pages
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
