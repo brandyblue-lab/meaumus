@@ -17,10 +17,7 @@ jobs:
           ref: main
       - run: python3 .github/nouveaux-posts.py
         env:
-          X_CLE: ${{ secrets.X_CLE }}
-          X_CLE_SECRETE: ${{ secrets.X_CLE_SECRETE }}
-          X_JETON: ${{ secrets.X_JETON }}
-          X_JETON_SECRET: ${{ secrets.X_JETON_SECRET }}
+          X_BEARER: ${{ secrets.X_BEARER }}
       - name: Publier
         env:
           GH_TOKEN: ${{ github.token }}

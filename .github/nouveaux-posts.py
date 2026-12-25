@@ -1,26 +1,16 @@
 """Ajoute à xeets/posts.json les posts parus sur X depuis le dernier de la liste. Lancé par .github/workflows/xeets.yml, à la racine du dépôt.
-Clés, dans les secrets du dépôt : X_CLE, X_CLE_SECRETE, X_JETON, X_JETON_SECRET (OAuth 1.0a, lecture seule, compte de Meaume).
+Clé, dans les secrets du dépôt : X_BEARER, le « Bearer Token » de l'application X (lecture seule des posts publics ; ne marche que si le compte est public).
 X facture chaque post rendu, pas chaque appel : on ne demande que ce qui est plus récent que le dernier post connu.
 Mêmes règles que posts.py : ni reposts, ni réponses à d'autres comptes."""
-import base64, hashlib, hmac, html, json, os, pathlib, re, secrets, sys, time, urllib.error, urllib.parse, urllib.request
+import hashlib, html, json, os, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 POSTS, PAGE = pathlib.Path('xeets/posts.json'), pathlib.Path('xeets/index.html')
 API = os.environ.get('X_API', 'https://api.x.com')
-cles = [os.environ.get(n, '').strip() for n in ('X_CLE', 'X_CLE_SECRETE', 'X_JETON', 'X_JETON_SECRET')]
-if not any(cles): print('Pas encore de clés X : rien à faire.'); sys.exit()
-if not all(cles): sys.exit('Il manque une clé X dans les secrets du dépôt.')
-cle, cle_secrete, jeton, jeton_secret = cles
-MOI = jeton.split('-')[0]   # un jeton d'accès commence par l'identifiant du compte
-q = lambda s: urllib.parse.quote(str(s), safe='-._~')
+MOI = '1542571079436324864'   # identifiant du compte niki_junpei
+cle = os.environ.get('X_BEARER', '').strip()
+if not cle: print('Pas encore de clé X : rien à faire.'); sys.exit()
 def appeler(chemin, params):
-    url = API + chemin
-    o = {'oauth_consumer_key': cle, 'oauth_nonce': secrets.token_hex(16), 'oauth_signature_method': 'HMAC-SHA1',
-         'oauth_timestamp': str(int(time.time())), 'oauth_token': jeton, 'oauth_version': '1.0'}
-    base = '&'.join(q(k) + '=' + q(v) for k, v in sorted({**params, **o}.items()))
-    base = '&'.join(('GET', q(url), q(base)))
-    o['oauth_signature'] = base64.b64encode(hmac.new(f'{q(cle_secrete)}&{q(jeton_secret)}'.encode(), base.encode(), hashlib.sha1).digest()).decode()
-    r = urllib.request.Request(url + '?' + '&'.join(q(k) + '=' + q(v) for k, v in params.items()),
-        headers={'Authorization': 'OAuth ' + ', '.join(f'{q(k)}="{q(v)}"' for k, v in o.items())})
+    r = urllib.request.Request(API + chemin + '?' + urllib.parse.urlencode(params), headers={'Authorization': 'Bearer ' + cle})
     try:
         with urllib.request.urlopen(r, timeout=30) as f: return json.load(f)
     except urllib.error.HTTPError as e: sys.exit(f'X a répondu {e.code} : {e.read().decode(errors="replace")[:500]}')
