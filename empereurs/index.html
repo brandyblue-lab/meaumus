@@ -183,7 +183,7 @@ const afficher=async(k,delai=0)=>{
 // les noms, eux, sont peints sur un cylindre d'après sa position : rien ne tremble, et seuls les noms visibles bougent.
 const frise=(()=>{
   const cadre=$('frise'),noms=$('noms'),rouleau=$('rouleau'),ECART=30;
-  let liste=[],etiquettes=[],centres=[],R=1,image=0,mouvement=0,repos=0,doigt=false,prise=null;
+  let liste=[],etiquettes=[],centres=[],R=1,image=0,mouvement=0,repos=0,doigt=false,prise=null,redresse=-1;
   const nette=t=>Math.max(0,1-t);
   const peindre=()=>{
     image=0;const s0=rouleau.scrollLeft;
@@ -199,10 +199,11 @@ const frise=(()=>{
   const dire=()=>{const i=proche(rouleau.scrollLeft),[nom,regne]=empereurs[liste[i]];
     rouleau.setAttribute('aria-valuemax',liste.length);rouleau.setAttribute('aria-valuenow',i+1);rouleau.setAttribute('aria-valuetext',`${nom}, ${regne}`)};
   const mesurer=()=>{
-    const large=etiquettes.map(e=>e.offsetWidth+ECART),L=rouleau.clientWidth;R=noms.clientWidth/2;
+    const large=etiquettes.map(e=>e.offsetWidth+ECART);R=noms.clientWidth/2;
     let x=0;centres=large.map(l=>{x+=l;return x-l/2-large[0]/2});
-    const cran=(b,l)=>{const e=document.createElement(b);e.style.width=l+'px';return e};
-    rouleau.replaceChildren(cran('b',(L-large[0])/2),...large.map(l=>cran('i',l)),cran('b',(L-large.at(-1))/2))};
+    // Les marges suivent la largeur de la frise (la barre de défilement de la page, en apparaissant, la rétrécit) : les crans restent au droit des centres.
+    const cran=(b,l)=>{const e=document.createElement(b);e.style.width=b==='b'?`calc(50% - ${l/2}px)`:l+'px';return e};
+    rouleau.replaceChildren(cran('b',large[0]),...large.map(l=>cran('i',l)),cran('b',large.at(-1)))};
   const stopper=()=>{cancelAnimationFrame(mouvement);mouvement=0};
   const poser=k=>{rouleau.scrollLeft=centres[liste.indexOf(k)];peindre();dire()};
   const refaireListe=()=>{
@@ -224,7 +225,9 @@ const frise=(()=>{
   const arrivee=()=>{
     if(doigt||prise||mouvement)return;
     const i=proche(rouleau.scrollLeft);
-    if(Math.abs(centres[i]-rouleau.scrollLeft)>3){glisser(centres[i],260,arrivee);return}
+    // Un seul redressement par nom : si le navigateur tient à un autre arrêt, on ne se dispute pas avec lui.
+    if(Math.abs(centres[i]-rouleau.scrollLeft)>3&&redresse!==i){redresse=i;glisser(centres[i],260,arrivee);return}
+    redresse=-1;
     dire();const k=liste[i];if(k===courant)return;
     const avant=courant;afficher(k);
     if(!orient()&&empereurs[avant]?.[3]){refaireListe();poser(k)}};
@@ -262,6 +265,7 @@ const frise=(()=>{
     glisser(centres[but],260,attendre)});
   let vise=null,finVise=0,refonte=0;
   const replacer=()=>{if(!cadre.hidden&&courant>=0){stopper();rouleau.classList.remove('libre');mesurer();poser(courant)}};
+  new ResizeObserver(()=>{if(!cadre.hidden&&etiquettes.length){R=noms.clientWidth/2;repeindre()}}).observe(noms);
   let largeur=innerWidth;addEventListener('resize',()=>{if(innerWidth!==largeur){largeur=innerWidth;replacer()}});
   document.fonts?.ready.then(replacer);addEventListener('reglages',replacer);
   return{
