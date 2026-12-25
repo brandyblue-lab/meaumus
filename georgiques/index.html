@@ -133,7 +133,7 @@ const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(
 const entrer=(e,delai=0)=>{e.style.opacity='';return jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai)};
 const LIVRES=['Livre premier','Livre deuxième','Livre troisième','Livre quatrième'];
 let poeme=null,passages=[],demande=null; // passages : {n, i, titre, vers, de, a}, « de » et « a » comptés depuis le début du livre
-const charger=()=>demande??=fetch('poeme.json?v=689a7278').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(p=>{
+const charger=()=>demande??=fetch('poeme.json?v=91f6ebd9').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(p=>{
   poeme=p.map((livre,n)=>{let de=1;return livre.map(([titre,vers],i)=>{const x={n,i,titre,vers,de,a:de+vers.length-1};de+=vers.length;return x})});
   passages=poeme.flat()}).catch(e=>{demande=null;throw e});
 charger().catch(()=>{});
