@@ -1,4 +1,4 @@
-// La navigation par jours, commune au carnet (/ecrits) et aux Xeets : la frise des jours en haut de l'écran, et le calendrier.
+// La navigation par jours, commune au carnet (/carnet) et aux Xeets : la frise des jours en haut de l'écran, et le calendrier.
 // Un jour s'écrit partout '2026-12-25'. À charger dans le <head>, après encre.js.
 //   jours.frise({nom, liste, plein, choisir})     liste() : les jours, du plus ancien au plus récent ; plein(jour) : y a-t-il un texte ? ;
 //                                                 choisir(jour) : la roue s'est arrêtée sur un autre jour.   -> {aller(jour), refaire(jour)}
