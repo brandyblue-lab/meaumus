@@ -37,7 +37,8 @@ main>*{grid-area:1/1}
 #gravure{display:block;width:100%;aspect-ratio:3/2}
 [data-temps=cercle] #tableau{transform:scale(1.12);filter:blur(11px);opacity:.44}
 [data-temps=module] #tableau{transform:scale(1.2);filter:blur(18px);opacity:.17}
-#invite{margin:0;width:min(100vw - 40px,30em);text-align:center;text-wrap:balance;font-size:20px;line-height:1.4;font-style:italic;color:var(--soft);pointer-events:none;transform:translateY(calc(var(--large)/3 + var(--monte) + 34px + 50%));transition:opacity .7s ease .45s;animation:passage-entree .8s ease .35s backwards}
+/* La phrase vient après coup, discrète : on regarde d'abord le tableau. */
+#invite{margin:0;width:min(100vw - 40px,30em);text-align:center;text-wrap:balance;font-size:17px;line-height:1.4;font-style:italic;color:var(--soft);opacity:.72;pointer-events:none;transform:translateY(calc(var(--large)/3 + var(--monte) + 34px + 50%));transition:opacity .7s ease .45s;animation:passage-entree 1.8s ease 2.5s backwards}
 main:not([data-temps=tableau]) #invite{opacity:0;transition:opacity .3s ease}
 ul{position:relative;margin:0;padding:0;list-style:none;width:0;height:0}
 /* Chaque icône est dessinée à sa grande taille puis réduite dans le cercle : elle reste nette quand elle grandit.
