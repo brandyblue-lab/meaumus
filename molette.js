@@ -1,4 +1,4 @@
-// Les réglages de lecture, communs à tous les modules : un petit bouton carré « aA » qui s'étend, et se referme dès que l'on touche ailleurs.
+// Les réglages de lecture, communs à tous les modules : un petit bouton carré « Aa » qui s'étend, et se referme dès que l'on touche ailleurs.
 // Ouvert, il montre de haut en bas le mode (clair, sombre, auto), la police et la molette de taille. Mode et police sont appliqués par reglages.js, à charger avant.
 // La page pose <div class="molette"></div> et multiplie la taille de son texte par var(--taille,1).
 // Il reste en bas à droite de l'écran, où que l'on soit dans le texte.
@@ -15,10 +15,12 @@ html{scroll-padding-bottom:96px;overflow-anchor:none}
 main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
 .molette.molette{position:fixed;z-index:1;right:calc(18px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));box-sizing:border-box;width:44px;height:44px;border:1px solid rgb(var(--trait)/.4);border-radius:10px;background:var(--bg);color:var(--soft);font-family:var(--garamond);text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;animation:molette .6s ease .5s backwards;transition:width .45s cubic-bezier(.3,.9,.3,1),height .45s cubic-bezier(.3,.9,.3,1),border-color .3s,color .3s}
 .molette.ouverte{z-index:56;width:246px;height:182px;cursor:default;touch-action:none;border-color:rgb(var(--trait)/.6)}
-/* La roue : fermée, les deux lettres côte à côte ; ouverte, elles s'écartent, et la roue paraît entre elles. */
+/* Fermé, le bouton porte « Aa ». Ouvert, ce sigle s'efface et la roue paraît, du petit a au grand A : le sens dans lequel elle agrandit. */
+.molette .sigle{position:absolute;right:0;bottom:0;width:42px;height:42px;font-size:22px;line-height:42px;pointer-events:none;transition:opacity .3s ease .15s}
+.molette.ouverte .sigle{opacity:0;transition:opacity .12s ease}
 .molette .roue{position:absolute;left:0;right:0;bottom:0;height:42px;display:flex;align-items:center;justify-content:center;border-radius:9px;outline:0;touch-action:manipulation}
 .molette.ouverte .roue{cursor:ew-resize;touch-action:none;color:var(--ink)}
-.molette .roue span{flex:none;line-height:42px}
+.molette .roue span{flex:none;line-height:42px;opacity:0;transition:opacity .12s ease}.molette.ouverte .roue span{opacity:1;transition:opacity .4s ease .12s}
 .molette .roue span:first-child{position:relative;top:1.6px;font-size:17px}.molette .roue span:last-child{font-size:22px}
 .molette i{flex:none;display:flex;justify-content:center;width:0;height:23px;align-items:center;overflow:hidden;opacity:0;transition:width .45s cubic-bezier(.3,.9,.3,1),opacity .2s ease}
 .molette.ouverte i{width:176px;opacity:1;transition:width .45s cubic-bezier(.3,.9,.3,1),opacity .4s ease .12s}
@@ -49,14 +51,14 @@ main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
 .reglage::view-transition-new(root){animation:molette .34s ease both}
 .accueil .molette{display:none}
 @keyframes molette{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.molette.molette,.molette i,.molette.ouverte i,.molette .volet,.molette .rang::before{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.molette.molette,.molette i,.molette.ouverte i,.molette span,.molette .volet,.molette .rang::before{animation:none;transition:none}}
 </style>`);
 const monter=m=>{
   const NOMS={clair:'clair',sombre:'sombre',auto:'auto',garamond:'Garamond',didot:'Didot',baskerville:'Baskerville',cardo:'Cardo',fell:'Fell'};
   const rang=(cle,classe,titre,liste,dedans)=>`<div class="rang ${classe}" role="group" aria-label="${titre}" style="--n:${liste.length}">${liste.map(v=>`<button type="button" data-cle="${cle}" value="${v}" ${dedans(v)}</button>`).join('')}</div>`;
   m.innerHTML='<div class="volet"><div>'+rang('mode','modes','Mode',['clair','sombre','auto'],v=>'>'+NOMS[v])+
     rang('police','polices','Police',reglages.CHOIX.police,v=>`aria-label="${NOMS[v]}" ><span style="font-family:var(--${v});line-height:0">Aa</span>`)+'<p class="nom" aria-hidden="true"></p></div></div>'+
-    '<div class="roue"><span aria-hidden="true">a</span><i aria-hidden="true"><svg><path fill="none" stroke="currentColor" stroke-width="1"/><path fill="#0d0c0a"/></svg></i><span aria-hidden="true">A</span></div>';
+    '<span class="sigle" aria-hidden="true">Aa</span><div class="roue"><span aria-hidden="true">a</span><i aria-hidden="true"><svg><path fill="none" stroke="currentColor" stroke-width="1"/><path fill="#0d0c0a"/></svg></i><span aria-hidden="true">A</span></div>';
   const roue=m.querySelector('.roue');
   const vitre=document.createElement('div');vitre.className='molette-vitre';vitre.hidden=true;m.before(vitre);
   const ouverte=()=>m.classList.contains('ouverte');
