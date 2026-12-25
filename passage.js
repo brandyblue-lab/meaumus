@@ -1,6 +1,6 @@
 // Passage de l'accueil aux pages et retour. À charger dans le <head>, avant le premier affichage.
 // Sur une page : le <h1> porte view-transition-name:titre et le dessin view-transition-name:logo.
-// Sur l'accueil : chaque lien de <nav> a un <svg> ; seul celui du lien suivi reçoit le nom « logo ».
+// Sur l'accueil : chaque lien de <nav> a un <svg>, ou désigne un dessin partagé (data-dessin) ; seul celui du lien suivi reçoit le nom « logo ».
 // Au retour, l'accueil est remis sur son cercle d'icônes (accueil.retrouver) avant le premier affichage.
 // passage.debut : promesse, vraie si la page arrive en glissant ; passage.fin : quand le mouvement est fini.
 self.passage=(()=>{
@@ -8,7 +8,9 @@ self.passage=(()=>{
   const cle='passage',lire=()=>{try{return sessionStorage.getItem(cle)}catch{return null}},ecrire=u=>{try{sessionStorage.setItem(cle,u)}catch{}};
   const liens=()=>[...document.querySelectorAll('nav a')];
   const nommer=adresse=>{
-    for(const a of liens())a.querySelector('svg').style.viewTransitionName=a.href===adresse?'logo':''};
+    const l=liens(),dessin=a=>a.querySelector('svg')||document.getElementById(a.dataset.dessin);
+    for(const a of l)dessin(a).style.viewTransitionName='';
+    const suivi=l.find(a=>a.href===adresse);if(suivi)dessin(suivi).style.viewTransitionName='logo'};
   const sansAncre=u=>u&&u.split(/[?#]/)[0];
   let debut,fin;const p={quitte:()=>!!lire(),debut:new Promise(f=>debut=f),fin:new Promise(f=>fin=f)};
   addEventListener('pageswap',e=>{const u=sansAncre(e.activation?.entry?.url);if(e.viewTransition&&u&&liens().length)nommer(u)});
