@@ -1,23 +1,23 @@
 /* Passage d'une page du site à l'autre, le même à l'aller et au retour, le même pour toutes les pages :
-   1. le reste de la page s'efface ; 2. le logo et le titre glissent seuls sur le papier ; 3. la nouvelle page paraît autour d'eux.
-   Rien ne paraît avant que le titre soit passé : il ne croise donc aucun texte. Voir passage.js. */
+   1. le reste de la page s'efface ; 2. le logo glisse seul sur le papier ; 3. la nouvelle page, titre compris, paraît autour de lui.
+   Rien ne paraît avant que le logo soit passé : il ne croise donc aucun texte. Voir passage.js. */
 @view-transition{navigation:auto}
 ::view-transition{background:var(--bg)}
 ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
 ::view-transition-old(root){animation:passage-sortie .2s ease-out both}
-::view-transition-new(root){animation:passage-entree .36s ease-out .46s both}
-.retour::view-transition-new(root){animation-delay:.54s}
-::view-transition-group(titre),::view-transition-group(logo){animation-duration:.6s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.5,0,.15,1)}
+::view-transition-new(root){animation:passage-entree .4s ease-out .56s both}
+.retour::view-transition-new(root){animation-delay:.6s}
+::view-transition-group(titre),::view-transition-group(logo){animation-duration:.72s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.5,0,.15,1)}
 /* Celui qui ouvre la route part un peu avant : le titre à l'aller, le logo au retour. Ils ne se touchent pas. */
 ::view-transition-group(logo),.retour::view-transition-group(titre){animation-delay:.08s}
 .retour::view-transition-group(logo){animation-delay:0s}
 /* On garde toujours l'image la plus grande des deux, pour que les lettres restent nettes pendant le trajet. */
 ::view-transition-old(titre),::view-transition-old(logo){animation:none;opacity:0}
 ::view-transition-new(titre),::view-transition-new(logo){animation:none;opacity:1;mix-blend-mode:normal}
-.retour::view-transition-old(titre),.retour::view-transition-old(logo){animation:passage-sortie .1s linear .64s both;opacity:1;mix-blend-mode:normal}
-.retour::view-transition-new(titre),.retour::view-transition-new(logo){animation:passage-entree .1s linear .56s both}
+.retour::view-transition-old(titre),.retour::view-transition-old(logo){animation:passage-sortie .1s linear .76s both;opacity:1;mix-blend-mode:normal}
+.retour::view-transition-new(titre),.retour::view-transition-new(logo){animation:passage-entree .1s linear .68s both}
 /* Un titre ou un logo sans vis-à-vis (page défilée, par exemple) se fond comme le reste. */
-::view-transition-new(titre):only-child,::view-transition-new(logo):only-child{animation:passage-entree .36s ease-out .46s both}
+::view-transition-new(titre):only-child,::view-transition-new(logo):only-child{animation:passage-entree .4s ease-out .56s both}
 ::view-transition-old(titre):only-child,::view-transition-old(logo):only-child{animation:passage-sortie .2s ease-out both;opacity:1}
 /* Le titre d'une page ramène à l'accueil, sans en avoir l'air. */
 h1 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
@@ -28,6 +28,8 @@ h1 a:focus{outline:0}h1 a:focus-visible{outline:2px solid currentColor;outline-o
    Ne pas ajouter la balise apple-mobile-web-app-status-bar-style « black-translucent », qui rétablit le flou.
    Règles : https://github.com/rexdotsh/ios-pwa-top-blur */
 .haut{position:fixed;z-index:60;top:0;left:0;right:0;height:12px;background-color:var(--bg);-webkit-background-clip:text;background-clip:text;pointer-events:none}
+/* À l'ouverture d'une page : sa présentation, puis, plus discret, ce qu'il faut toucher. */
+#aide span{display:block;margin-top:.3em;font-size:17px;opacity:.78}
 /* La flèche du menu, tout en haut à gauche de chaque page : <a class="menu"> juste après <body>.
    Au retour, elle file vers la gauche pendant que la page s'efface ; à l'arrivée, elle vient de la droite avec le reste. */
 .menu{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));width:44px;height:44px;display:grid;place-items:center;color:var(--soft);view-transition-name:menu;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation}
