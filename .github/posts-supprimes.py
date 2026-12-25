@@ -1,11 +1,11 @@
 """Retire de xeets/posts.json les posts supprimés sur X. Lancé par .github/workflows/xeets.yml après nouveaux-posts.py.
-À chaque passage : les 40 plus récents et un douzième des autres ; toute la liste est revue en un jour environ.
+Seuls les posts des trois derniers jours sont regardés : Meaume ne supprime que dans les heures qui suivent une publication.
 Un post n'est retiré que si tout concorde ; au moindre doute (panne, refus, crédits épuisés, compte fermé ou privé), rien ne bouge :
   1. la page publique d'intégration de X (gratuite) répond 404, deux fois ;
   2. au même moment, elle répond bien pour un post qui existe, et 404 pour un post qui n'existe pas ;
-  3. moins de la moitié des posts regardés manquent ;
+  3. des posts plus anciens du compte répondent encore : le compte n'est ni fermé ni privé ;
   4. l'API de X confirme « introuvable » (elle ne facture que les posts rendus, donc rien pour un post supprimé)."""
-import os, sys, time, urllib.error, urllib.parse, urllib.request
+import os, sys, time, datetime as dt, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from commun import appeler, cle, ecrire, lire, Refus
 OEMBED = os.environ.get('X_OEMBED', 'https://publish.x.com/oembed')
@@ -23,12 +23,14 @@ def absents(ids):
     with ThreadPoolExecutor(4) as p: return [i for i, e in zip(ids, p.map(etat, ids)) if e == 404]
 if not cle: print('Pas de clé X : rien à faire.'); sys.exit()
 liste = lire(); ids = [p['id'] for p in liste]
-tour = int(os.environ.get('TOUR') or time.time() // 7200) % 12
-regardes = ids[:40] + ids[40:][tour::12]
+limite = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=3)).isoformat()
+regardes = [p['id'] for p in liste if p['date'] >= limite]
+anciens = [i for i in ids if i not in regardes][:5]
+if not regardes: print('Aucun post récent à vérifier.'); sys.exit()
 if not temoins(): rien('la page publique de X ne répond pas normalement.')
 suspects = absents(regardes)
 if not suspects: print(len(regardes), 'posts regardés, aucun supprimé.'); sys.exit()
-if len(suspects) * 2 > len(regardes): rien(f'{len(suspects)} posts sur {len(regardes)} manquent, cela ressemble à une panne ou à un compte fermé.')
+if len(absents(anciens)) * 2 >= len(anciens): rien('les anciens posts ne répondent plus, le compte est peut-être fermé ou privé.')
 time.sleep(float(os.environ.get('PAUSE', 20)))
 suspects = absents(suspects)
 if not temoins(): rien('la page publique de X ne répond plus normalement.')
