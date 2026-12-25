@@ -1,0 +1,34 @@
+name: Nouveaux posts des Xeets
+on:
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: xeets
+jobs:
+  ajouter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 .github/nouveaux-posts.py
+        env:
+          X_CLE: ${{ secrets.X_CLE }}
+          X_CLE_SECRETE: ${{ secrets.X_CLE_SECRETE }}
+          X_JETON: ${{ secrets.X_JETON }}
+          X_JETON_SECRET: ${{ secrets.X_JETON_SECRET }}
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qam 'Xeets : nouveaux posts'
+          git pull -q --rebase origin main
+          git push origin HEAD:main HEAD:gh-pages
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
