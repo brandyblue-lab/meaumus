@@ -12,11 +12,13 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="icone.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<script src="reglages.js?v=1"></script>
 <link rel="stylesheet" href="polices/garamond.css">
+<link rel="stylesheet" href="polices/choix.css?v=1">
 <link rel="preload" href="polices/garamond-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/garamond-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
-<link rel="stylesheet" href="couleurs.css?v=1">
+<link rel="stylesheet" href="couleurs.css?v=2">
 <link rel="stylesheet" href="passage.css?v=7">
 <script src="passage.js?v=5"></script>
 <style>
@@ -26,7 +28,7 @@
   --monte:-34px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 "EB Garamond",Garamond,Georgia,serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 var(--police)}
 /* Le titre n'est pas affiché : il reste pour les lecteurs d'écran. */
 h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* L'accueil a deux temps, portés par <main data-temps> : « tableau » (la gravure et sa phrase) et « cercle » (la gravure floue, les icônes autour).

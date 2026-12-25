@@ -1,0 +1,29 @@
+/* Les polices que l'on peut choisir dans le bouton « aA » (molette.js, reglages.js), en plus d'EB Garamond (garamond.css).
+   Une police n'est chargée que si elle est choisie, ou montrée dans le bouton ouvert. Toutes sont libres (OFL, voir LICENCE.txt).
+   Une page n'écrit aucun nom de police : elle prend var(--police). Le grec et les signes absents viennent d'EB Garamond.
+   size-adjust : à taille égale, les minuscules ont à peu près la même hauteur d'une police à l'autre.
+   Didot : celle que les appareils Apple ont déjà, sans rien télécharger ; ailleurs, Bodoni Moda, sa voisine libre la plus proche. */
+:root{--garamond:"EB Garamond",Garamond,Georgia,serif;--police:var(--garamond);
+  --didot:"Didot locale","Didot de secours",var(--garamond);--baskerville:"Baskervville",var(--garamond);--cardo:"Cardo",var(--garamond);--fell:"IM Fell English",var(--garamond)}
+[data-police=didot]{--police:var(--didot)}
+[data-police=baskerville]{--police:var(--baskerville)}
+[data-police=cardo]{--police:var(--cardo)}
+[data-police=fell]{--police:var(--fell)}
+@font-face{font-family:"Didot locale";font-weight:400;font-style:normal;size-adjust:94%;src:local("Didot"),local("Didot-Regular")}
+@font-face{font-family:"Didot locale";font-weight:400;font-style:italic;size-adjust:94%;src:local("Didot Italic"),local("Didot-Italic")}
+@font-face{font-family:"Didot de secours";font-weight:400;font-style:normal;font-display:block;size-adjust:91%;src:url(bodoni-moda-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Didot de secours";font-weight:400;font-style:italic;font-display:block;size-adjust:91%;src:url(bodoni-moda-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Didot de secours";font-weight:500;font-style:normal;font-display:block;size-adjust:91%;src:url(bodoni-moda-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Didot de secours";font-weight:400;font-style:normal;font-display:block;size-adjust:91%;src:url(bodoni-moda-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EA0-1EFF}
+@font-face{font-family:"Didot de secours";font-weight:400;font-style:italic;font-display:block;size-adjust:91%;src:url(bodoni-moda-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EA0-1EFF}
+@font-face{font-family:"Baskervville";font-weight:400;font-style:normal;font-display:block;size-adjust:94%;src:url(baskervville-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Baskervville";font-weight:400;font-style:italic;font-display:block;size-adjust:94%;src:url(baskervville-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Baskervville";font-weight:500;font-style:normal;font-display:block;size-adjust:94%;src:url(baskervville-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Baskervville";font-weight:400;font-style:normal;font-display:block;size-adjust:94%;src:url(baskervville-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EA0-1EFF}
+@font-face{font-family:"Baskervville";font-weight:400;font-style:italic;font-display:block;size-adjust:94%;src:url(baskervville-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EA0-1EFF}
+@font-face{font-family:"Cardo";font-weight:400;font-style:normal;font-display:block;size-adjust:95%;src:url(cardo-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Cardo";font-weight:400;font-style:italic;font-display:block;size-adjust:95%;src:url(cardo-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Cardo";font-weight:400;font-style:normal;font-display:block;size-adjust:95%;src:url(cardo-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EA0-1EFF}
+@font-face{font-family:"Cardo";font-weight:400;font-style:italic;font-display:block;size-adjust:95%;src:url(cardo-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EA0-1EFF}
+@font-face{font-family:"IM Fell English";font-weight:400;font-style:normal;font-display:block;size-adjust:92%;src:url(im-fell-english-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"IM Fell English";font-weight:400;font-style:italic;font-display:block;size-adjust:92%;src:url(im-fell-english-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}

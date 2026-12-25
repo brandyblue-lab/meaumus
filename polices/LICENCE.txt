@@ -91,3 +91,21 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+== baskervville ==
+Copyright 2018 The Baskervville Project Authors (https://github.com/anrt-type/ANRT-Baskervville)
+
+
+== bodoni-moda ==
+Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
+
+
+== cardo ==
+Copyright (c) 2002-2011, David J. Perry (hospes02@scholarsfonts.net)
+
+
+== im-fell-english ==
+Copyright (c) 2010, Igino Marini (mail@iginomarini.com)
+
+Ces quatre polices sont sous la même licence SIL Open Font License 1.1, dont le texte est ci-dessus.

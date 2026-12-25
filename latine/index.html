@@ -11,17 +11,19 @@
 <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<script src="../reglages.js?v=1"></script>
 <link rel="stylesheet" href="../polices/garamond.css?v=3">
+<link rel="stylesheet" href="../polices/choix.css?v=1">
 <link rel="preload" href="../polices/garamond-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../polices/garamond-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
-<link rel="stylesheet" href="../couleurs.css?v=1">
+<link rel="stylesheet" href="../couleurs.css?v=2">
 <link rel="stylesheet" href="../passage.css?v=7">
 <script src="../passage.js?v=5"></script>
 <style>
 :root{--doux:cubic-bezier(.22,.8,.3,1)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 "EB Garamond",Garamond,Georgia,serif;overflow-x:clip;scrollbar-gutter:stable}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 var(--police);overflow-x:clip;scrollbar-gutter:stable}
 main{max-width:calc(38em + 40px);margin:0 auto;padding:clamp(64px,10vh,104px) 20px 64px}
 h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw,40px);line-height:1.05;white-space:nowrap;view-transition-name:titre}
 #tirer{display:block;width:112px;height:112px;margin:0 auto;padding:6px;border:0;border-radius:8px;font:inherit;color:inherit;-webkit-appearance:none;appearance:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -55,7 +57,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 .accueil #tirer{width:156px;height:156px}
 @media(prefers-reduced-motion:reduce){#tirer svg,.mot{transition:none}}
 </style>
-<script src="../molette.js?v=6"></script>
+<script src="../molette.js?v=7"></script>
 <script src="../encre.js?v=1"></script>
 </head>
 <body class="accueil">
