@@ -122,7 +122,7 @@ let livre=null,reste=[],actuel=null,occupe=false;
 
 // Même protection et même mot de passe que Which DR : un appareil déjà ouvert pour l'un l'est pour l'autre.
 let fichier=null;
-const telecharger=()=>fichier??=fetch('livre.bin?v=fa6f5fa8').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
+const telecharger=()=>fichier??=fetch('livre.bin?v=c01db8a2').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
 const ouvrir=async mdp=>{
   const b=await telecharger();
   const brut=await crypto.subtle.importKey('raw',new TextEncoder().encode(mdp),'PBKDF2',false,['deriveKey']);

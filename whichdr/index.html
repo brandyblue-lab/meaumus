@@ -184,7 +184,7 @@ let livres=null;
 const charger=async i=>{await ouvert();return charges[i]??={l:livres[i],reste:[]}};
 // Les livres sont chiffrés : sans le mot de passe, livres.bin est illisible.
 let fichier=null;
-const telecharger=()=>fichier??=fetch('livres.bin?v=c4e650bc').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
+const telecharger=()=>fichier??=fetch('livres.bin?v=2026e4de').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
 const ouvrir=async mdp=>{
   const b=await telecharger();
   const brut=await crypto.subtle.importKey('raw',new TextEncoder().encode(mdp),'PBKDF2',false,['deriveKey']);
