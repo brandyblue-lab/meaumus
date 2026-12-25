@@ -84,6 +84,23 @@ body:not(.accueil) main{padding-top:clamp(92px,13vh,120px)}
 #entree.refus input{border-color:var(--alerte)}
 #entree p{flex-basis:100%;margin:4px 0 0;min-height:1.55em;font-style:italic;color:var(--alerte)}
 #tirer:disabled{cursor:default}
+/* La relecture : une proposition à la fois. */
+#relecture{margin-top:44px}
+#combien{margin:0 0 20px;font-size:16px;font-style:italic;color:var(--soft)}
+#extrait{margin:0;font-size:calc(clamp(20px,3.2vw,23px)*var(--taille,1));line-height:1.55;overflow-wrap:break-word;white-space:pre-line}
+#extrait span{opacity:.6}
+#extrait del{color:var(--alerte);text-decoration-thickness:1px}
+#extrait ins{text-decoration:none;border-bottom:1px solid}
+#extrait mark{background:none;color:var(--alerte);border-bottom:1px dotted}
+#raison{margin:14px 0 0;font-size:16px;line-height:1.45;font-style:italic;color:var(--soft)}
+#variantes{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#variantes button{min-height:40px;padding:0 14px;font-size:18px;border:1px solid rgb(var(--trait)/.35);border-radius:20px;color:var(--soft)}
+#variantes button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+#verdict{display:flex;gap:12px;margin:26px 0 22px}
+#verdict button{min-height:46px;padding:0 24px;font-size:18px;border:1px solid rgb(var(--trait)/.6);border-radius:4px}
+#accepter{background:var(--ink);color:var(--bg)}
+#suite{display:flex;flex-wrap:wrap;gap:6px 26px;padding-top:12px;border-top:1px solid rgb(var(--trait)/.3)}
+#suite button{min-height:44px;font-size:17px;font-style:italic;color:var(--soft)}
 #serrure label{display:block;font-size:19px;line-height:1.4}
 #serrure small{display:block;margin:2px 0 14px;font-size:16px;line-height:1.4;font-style:italic;color:var(--soft)}
 #phrase{display:block;width:100%;min-height:46px;margin-bottom:14px;padding:6px 12px;font:18px/1.4 var(--police);border:1px solid rgb(var(--trait)/.5);border-radius:4px;background:none;color:var(--ink)}
@@ -123,6 +140,14 @@ body:not(.accueil) main{padding-top:clamp(92px,13vh,120px)}
 <div id="actions"><button id="garder" type="submit">Garder</button><button id="fermer" type="button"></button><button id="effacer" type="button" hidden>Effacer</button></div>
 <p id="avis" role="status"></p>
 </form>
+<section id="relecture" aria-label="Relecture" hidden>
+<p id="combien" role="status"></p>
+<p id="extrait" lang="fr"></p>
+<p id="raison"></p>
+<div id="variantes" role="group" aria-label="Autres propositions"></div>
+<div id="verdict"><button id="accepter" type="button">Accepter</button><button id="refuser" type="button">Refuser</button></div>
+<div id="suite"><button id="precedente" type="button">Revenir en arrière</button><button id="reprendre" type="button">Reprendre l’écriture</button><button id="tel-quel" type="button">Garder sans voir la suite</button></div>
+</section>
 </main>
 <dialog id="serrure" class="fenetre" tabindex="-1" aria-label="Phrase secrète"><form>
 <label for="phrase">Votre phrase secrète est à redonner.</label><small>Votre texte n’est pas perdu : il reste sur cet appareil.</small>
@@ -224,7 +249,7 @@ $('entree').addEventListener('submit',async ev=>{
 $('mdp').addEventListener('input',()=>{$('entree').classList.remove('refus');$('refus-entree').textContent=''});
 // L'agneau ouvre le carnet ; ensuite, il ramène à aujourd'hui.
 $('tirer').addEventListener('click',async()=>{
-  if(occupe||!$('ecriture').hidden)return;occupe=true;
+  if(occupe||redige)return;occupe=true;
   const lent=setTimeout(()=>{$('etat').textContent='Un instant…';$('etat').hidden=false},500);
   try{await charger();$('etat').hidden=true}
   catch(e){if(e.refus){fermer();$('etat').hidden=true;occupe=false;return}
@@ -237,10 +262,10 @@ $('tirer').addEventListener('click',async()=>{
 $('ouvrir-calendrier').addEventListener('click',()=>calendrier.ouvrir(courant));
 // La page est rouverte plus tard : les textes ajoutés ailleurs entre-temps arrivent.
 document.addEventListener('visibilitychange',async()=>{
-  if(document.hidden||!lu||Date.now()-lu<60000||!$('ecriture').hidden)return;
+  if(document.hidden||!lu||Date.now()-lu<60000||redige)return;
   const avant=JSON.stringify(ecrits);
   try{await lire()}catch{return}
-  if(!courant||JSON.stringify(ecrits)===avant||!$('ecriture').hidden)return;
+  if(!courant||JSON.stringify(ecrits)===avant||redige)return;
   frise.refaire(courant);remplir(courant)});
 
 // L'écriture. Le brouillon est gardé sur l'appareil à chaque frappe : rien ne se perd si la page se ferme ou si l'envoi échoue.
@@ -258,9 +283,9 @@ const rediger=e=>{
   $('fermer').textContent=redige.neuf?'Fermer':'Annuler';$('effacer').hidden=redige.neuf;$('effacer').classList.remove('sur');$('effacer').textContent='Effacer';
   avis(repris?'Votre brouillon a été repris.':'');
   document.body.classList.add('redige');frise.cadre.inert=true;$('carnet').hidden=true;$('ecriture').hidden=false;
-  ajuster();entrer($('ecriture'));$('texte').focus({preventScroll:true})};
+  ajuster();entrer($('ecriture'));$('texte').focus({preventScroll:true});ouvrirRelecteur()}; // le correcteur se prépare pendant que l'on écrit
 const quitter=j=>{
-  redige=null;$('ecriture').hidden=true;document.body.classList.remove('redige');frise.cadre.inert=false;
+  redige=null;$('ecriture').hidden=$('relecture').hidden=true;document.body.classList.remove('redige');frise.cadre.inert=false;
   courant=j;frise.refaire(j);scrollTo(0,0);afficher(j)};
 const geler=o=>{for(const b of $('actions').children)b.disabled=o;$('texte').readOnly=o};
 // Envoie avec la phrase secrète ; si la base la refuse, on la redemande et le texte reste là.
@@ -276,11 +301,88 @@ $('texte').addEventListener('input',()=>{noter();ajuster();avis('')});
 $('date').addEventListener('input',noter);
 $('ecriture').addEventListener('submit',async ev=>{
   ev.preventDefault();noter();
-  const texte=redige.texte.trim(),{id,jour}=redige;
+  const texte=redige.texte.trim().normalize('NFC');
   if(!texte){avis('La page est encore blanche.');return}
+  if(ecrits.find(x=>x.id===redige.id)?.texte===texte){garder(texte);return} // seule la date a changé
+  geler(true);avis('Relecture…');
+  relu={texte,passes:[],vus:new Set([texte]),refus:new Set(refusConnus()[redige.id]||[])};
+  await proposer();geler(false)});
+// Enregistre pour de bon. Si l'envoi échoue, on retrouve la page d'écriture avec le texte, corrections comprises.
+const garder=async(texte,mot='')=>{
+  relu=null;$('relecture').hidden=true;$('ecriture').hidden=false;$('texte').value=texte;noter();ajuster();
+  const {id,jour}=redige;
   let e;try{e=await envoyer('ecrits_garder',{id,jour,texte})}catch{return}
   memoire.ecrire(casier(),null);
-  ranger([...ecrits.filter(x=>x.id!==id),{id,jour:e.jour,ecrit_le:e.ecrit_le,texte:e.texte}]);quitter(e.jour)});
+  ranger([...ecrits.filter(x=>x.id!==id),{id,jour:e.jour,ecrit_le:e.ecrit_le,texte:e.texte}]);quitter(e.jour);
+  if(mot){$('etat').textContent=mot;$('etat').hidden=false;setTimeout(()=>{$('etat').hidden=true},9000)}};
+
+// La relecture, faite sur l'appareil par Grammalecte (correcteur/relecteur.js) : le texte ne part nulle part.
+// Après chaque correction acceptée, le texte est relu : une correction peut en rendre une autre inutile.
+let fil=null,relu=null,numero=0;const attentes=new Map();
+const ouvrirRelecteur=()=>{
+  if(fil)return;
+  try{fil=new Worker('correcteur/relecteur.js?v=1')}catch{return}
+  fil.onmessage=({data:d})=>{const a=attentes.get(d.id);if(a){attentes.delete(d.id);d.erreur?a.non(Error(d.erreur)):a.oui(d.fautes)}};
+  fil.onerror=fermerRelecteur};
+const fermerRelecteur=()=>{fil?.terminate();fil=null;for(const a of attentes.values())a.non(Error('relecture'));attentes.clear()};
+const relire=texte=>new Promise((oui,non)=>{
+  ouvrirRelecteur();if(!fil){non(Error('relecture'));return}
+  const id=++numero,m=setTimeout(fermerRelecteur,20000);
+  attentes.set(id,{oui:f=>{clearTimeout(m);oui(f)},non:e=>{clearTimeout(m);non(e)}});fil.postMessage({id,texte})});
+// Ce qui a été refusé pour un texte ne lui est plus proposé.
+const refusConnus=()=>{try{return JSON.parse(memoire.lire('ecrits-refus'))||{}}catch{return{}}};
+const retenirRefus=()=>{const r=refusConnus();if(relu.refus.size)r[redige.id]=[...relu.refus];else delete r[redige.id];memoire.ecrire('ecrits-refus',JSON.stringify(r))};
+const signature=f=>[f.mot,f.genre,relu.texte.slice(Math.max(0,f.debut-15),f.debut)].join('|');
+const changer=(f,mot)=>relu.texte.slice(0,f.debut)+mot+relu.texte.slice(f.fin);
+const proposer=async()=>{
+  const moi=relu;let fautes;
+  try{fautes=await relire(relu.texte)}
+  catch{if(moi===relu)await garder(relu.texte,'La relecture n’a pas pu se faire ; le texte est gardé tel quel.');return}
+  if(moi!==relu)return;
+  // On ne propose jamais de revenir à un état du texte déjà vu.
+  fautes=fautes.map(f=>({...f,choix:f.choix.filter(c=>!relu.vus.has(changer(f,c))),avait:f.choix.length}))
+    .filter(f=>(f.choix.length||!f.avait)&&!relu.refus.has(signature(f)));
+  if(!fautes.length){retenirRefus();await garder(relu.texte);return}
+  montrerFaute(fautes[0],fautes.length)};
+let faute=null,choisi=0;
+const montrerFaute=(f,n)=>{
+  faute=f;choisi=0;avis('');
+  $('combien').textContent=n>1?`Relecture : encore ${n} propositions`:'Relecture : une proposition';
+  $('raison').textContent=f.raison.replace(/\s*https?:\S+/g,'');
+  $('variantes').hidden=f.choix.length<2;
+  $('variantes').replaceChildren(...f.choix.map((c,i)=>bouton(c.trim()||'(rien)',()=>{choisi=i;peindre()})));
+  $('accepter').textContent=f.choix.length?'Accepter':'Corriger moi-même';$('refuser').textContent=f.choix.length?'Refuser':'Laisser';
+  $('precedente').hidden=!relu.passes.length;$('tel-quel').hidden=n<2;
+  peindre();
+  const la=$('relecture').hidden;$('ecriture').hidden=true;$('relecture').hidden=false;
+  if(la){scrollTo(0,0);entrer($('relecture'))}else jouer($('extrait'),[{opacity:0},{opacity:1}],350);
+  $('accepter').focus({preventScroll:true})};
+const peindre=()=>{
+  const f=faute,t=relu.texte,el=(n,s)=>Object.assign(document.createElement(n),{textContent:s});
+  // La phrase autour, coupée entre deux mots.
+  let a=Math.max(0,f.debut-90),z=Math.min(t.length,f.fin+90);
+  if(a){const e=t.indexOf(' ',a);a=e>=0&&e<f.debut?e+1:a}
+  if(z<t.length){const e=t.lastIndexOf(' ',z);z=e>f.fin?e:z}
+  $('extrait').replaceChildren(el('span',(a?'… ':'')+t.slice(a,f.debut)),
+    ...f.choix.length?[el('del',f.mot),' ',el('ins',f.choix[choisi].trim()||'(rien)')]:[el('mark',f.mot)],
+    el('span',t.slice(f.fin,z)+(z<t.length?' …':'')));
+  [...$('variantes').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===choisi))};
+const verdict=async faire=>{
+  if(!relu||relu.occupe)return;relu.occupe=true;const moi=relu;
+  relu.passes.push({texte:relu.texte,refus:new Set(relu.refus),vus:new Set(relu.vus)});faire();
+  await proposer();moi.occupe=false};
+$('accepter').addEventListener('click',()=>{
+  if(!faute.choix.length){ecrireSoiMeme();return}
+  verdict(()=>{relu.texte=changer(faute,faute.choix[choisi]);relu.vus.add(relu.texte)})});
+$('refuser').addEventListener('click',()=>verdict(()=>relu.refus.add(signature(faute))));
+$('precedente').addEventListener('click',async()=>{if(!relu||relu.occupe||!relu.passes.length)return;Object.assign(relu,relu.passes.pop());await proposer()});
+$('tel-quel').addEventListener('click',()=>{if(relu&&!relu.occupe){retenirRefus();garder(relu.texte)}});
+// Retour à l'écriture : les corrections déjà acceptées y sont, et l'endroit en cause est sélectionné.
+const ecrireSoiMeme=()=>{
+  if(!relu||relu.occupe)return;retenirRefus();
+  $('texte').value=relu.texte;relu=null;$('relecture').hidden=true;$('ecriture').hidden=false;noter();ajuster();avis('');
+  $('texte').focus();$('texte').setSelectionRange(faute.debut,faute.fin)};
+$('reprendre').addEventListener('click',ecrireSoiMeme);
 $('fermer').addEventListener('click',()=>{if(!redige.neuf)memoire.ecrire(casier(),null);quitter(courant)});
 $('effacer').addEventListener('click',async()=>{
   const b=$('effacer');
