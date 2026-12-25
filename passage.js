@@ -1,7 +1,7 @@
 // Passage de l'accueil aux pages et retour. À charger dans le <head>, avant le premier affichage.
 // Sur une page : le <h1> porte view-transition-name:titre et le dessin view-transition-name:logo.
 // Sur l'accueil : chaque lien de <nav> a un <svg>, ou désigne un dessin partagé (data-dessin) ; seul celui du lien suivi reçoit le nom « logo ».
-// Au retour, l'accueil est remis sur son cercle d'icônes (accueil.retrouver) avant le premier affichage.
+// Au retour, l'accueil est remis à l'endroit où est l'icône de la page quittée (accueil.retrouver) avant le premier affichage.
 // passage.debut : promesse, vraie si la page arrive en glissant ; passage.fin : quand le mouvement est fini.
 self.passage=(()=>{
   const racine=document.documentElement,moderne='onpagereveal' in self,calme=matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,11 +12,11 @@ self.passage=(()=>{
     for(const a of l)dessin(a).style.viewTransitionName='';
     const suivi=l.find(a=>a.href===adresse);if(suivi)dessin(suivi).style.viewTransitionName='logo'};
   const sansAncre=u=>u&&u.split(/[?#]/)[0];
-  let debut,fin;const p={quitte:()=>!!lire(),debut:new Promise(f=>debut=f),fin:new Promise(f=>fin=f)};
+  let debut,fin;const p={quitte:lire,debut:new Promise(f=>debut=f),fin:new Promise(f=>fin=f)};
   addEventListener('pageswap',e=>{const u=sansAncre(e.activation?.entry?.url);if(e.viewTransition&&u&&liens().length)nommer(u)});
   addEventListener('pagereveal',e=>{
     const t=e.viewTransition;
-    if(t&&liens().length){const poser=accueil.retrouver();t.finished.finally(poser);nommer(sansAncre(self.navigation?.activation?.from?.url)||lire());racine.classList.add('retour')}
+    if(t&&liens().length){const venue=sansAncre(self.navigation?.activation?.from?.url)||lire(),poser=accueil.retrouver(venue);t.finished.finally(poser);nommer(venue);racine.classList.add('retour')}
     else if(liens().length)nommer(null); // retour par le geste du téléphone : il n'y a pas de glissement
     debut(!!t);
     if(t)t.finished.finally(()=>{racine.classList.remove('retour');if(liens().length)nommer(null);fin()});else fin()});
