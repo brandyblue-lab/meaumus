@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#eee4d2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1612" media="(prefers-color-scheme: dark)">
-<meta name="claude:search" content="Un jeu de lecture : on tire au hasard un paragraphe dans douze livres de Pascal Quignard, en cliquant sur une croix de Malte, d'abord seule au centre de l'écran. On choisit le tome dont il vient ; à chaque erreur, la suite du passage s'affiche. Après trois essais, le tome et le chapitre sont révélés ; un petit codex ouvre le chapitre dans une fenêtre, à partir des EPUB du lecteur. Un petit i en haut à droite donne la liste des tomes. Page beige minimaliste, texte noir en Garamond. Devinette littéraire, tirage au sort de citations, Dernier Royaume.">
+<meta name="claude:search" content="Un jeu de lecture : on tire au hasard un paragraphe dans douze livres de Pascal Quignard, en cliquant sur une croix de Malte, d'abord seule au centre de l'écran. On choisit le tome dont il vient ; à chaque erreur, la suite du passage s'affiche. Après trois essais, le tome et le chapitre sont révélés ; un petit codex ouvre le chapitre entier dans une fenêtre. Un petit i en haut à droite donne la liste des tomes. Page beige minimaliste, texte noir en Garamond. Devinette littéraire, tirage au sort de citations, Dernier Royaume.">
 <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
@@ -98,11 +98,6 @@ dialog .mention{padding-top:16px;border-top:1px solid rgb(var(--trait)/.25);font
 #chapitre{max-width:34em;margin:0 auto;font-size:calc(19px*var(--taille,1));line-height:1.55;white-space:pre-line;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 #chapitre p+p{margin-top:.6em}
 #chapitre .etoile{margin:1.1em 0;text-align:center}
-#apport{max-width:26em;margin:8vh auto 0;font-size:19px;line-height:1.5;text-align:center}
-#apport p+p{margin-top:12px;font-size:17px;color:var(--soft)}
-#epubs-bouton{display:inline-block;position:relative;margin:26px 0 6px;padding:10px 20px;border:1px solid rgb(var(--trait)/.5);border-radius:4px;font-style:italic;cursor:pointer}
-#epubs-bouton:focus-within{outline:2px solid var(--ink);outline-offset:3px}
-#epubs{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:16px}
 #aide{margin:-14px 0 18px;font-size:20px;line-height:1.4;font-style:italic;color:var(--soft);overflow:hidden}
 .accueil main{min-height:100vh;min-height:100dvh;padding-block:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .accueil #tirer{margin:0}
@@ -176,12 +171,6 @@ h1{view-transition-name:titre}
 <header><p id="lecteur-titre"></p>
 <button id="refermer" type="button" aria-label="Fermer le chapitre"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="1.3"/></svg></button></header>
 <div id="page" tabindex="0">
-<div id="apport">
-<p>Pour lire le chapitre entier, ouvrez ici vos EPUB du <i>Dernier Royaume</i>, un seul ou les douze à la fois.</p>
-<p>Ils sont lus et gardés sur cet appareil seulement. Rien n’est envoyé.</p>
-<label id="epubs-bouton">Choisir mes EPUB<input id="epubs" type="file" accept=".epub,application/epub+zip" multiple></label>
-<p id="apport-etat" role="status"></p>
-</div>
 <div id="chapitre"></div>
 </div>
 </dialog>
@@ -206,7 +195,7 @@ h1{view-transition-name:titre}
 </dialog>
 <script>
 {
-// L'ordre suit les fichiers livres/1.json à livres/12.json : [chapitre, titre du chapitre, blocs].
+// L'ordre suit les fichiers livres/1.json à livres/12.json : [chapitre, titre du chapitre, blocs, place dans le tome].
 // Chaque entrée est le début d'un fragment (après un * ou en tête de chapitre) ; un bloc = quelques paragraphes soudés pour faire
 // au moins quelques phrases ; le premier est proposé, les suivants servent d'indices, et tous ensemble font le fragment entier.
 const LIVRES=["Les Ombres errantes","Sur le jadis","Abîmes","Les Paradisiaques","Sordidissimes","La Barque silencieuse","Les Désarçonnés","Mourir de penser","L’Enfant d’Ingolstadt","L’Homme aux trois lettres","Les Heures heureuses","Vie secrète"];
@@ -223,7 +212,7 @@ let livres=null;
 const charger=async i=>{await ouvert();return charges[i]??={l:livres[i],reste:[]}};
 // Les livres sont chiffrés : sans le mot de passe, livres.bin est illisible.
 let fichier=null;
-const telecharger=()=>fichier??=fetch('livres.bin?v=2026e4de').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
+const telecharger=()=>fichier??=fetch('livres.bin?v=83e87deb').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
 const ouvrir=async mdp=>{
   const b=await telecharger();
   const brut=await crypto.subtle.importKey('raw',new TextEncoder().encode(mdp),'PBKDF2',false,['deriveKey']);
@@ -408,90 +397,24 @@ $('lire').addEventListener('click',async()=>{
   neufs[0].tabIndex=-1;neufs[0].focus({preventScroll:true});
   occupe=false});
 // --- Le lecteur de chapitre ---
-// Le site ne contient aucun chapitre en ordre de lecture : le lecteur ouvre les EPUB du lecteur, sur son appareil,
-// et en garde les chapitres dans IndexedDB (base « whichdr-tomes », une fiche par tome : {« Chapitre II » : [paragraphes]}).
+// Le chapitre est recomposé avec les fragments du tome, remis dans l'ordre du livre et séparés par leurs *.
 const codex=$('codex');
-const CLES=['ombres errantes','jadis','abimes','paradisiaques','sordid','barque','desar','mourir','ingolstadt','trois lettres','heures heureuses','vie secrete']; // même ordre que LIVRES
-const base=()=>new Promise((oui,non)=>{const q=indexedDB.open('whichdr-tomes',1);
-  q.onupgradeneeded=()=>q.result.createObjectStore('tomes');q.onsuccess=()=>oui(q.result);q.onerror=()=>non(q.error)});
-const ranger=async(mode,f)=>{const b=await base();
-  try{return await new Promise((oui,non)=>{const t=b.transaction('tomes',mode),q=f(t.objectStore('tomes'));t.oncomplete=()=>oui(q.result);t.onerror=t.onabort=()=>non(t.error)})}finally{b.close()}};
-const ouverts={}; // aussi en mémoire, si le navigateur refuse de garder
-const lireTome=async n=>ouverts[n]??=await ranger('readonly',o=>o.get(n)).catch(()=>{})??undefined;
-// Un EPUB est un zip : on lit son sommaire, puis on décompresse les pages.
-const dezipper=async fichier=>{
-  const o=new Uint8Array(await fichier.arrayBuffer()),v=new DataView(o.buffer),txt=new TextDecoder();
-  let e=o.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
-  if(e<0)throw Error('zip');
-  const f={};
-  for(let k=v.getUint16(e+10,true),p=v.getUint32(e+16,true);k--;){
-    const nom=v.getUint16(p+28,true),l=v.getUint32(p+42,true),taille=v.getUint32(p+20,true),mode=v.getUint16(p+10,true);
-    f[txt.decode(o.subarray(p+46,p+46+nom))]=async()=>{
-      const d=l+30+v.getUint16(l+26,true)+v.getUint16(l+28,true),brut=o.subarray(d,d+taille);
-      return txt.decode(mode?await new Response(new Blob([brut]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer():brut)};
-    p+=46+nom+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
-  return f};
-const document_=t=>{t=t.replace(/&nbsp;/g,'&#160;');
-  const x=new DOMParser().parseFromString(t,'application/xhtml+xml');
-  return x.querySelector('parsererror')?new DOMParser().parseFromString(t,'text/html'):x};
-const nu=t=>t.replace(/<\/?i>/g,'').replace(/\s+/g,' ').trim();
-const etoile=t=>/^(\*+|⁂)$/.test(nu(t).replace(/\s/g,''));
-const brutDe=e=>[...e.childNodes].map(c=>{
-  if(c.nodeType===3||c.nodeType===4)return c.data.replace(/[ \t\r\n]+/g,' ');
-  if(c.nodeType!==1)return'';
-  const b=c.localName;if(b==='br')return'\n';
-  const i=b==='i'||b==='em'||b==='span'&&/^(i|italic\w*)$/.test(c.className)||/italic/.test(c.getAttribute('style')||'');
-  return i?'<i>'+brutDe(c)+'</i>':brutDe(c)}).join('');
-const propre=t=>{t=t.replace(/\u00ad/g,'').replace(/'/g,'’');
-  for(let k=3;k--;)t=t.replace(/<i>(\s*)<\/i>|<\/i>(\s*)<i>/g,(m,a,b)=>a||b||'');
-  return t.replace(/ *\n */g,'\n').replace(/  +/g,' ').trim()};
-// Une page d'EPUB en blocs de texte ; mêmes règles que s/ex.py, qui a préparé les passages du jeu.
-const blocs=(e,anc=[],l=[])=>{
-  for(const c of e.children){const b=c.localName,k=c.getAttribute('class')||'',un=k.split(/\s+/)[0];
-    if(/^(p|h[1-5]|li)$/.test(b)||b==='div'&&/^(title|chlab|chlab-autre)$/.test(un)||/single_star|sep_etoile/.test(k)||k==='poetry'){
-      const t=propre(brutDe(c));if(nu(t))l.push({b,k,t,anc,sty:c.getAttribute('style')||''})}
-    else blocs(c,[...anc,k],l)}
-  return l};
-const CHAPITRE=/^chapitre\s+(premier|[ivxlc]+)(?![\wà-ÿ])/i;
-const lireEpub=async fichier=>{
-  const f=await dezipper(fichier),noms=Object.keys(f),opf=noms.find(n=>n.endsWith('.opf'));
-  const titre=(/<dc:title[^>]*>([\s\S]*?)<\/dc:title>/.exec(await f[opf]())?.[1]||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const n=CLES.findIndex(c=>titre.includes(c));if(n<0)return null;
-  const tome={};
-  for(const nom of noms){
-    if(!/\.x?html?$/.test(nom)||/sommaire|nav|tdm|toc/.test(nom))continue;
-    const o=blocs(document_(await f[nom]()).querySelector('body'));
-    let j=o.slice(0,4).findIndex(q=>CHAPITRE.test(nu(q.t)));if(j<0)continue;
-    const num=CHAPITRE.exec(nu(o[j].t))[1],cle='Chapitre '+(/^premier$/i.test(num)?'premier':num.toUpperCase());j++;
-    // Le titre du chapitre est déjà en tête de la fenêtre.
-    while(j<o.length&&o[j].k!=='poetry'&&(/^(h\d|div)$/.test(o[j].b)||o[j].k.includes('chtit')||o[j].anc.includes('s3')||o[j].anc.some(a=>a.includes('tit_chap'))||n===5&&o[j].sty.includes('center')&&!etoile(o[j].t)))j++;
-    tome[cle]=o.slice(j).filter(q=>etoile(q.t)||q.k==='poetry'||/^(p|li)$/.test(q.b)&&!/sep|bl|fmp|cop/.test(q.k)).map(q=>etoile(q.t)?'*':q.t)}
-  if(!Object.keys(tome).length)return null;
-  ouverts[n]=tome;await ranger('readwrite',o=>o.put(tome,n)).catch(()=>{});
-  return n};
+try{indexedDB.deleteDatabase('whichdr-tomes')}catch{} // les EPUB que la version précédente gardait sur l'appareil
 const montrerChapitre=async()=>{
-  const l=(await lireTome(actuel.n))?.[actuel.ch];
-  $('apport').hidden=!!l;$('chapitre').hidden=!l;
-  $('chapitre').replaceChildren(...(l||[]).map(t=>{const p=para(t);if(t==='*')p.className='etoile';return p}));
-  $('page').scrollTop=0;return !!l};
+  const {l}=await charger(actuel.n);
+  $('chapitre').replaceChildren(...l.filter(f=>f[0]===actuel.ch).sort((a,b)=>a[3]-b[3]).flatMap((f,k)=>{
+    const p=f[2].flat().map(para);
+    if(k){const e=para('*');e.className='etoile';p.unshift(e)}
+    return p}))};
 codex.addEventListener('click',async()=>{
   if(occupe||!actuel?.fini||$('lecteur').open)return;
   occupe=true;
   const t=document.createElement('b');t.textContent=LIVRES[actuel.n];
-  $('lecteur-titre').replaceChildren(t,nommer(actuel.ch,actuel.titre));$('apport-etat').textContent='';
+  $('lecteur-titre').replaceChildren(t,nommer(actuel.ch,actuel.titre));
   await montrerChapitre();
   const d=$('lecteur');d.showModal();d.focus();$('page').scrollTop=0;$('ombre').classList.add('la');
   jouer(d,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],500);
   occupe=false});
-$('epubs').addEventListener('change',async()=>{
-  const l=[...$('epubs').files],e=$('apport-etat');if(!l.length)return;
-  let lus=0;
-  for(const [k,f] of l.entries()){
-    e.textContent=l.length>1?`Lecture des livres : ${k+1} sur ${l.length}…`:'Lecture du livre…';
-    if(await lireEpub(f).catch(()=>null)!==null)lus++}
-  $('epubs').value='';navigator.storage?.persist?.().catch(()=>{});
-  if(await montrerChapitre()){entrer($('chapitre'));$('page').focus({preventScroll:true})}
-  else e.textContent=lus?`${lus>1?lus+' tomes gardés, mais':'Tome gardé, mais'} il manque encore « ${LIVRES[actuel.n]} ».`:'Aucun tome du Dernier Royaume n’a été reconnu dans ce choix.'});
 const fermerLecteur=async()=>{const d=$('lecteur');
   if(!d.open||!$('ombre').classList.contains('la'))return;
   $('ombre').classList.remove('la');
@@ -499,7 +422,7 @@ const fermerLecteur=async()=>{const d=$('lecteur');
   if(a)await a.finished.catch(()=>{});
   d.close();a?.cancel();codex.focus({preventScroll:true})};
 $('refermer').addEventListener('click',fermerLecteur);
-$('lecteur').addEventListener('cancel',e=>{if(e.target!==$('lecteur'))return;e.preventDefault();fermerLecteur()}); // pas l'annulation du choix de fichiers
+$('lecteur').addEventListener('cancel',e=>{e.preventDefault();fermerLecteur()});
 $('lecteur').addEventListener('close',()=>$('ombre').classList.remove('la'));
 $('lecteur').addEventListener('click',e=>{if(e.target!==$('lecteur'))return;
   const r=$('lecteur').getBoundingClientRect();
