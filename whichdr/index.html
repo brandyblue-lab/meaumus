@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#eee4d2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1612" media="(prefers-color-scheme: dark)">
-<meta name="claude:search" content="Un jeu de lecture : on tire au hasard un paragraphe dans douze livres de Pascal Quignard, en cliquant sur une croix de Malte, d'abord seule au centre de l'écran. On choisit le tome dont il vient ; à chaque erreur, la suite du passage s'affiche. Après trois essais, le tome et le chapitre sont révélés. Un petit i en haut à droite donne la liste des tomes. Page beige minimaliste, texte noir en Garamond. Devinette littéraire, tirage au sort de citations, Dernier Royaume.">
+<meta name="claude:search" content="Un jeu de lecture : on tire au hasard un paragraphe dans douze livres de Pascal Quignard, en cliquant sur une croix de Malte, d'abord seule au centre de l'écran. On choisit le tome dont il vient ; à chaque erreur, la suite du passage s'affiche. Après trois essais, le tome et le chapitre sont révélés ; un petit codex ouvre le chapitre dans une fenêtre, à partir des EPUB du lecteur. Un petit i en haut à droite donne la liste des tomes. Page beige minimaliste, texte noir en Garamond. Devinette littéraire, tirage au sort de citations, Dernier Royaume.">
 <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
@@ -66,10 +66,10 @@ button:focus{outline:0}
 #source span{display:block;color:var(--soft)}
 #source .bilan{margin-bottom:8px;font-size:18px}
 #source .rejouer{margin-top:26px;font-size:17px;font-style:italic}
-#info,#fermer{border:0;background:none;padding:0;width:44px;height:44px;min-height:0;color:var(--soft);display:grid;place-items:center}
+#info,#fermer,#refermer{border:0;background:none;padding:0;width:44px;height:44px;min-height:0;color:var(--soft);display:grid;place-items:center}
 #info{position:absolute;top:12px;right:12px}
 #info span{width:26px;height:26px;border:1px solid;border-radius:50%;font-size:17px;line-height:23px;font-style:italic;text-align:center;transition:color .25s,background-color .25s}
-@media(hover:hover){#info:hover span{background:var(--ink);border-color:var(--ink);color:var(--bg)}#fermer:hover{color:var(--ink)}}
+@media(hover:hover){#info:hover span{background:var(--ink);border-color:var(--ink);color:var(--bg)}#fermer:hover,#refermer:hover{color:var(--ink)}}
 dialog{width:min(27em,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:30px 30px 28px;border:1px solid rgb(var(--trait)/.35);border-radius:4px;background:var(--panneau);color:var(--ink)}
 dialog:focus{outline:0}
 dialog::backdrop{background:none}
@@ -82,6 +82,27 @@ dialog ol{margin:14px 0 22px;padding-left:2.9em;list-style:upper-roman;font-size
 dialog li::marker{color:var(--soft);font-style:normal;font-size:15px}
 dialog .mention{padding-top:16px;border-top:1px solid rgb(var(--trait)/.25);font-size:15px;line-height:1.45;color:var(--soft);text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 #fermer{position:absolute;top:14px;right:14px}
+#codex{display:block;width:60px;height:60px;min-height:0;margin:14px 0 0 -9px;padding:5px;border:0;background:none}
+#codex svg{display:block;width:100%;height:100%;transition:transform .5s var(--doux)}
+@media(hover:hover){#codex:hover svg{transform:rotate(-5deg) scale(1.06)}}
+#codex:active svg{transform:scale(.94)}
+/* Le lecteur : le chapitre entier, dans une fenêtre qui défile sous son titre. */
+#lecteur{width:min(42em,calc(100vw - 24px));height:calc(100dvh - 48px);max-height:none;padding:0;overflow:hidden}
+#lecteur[open]{display:flex;flex-direction:column}
+#lecteur header{flex:none;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 24px;border-bottom:1px solid rgb(var(--trait)/.25)}
+#lecteur-titre{flex:1;font-size:16px;line-height:1.3;color:var(--soft)}
+#lecteur-titre b{display:block;font-weight:400;font-style:italic;font-size:21px;color:var(--ink)}
+#refermer{flex:none}
+#page{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:26px 24px 48px}
+#page:focus{outline:0}
+#chapitre{max-width:34em;margin:0 auto;font-size:calc(19px*var(--taille,1));line-height:1.55;white-space:pre-line;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+#chapitre p+p{margin-top:.6em}
+#chapitre .etoile{margin:1.1em 0;text-align:center}
+#apport{max-width:26em;margin:8vh auto 0;font-size:19px;line-height:1.5;text-align:center}
+#apport p+p{margin-top:12px;font-size:17px;color:var(--soft)}
+#epubs-bouton{display:inline-block;position:relative;margin:26px 0 6px;padding:10px 20px;border:1px solid rgb(var(--trait)/.5);border-radius:4px;font-style:italic;cursor:pointer}
+#epubs-bouton:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+#epubs{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:16px}
 #aide{margin:-14px 0 18px;font-size:20px;line-height:1.4;font-style:italic;color:var(--soft);overflow:hidden}
 .accueil main{min-height:100vh;min-height:100dvh;padding-block:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .accueil #tirer{margin:0}
@@ -131,7 +152,7 @@ h1{view-transition-name:titre}
 <p id="verdict" hidden></p>
 <div id="choix">
 <button id="choisir" type="button" aria-haspopup="dialog">Choisir un tome</button>
-<button id="reveler" type="button" hidden>Révéler la réponse</button>
+<button id="reveler" type="button">Révéler la réponse</button>
 </div>
 <div id="fin" hidden><button id="lire" type="button">Lire la fin du passage</button></div>
 <p id="source" tabindex="-1" hidden></p>
@@ -147,7 +168,23 @@ h1{view-transition-name:titre}
 </div>
 <div id="coup"></div>
 </dialog>
+<button id="codex" type="button" aria-label="Lire le chapitre entier" title="Lire le chapitre entier" aria-haspopup="dialog" hidden>
+<svg viewBox="0 0 1000 1000" aria-hidden="true"><path fill="#0d0c0a" fill-rule="evenodd" d="M246 958l-4 0-12-3-10-2-11-1-7-2-7-4-10-5-13-16 0-9 3-1 0-1-1-1-3 0-1-4 1-9 0-12 2-12-3-11 0-10-2-10 0-19-2-12 2-13 3-10 0-11 1-8-3-22 0-9-2-26 0-16 2-5 2-2 3 0 14 3 6 0 24 0 14-2 12 2 11-2 11 1 8 0 8 1 8-1 4-1 2-3 0-6-1-6-1-5-3-1-5 0-8 2-3-2-3 0-2 2-18-5-23-2-13 1-7 0-8 0-9-1-16 4-5-1-2-1 0-10 1-1 5 1 1-4-3-14-1-1-2 0 0-1 0-8-2-16 1-13-1-12 1-14-2-18 0-7 3-12 2-4 4-1 12 0 8-3 5 0 23 3 16 0 14-1 16 1 9-3 9 2 3 0 2-2 0-6 2-11-1-2-3-1-7 1-6-2-9 0-11-1-17 1-10 2-19-1-10 2-12-3-18 0-3-2-2-4 0-13-1-12 3-30-1-19 2-22-2-27 1-2 2-3 8-2 6 0 1 1 2 5 1 2 1 0 0-2 0-5 1-1 17 0 12-2 9 0 10 0 11-3 18 0 7 1 7 0 9 1 7-2 2 3 1 4 0 5-6 0-2 1 0 2 1 7 0 9 2 2 4-1-3 15 1 4 3 5 1 4 0 9-4 22 3 10 0 9-1 8-2-1-2 0-3 3-1 2 2 1 5-1 1 0 0 20 2 14-2 11 0 14 0 12 0 13 0 9 0 7 1 8-1 7 0 5 0 1-5-2-4 1-2 3-1 2 1 3 2 1 10 1-2 18 3 16-1 10 0 10-1 6-1 5 1 10-1 9 1 9 1 20 0 12-4 22 0 7 3 15-2 10-1 25-1 2-2 1-20 2-33-1-17 2-2 1-3 12 1 5 2 3 16 0 8 1 9-2 7 2 10 0 12 0 8-1 19 2 13-2 12 2 8-2 22-3 4 1 11 6 5 1 9-2 10 0 10-2 9 0 11-2 14 2 11-1 14 1 5 0 6-3 4 0 13 1 0 4 1 4 2 2 4 1 5-2 1-2-1-4-4-3 0-1 11-2 4 1 6 2 4 1 14 0 7-1 36 2 4-1 12-4 3-1 24 5 26-1 13 4 6 1 14-4 6 0 10 2 22-2 10-2 10 0 8 2 10 0 10 1 9 0 4 2 1 5 0 10-3 11 5 14 0 9-2 7-3 13-2 5-5 6-3 7-5 4-8 4-4 1-9-2-11 3-14 0-1-1 1-1 0-6 2-3 6-3 1-4-1-3-3-1-13-3 0-2 1-10-2-3-3 2-6 6 0 4 3 7-2 9 6 9 5 3 6 0-2 1-12 0-11-3-14-1-10 1-9 2-18 1-25 0-18-1-9 1-7-1-13 2-10-1-10-4-4-1-9 3-9 1 0-1 1-2 6-7 0-3-1-3-2-3-5-2-8 3-6-2-2 0 0 3 0 6 3 10-1 3-3 0-7 0-19 1-8 2-6 0-11 0-7-3-10 2-8-1-8 0-10-2-13 0-10-2-10 1-25-2-11 4-14-2-36 3-10-1-10-1-7 1-7-1-7 2-14 0zM645 929l3-2 2-3 1-3 0-2-1-1-9-4-3-1-3 1-3 2-1 3 1 1 2 2 7 6zM619 926l2-1 1-1 0-4-2-2-2-2-12-1-1 0-1 3 0 2 2 3 3 2zM522 924l4-2 3-3 3-11 0-4 8-1 9 2 12 2 18-2 9 1 7-2 7 1 17-2 22 1 9-1 16 1 25 1 9 0 24-5 4-2 0-2-2-1-10-1-18-5-13 1-9-1-9 1-27-4-12 1-13-2-4 0-7 3-9 1-9 2-8 0-7-1-6-3-3-3-9-3-18-1-3 1 0 3 2 5 0 1-29-3-11 3-24 0-9 1-22-2-9 1-15 2-26-4-20 3-11-3-10 1-9-1-18 3-30 0-10-1-17 1-18-1-2 1-1 4 1 5 2 3 12 3 11-1 7 1 9-1 14 0 10-3 11 3 6 0 8-1 10 2 14-1 10 1 10-2 16 2 8 0 1 0 0 5 1 4 1-1 0-5 3-4 27 1 16-4 9-1 9 3 11 2 9-1 5 8 2 1 2-2 2-2 0-6 21 0 1 1-4 7 0 6 1 4 1 1zM756 901l2-1-1-2 0-3-2-1-9 0-7-2-4 1-3 3 4 3 15 2zM216 902l4-3 5-6 9-2 3-2 2-7 0-4-3-1-4 1-6 4-5 6-9-1-1 2-1 3 1 6 3 3zM496 880l4-2 0-6-2-2-4-1-4 3 0 4 2 4zM208 848l3-3 1-6-1-3-1-1-2-1-2 0-2 5-2 7 2 2zM592 834l-6 0-10-2-7 0-7-2-17-1-21 2-12-2-13-1-10 1-9 0-9-2-7 1-10-1-13 2-20 0-11 2-22-3-10 2-12 1-28-4-12 2-2-3 2-18-1-19 1-8 3-11-5-31 1-9-1-9 1-17-2-25 1-9-1-8-1-16 1-16 3-8 0-14-2-12 1-10-2-8 1-22-3-16-1-6 1-6 4-10 2-9-1-10-3-23 1-8 0-23 1-13-2-14 2-14 5 0 1-1 0-2-1-2-2-3-4-1-1-5 2-24-3-12 0-5 3-19 3-1 0-1 0-2-3 0-4-24 0-6 2-10 0-14 4-17 0-9-3-10 2-15 0-12-2-13 1-7-1-10 2-10-2-14 4-17-4-19 0-10-2-34 0-5 3-12 2-4 2-3 6-2 15-2 10 1 11-1 9 2 12-1 28 3 32-2 12 2 11-2 25-1 15-2 27 4 40-4 12 2 18 1 12-2 14-1 13 1 14-1 16 1 19 3 35-1 14 1 9 2 5 2 12 8 11 11 3 6 4 15 0 15 1 17 2 9-3 11 2 9 1 14-3 10-2 15 7 21-1 4-2 7 0 2 13 2 7-1 17 1 9 2 25 0 4 1 7 5 4 4 1 4 3 15 0 7 0 7-2 10 1 9 0 5-2 6-8 8-5 4-4 0-13-3-14-2-24 2-15 1-3 1-1 2-1 15 0-2-2-1-2-1-2 0-2 2 0 5 2 2 2 0 2-2 1 0-2 9 1 10-1 9 0 8-1 10 4 34-1 9 0 9-2 8 1 10 2 13 1 9 0 0-3 1 0 3 2 2 0 1-2 2-1-1-1 1-5 4-3 3-1 4 1 3 4 3 4 1 4 0 0 24-6 0-2 1 4 4 5 2 0 9-1 10 1 4 1 1 4 2 9 0 10-1 10 1 7-2 5 0 27 3 3 2 4 4 6 13 1 3 1 11-3 17 0 20-3 7-6 5-35 9-6-1-8-4-6-2-18 0-3 1-1 2-1 5 3 7 0 2-4 10 0 4 2 7-1 17 3 10-3 17 0 17 2 13-2 11-2 18 1 6 3 8 1 3-3 25-2 4-2 1-18 0-3 0-3-1-15-1-20 3-18-2-12 3-12-3-9 0-10-1-13 1-5-1 3-3 1-2-2-8-2-1-1 0-1 3-1 6 0 4 0 0-7-1-20 2zM260 791l2-1 8-10-1-2-5-3-4 1-2 1-3 4 1 8 2 2zM212 785l2-1 0-3 0-3-2-4-4-4-3-1-2 1-2 5 0 4 1 3 3 3 3 1 2 0zM510 783l9-6 7-1 20 2 12 3 10-3 8 2 10 0 9-1 10-2 20 2 15 3 10-2 9 1 9-2 11 3 27-4 22 2 3-1 2-1 2-4 2-5 0-7-2-8 2-12-1-10-1-10 2-10-2-23 2-10 2-13-2-12 1-9-2-9 3-10 0-14-3-54-3-14 2-28 2-10-3-11-1-5 1-16 2-11 1-12 3-23-1-6-4-13 1-18-2-11 0-9 2-7 0-22-2-12 3-9 0-9 4-10-2-8 0-9-1-13 0-10-4-14-1-13 1-21-2-15 0-5 4-12 1-12 0-12 3-14-4-20-3-6-4-4-13-3-16-3-10 0-8 4-4 1-22-3-11 1-20 0-17 1-16-1-13 3-14-2-6-2-4-1-24 4-21 0-10 1-10-1-15 3-10-1-14-3-9 2-11-2-10 2-11-1-15 1-6-1-7-4-3-1-11 1-2 1 0 1 0 18 2 10-3 16 2 16-3 17 0 22-2 15 4 24 1 13-2 10 1 12-2 7-2 2 0 2 2 4 2 17-1 22 2 17-2 15 2 35-3 24-1 22 3 13 0 12 2 13 0 15-1 7 1 10 0 9 2 10-3 12-1 6 2 18 0 9-2 11 0 9 0 10 1 11 0 9 1 9-1 6 0 12-2 19 2 10-2 21 0 16-1 11-2 9-1 17 2 5 5 6 4 4 6 2 10 0 10 1 17-3 4 0 7 3 5 0 10-2 10 0 10-2 13 1 8-2 20 5zM516 764l-18 1-23-3-19-4-16 2-19-2-11 0-10-1-10 2-2-1-1-3 1-36-3-14 3-16-2-13-2-15 2-25-1-11 2-15-2-10 0-9-2-10 1-13 3-14-1-13-4-10 0-5 3-14-1-10-2-13 3-20-1-9 2-9 1-11-2-22-2-33 1-19 1-8-1-12 2-8-3-23 1-21 0-10 0-9 2-10 1-11-1-12 1-11-1-11 2-14 0-18-3-12 2-12-2-29 1-3 4-1 19 2 21-4 15-1 10 2 10-2 7 0 22 4 20 0 7 1 10-1 9 1 10-2 9 0 7-3 6-1 8 1 8 6 6 0 35-3 9 2 8-2 16-1 8-1 10 2 9-1 11 2 15 1 2 2 0 9 2 16 0 9 0 9-2 8 2 10-1 9 1 10 0 4-3 7-1 4 3 12-1 17 1 10-2 13 1 8-5 12 2 12 3 8 1 6-1 10 1 21-2 12 2 9 0 4-2 20 0 24 2 10 2 20-1 11-3 16 1 20 3 10-1 10 1 33-1 4-2 8 1 12-2 19 1 20-2 10 2 14 0 10 2 10 1 9-2 25 2 10 0 6-5 30 2 10 0 3-2 1-14 2-11-3-20 3-24-3-10 1-16 0-11 2-11-2-9 2-10-2-14 0-7 1-9 1-9 1-14-1zM191 710l3-2-1-4-5-5-3-1-3 1-1 1-2 2 0 3 1 3 6 3zM196 660l3-2 1-4-9-11-2-1-1 0-2 1-1 3 0 8 1 2 5 3 3 1zM851 591l3-1 4-4 6-4 2-2 0-2-2-4-4-2-3 0-6 3-7 2-3 3-1 6 1 3 4 2zM615 562l1-1-2-4-8-7-2-5-5-5-8-21-2-10-3-5-7-9 1-1 9 7 3 1 4-2 4-2 1-3-1-1-9-4-10 0-3 1-6-11-4-6-4-8-8-10-3-6-1-6 9-16 17-30 7-8 9-21 6-9 8-16 11-15 1-3-1-1-1 0-3 1-7 6-19 15-4 2-7 0-4 1-18 16-4 1-3-1-7-4-7-3-12-9-11-4-15-10-7-3-6-7-3-1-1 0 0 1 1 3 9 7 5 8 5 8 5 14 5 8 3 8 7 12 0 8 4 8 2 3 5 2 1 4 2 3 8 5 4 4 4 11-1 2-3 1-5-2-3-3-13-12-14-6-6 0-3 0-3-3-10-10-5-5-6-3-10-2-8-5-15-9-4-2-5 0 0 1 2 7 6 10 3 8 9 13 6 6 2 3 1 7-4-1-1 0-2 5 0 3 2 1 2-1 3-3 1-2 3 4 0 2 0 3-4 4-4 6-6 5-2 4-10 28 0 5 1 1 1 0 10-3 10-2 5-2 13-9 12-10 9-4 8-6 34-17 2 1 0 1-2 7-7 8-7 15-6 6-5-1-2 1-2 2-1 3 0 3 4 3-2 4-2 9-6 13-10 10-10 15-2 1-2 1 0 3 2 2 0 4 1 1 2 0 13-6 8-6 9-7 7-5 11-5 6-5 5-2 10 4 9 7 10 5 3 1 8 1 5 2 5 4 5 3 5 7zM658 502l0-1 0-2-4-8-6-7-7-17-7-18 0-5 2-8 6-11 4-10 15-17 5-12 6-8 0-3-1-1-3 1-10 7-9 5-18 17-15 8-6 3-9 6-26 13-10 7-5 5 2 3 8 5 5 7 5 3 12 7 10 3 14 9 9 4 9 5 8 3 9 5zM691 496l3-1 1-4 1-7-2-5-2-1-1 0-5 3-6-4-4-1-2 2-1 2-1 2 1 3 2 1 3 0 7-2 2 2 2 8zM274 455l2-6 1-7-2-2-1-1-3 0-1 1-3 5-1 5 2 3 2 2 2 1zM588 421l2-2-1-4-3-4-4-1-2 1-1 1 1 6 3 3 2 1zM786 419l2-1 1-3 1-4-1-2-8-7-4-8-3-2-4 0-3 2-1 2 2 3 8 6 5 12 3 2zM485 396l4-1 2-4-2-6-1-3-3-1-1 0-1 1-3 12 1 2zM243 351l-3 1-4 0-8-3-4-1-26 2-12-2-14 2-2-1-1-1-2-9 4-14-1-21-2-14 1-10-2-9-1-11 6-32 0-10 1-2 2 0 23-1 12-4 9 2 11-1 9 1 9 0 7 1 10-1 9 0 8-1 9 0 2-1 1-2 1-7-1-4-3-5-6-1-20 0-11-3-13 1-16-2-16 3-11-2-10 1-16-2-1-3-2-5-1-12 1-14-2-18 3-17 0-4-2-7-1-6 2-3 4-9 1-12 2-6 3-3 5-4 7-3 6-4 9-6 10-3 20 2 18-2 20 0 12 3 8 0 2 2 5 22-3 25 2 11-1 8-1 14 2 11 0 6-1 10 0 10 1 13 3 10-2 10 0 12-1 12 1 13-1 17 2 14-2 12 4 22-3 13 0 12-1 7-2 7-3 2-13 2-8 0-6 1-8-2-4 0-7 1zM762 351l3-3 0-4-4-4-5-2-2 2-1 1 1 5 4 4 2 1zM559 289l2-1 1-3 0-3-1-1-9-2-7 2-4 3-1 2 1 1 7-1 7 3zM640 194l3-3 1-1-2-2-4-3-5 0-2 1-1 3 0 2 0 3 4 1z"/></svg>
+</button>
 <div id="ombre"></div>
+<dialog id="lecteur" tabindex="-1" aria-labelledby="lecteur-titre">
+<header><p id="lecteur-titre"></p>
+<button id="refermer" type="button" aria-label="Fermer le chapitre"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="1.3"/></svg></button></header>
+<div id="page" tabindex="0">
+<div id="apport">
+<p>Pour lire le chapitre entier, ouvrez ici vos EPUB du <i>Dernier Royaume</i>, un seul ou les douze à la fois.</p>
+<p>Ils sont lus et gardés sur cet appareil seulement. Rien n’est envoyé.</p>
+<label id="epubs-bouton">Choisir mes EPUB<input id="epubs" type="file" accept=".epub,application/epub+zip" multiple></label>
+<p id="apport-etat" role="status"></p>
+</div>
+<div id="chapitre"></div>
+</div>
+</dialog>
 <dialog id="infos" tabindex="-1" aria-labelledby="infos-titre">
 <button id="fermer" type="button" aria-label="Fermer"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="1.3"/></svg></button>
 <p id="infos-titre">Les 12 tomes du <i>Dernier Royaume</i> de Pascal Quignard sont :</p>
@@ -304,7 +341,7 @@ $('tirer').addEventListener('click',async()=>{
     actuel={n,ch,titre,suite,seul,montres:0,erreurs:[],fini:false};
     $('texte').replaceChildren(...texte.map(para));
     $('texte').classList.toggle('long',texte.join('').length>700);
-    $('source').hidden=$('fin').hidden=$('reveler').hidden=true;$('source').replaceChildren();
+    $('source').hidden=$('fin').hidden=true;$('source').replaceChildren();
     $('verdict').hidden=suite.length>0;$('verdict').textContent=seul;$('verdict').style.opacity='';$('choix').style.opacity='';actualiser();
     zone.hidden=false;zone.style.opacity='';
     const attente=premier?550:0; // le texte arrive quand la croix se pose
@@ -351,7 +388,7 @@ const proposer=async(i,bouton)=>{
   const suite=actuel.suite[actuel.erreurs.length-1],v=$('verdict'),neufs=[],reste=ESSAIS-actuel.erreurs.length;
   if(suite){neufs.push(...suite.map(para));actuel.montres++;$('texte').append(...neufs)}
   v.textContent=(suite?'':actuel.seul?actuel.seul+' ':'Le passage s’arrête ici. ')+`Encore ${reste} essai${reste>1?'s':''}.`;
-  v.hidden=false;$('reveler').hidden=false; // dès la première erreur, on peut demander la réponse
+  v.hidden=false;
   encre.paraitre([...neufs,v,$('choix')]);
   $('choisir').focus({preventScroll:true});
   (neufs[0]||v).scrollIntoView({block:'nearest',behavior:calme.matches?'auto':'smooth'});
@@ -370,13 +407,111 @@ $('lire').addEventListener('click',async()=>{
   encre.paraitre([...neufs,$('source')]);
   neufs[0].tabIndex=-1;neufs[0].focus({preventScroll:true});
   occupe=false});
+// --- Le lecteur de chapitre ---
+// Le site ne contient aucun chapitre en ordre de lecture : le lecteur ouvre les EPUB du lecteur, sur son appareil,
+// et en garde les chapitres dans IndexedDB (base « whichdr-tomes », une fiche par tome : {« Chapitre II » : [paragraphes]}).
+const codex=$('codex');
+const CLES=['ombres errantes','jadis','abimes','paradisiaques','sordid','barque','desar','mourir','ingolstadt','trois lettres','heures heureuses','vie secrete']; // même ordre que LIVRES
+const base=()=>new Promise((oui,non)=>{const q=indexedDB.open('whichdr-tomes',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('tomes');q.onsuccess=()=>oui(q.result);q.onerror=()=>non(q.error)});
+const ranger=async(mode,f)=>{const b=await base();
+  try{return await new Promise((oui,non)=>{const t=b.transaction('tomes',mode),q=f(t.objectStore('tomes'));t.oncomplete=()=>oui(q.result);t.onerror=t.onabort=()=>non(t.error)})}finally{b.close()}};
+const ouverts={}; // aussi en mémoire, si le navigateur refuse de garder
+const lireTome=async n=>ouverts[n]??=await ranger('readonly',o=>o.get(n)).catch(()=>{})??undefined;
+// Un EPUB est un zip : on lit son sommaire, puis on décompresse les pages.
+const dezipper=async fichier=>{
+  const o=new Uint8Array(await fichier.arrayBuffer()),v=new DataView(o.buffer),txt=new TextDecoder();
+  let e=o.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('zip');
+  const f={};
+  for(let k=v.getUint16(e+10,true),p=v.getUint32(e+16,true);k--;){
+    const nom=v.getUint16(p+28,true),l=v.getUint32(p+42,true),taille=v.getUint32(p+20,true),mode=v.getUint16(p+10,true);
+    f[txt.decode(o.subarray(p+46,p+46+nom))]=async()=>{
+      const d=l+30+v.getUint16(l+26,true)+v.getUint16(l+28,true),brut=o.subarray(d,d+taille);
+      return txt.decode(mode?await new Response(new Blob([brut]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer():brut)};
+    p+=46+nom+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+  return f};
+const document_=t=>{t=t.replace(/&nbsp;/g,'&#160;');
+  const x=new DOMParser().parseFromString(t,'application/xhtml+xml');
+  return x.querySelector('parsererror')?new DOMParser().parseFromString(t,'text/html'):x};
+const nu=t=>t.replace(/<\/?i>/g,'').replace(/\s+/g,' ').trim();
+const etoile=t=>/^(\*+|⁂)$/.test(nu(t).replace(/\s/g,''));
+const brutDe=e=>[...e.childNodes].map(c=>{
+  if(c.nodeType===3||c.nodeType===4)return c.data.replace(/[ \t\r\n]+/g,' ');
+  if(c.nodeType!==1)return'';
+  const b=c.localName;if(b==='br')return'\n';
+  const i=b==='i'||b==='em'||b==='span'&&/^(i|italic\w*)$/.test(c.className)||/italic/.test(c.getAttribute('style')||'');
+  return i?'<i>'+brutDe(c)+'</i>':brutDe(c)}).join('');
+const propre=t=>{t=t.replace(/\u00ad/g,'').replace(/'/g,'’');
+  for(let k=3;k--;)t=t.replace(/<i>(\s*)<\/i>|<\/i>(\s*)<i>/g,(m,a,b)=>a||b||'');
+  return t.replace(/ *\n */g,'\n').replace(/  +/g,' ').trim()};
+// Une page d'EPUB en blocs de texte ; mêmes règles que s/ex.py, qui a préparé les passages du jeu.
+const blocs=(e,anc=[],l=[])=>{
+  for(const c of e.children){const b=c.localName,k=c.getAttribute('class')||'',un=k.split(/\s+/)[0];
+    if(/^(p|h[1-5]|li)$/.test(b)||b==='div'&&/^(title|chlab|chlab-autre)$/.test(un)||/single_star|sep_etoile/.test(k)||k==='poetry'){
+      const t=propre(brutDe(c));if(nu(t))l.push({b,k,t,anc,sty:c.getAttribute('style')||''})}
+    else blocs(c,[...anc,k],l)}
+  return l};
+const CHAPITRE=/^chapitre\s+(premier|[ivxlc]+)(?![\wà-ÿ])/i;
+const lireEpub=async fichier=>{
+  const f=await dezipper(fichier),noms=Object.keys(f),opf=noms.find(n=>n.endsWith('.opf'));
+  const titre=(/<dc:title[^>]*>([\s\S]*?)<\/dc:title>/.exec(await f[opf]())?.[1]||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const n=CLES.findIndex(c=>titre.includes(c));if(n<0)return null;
+  const tome={};
+  for(const nom of noms){
+    if(!/\.x?html?$/.test(nom)||/sommaire|nav|tdm|toc/.test(nom))continue;
+    const o=blocs(document_(await f[nom]()).querySelector('body'));
+    let j=o.slice(0,4).findIndex(q=>CHAPITRE.test(nu(q.t)));if(j<0)continue;
+    const num=CHAPITRE.exec(nu(o[j].t))[1],cle='Chapitre '+(/^premier$/i.test(num)?'premier':num.toUpperCase());j++;
+    // Le titre du chapitre est déjà en tête de la fenêtre.
+    while(j<o.length&&o[j].k!=='poetry'&&(/^(h\d|div)$/.test(o[j].b)||o[j].k.includes('chtit')||o[j].anc.includes('s3')||o[j].anc.some(a=>a.includes('tit_chap'))||n===5&&o[j].sty.includes('center')&&!etoile(o[j].t)))j++;
+    tome[cle]=o.slice(j).filter(q=>etoile(q.t)||q.k==='poetry'||/^(p|li)$/.test(q.b)&&!/sep|bl|fmp|cop/.test(q.k)).map(q=>etoile(q.t)?'*':q.t)}
+  if(!Object.keys(tome).length)return null;
+  ouverts[n]=tome;await ranger('readwrite',o=>o.put(tome,n)).catch(()=>{});
+  return n};
+const montrerChapitre=async()=>{
+  const l=(await lireTome(actuel.n))?.[actuel.ch];
+  $('apport').hidden=!!l;$('chapitre').hidden=!l;
+  $('chapitre').replaceChildren(...(l||[]).map(t=>{const p=para(t);if(t==='*')p.className='etoile';return p}));
+  $('page').scrollTop=0;return !!l};
+codex.addEventListener('click',async()=>{
+  if(occupe||!actuel?.fini||$('lecteur').open)return;
+  occupe=true;
+  const t=document.createElement('b');t.textContent=LIVRES[actuel.n];
+  $('lecteur-titre').replaceChildren(t,nommer(actuel.ch,actuel.titre));$('apport-etat').textContent='';
+  await montrerChapitre();
+  const d=$('lecteur');d.showModal();d.focus();$('page').scrollTop=0;$('ombre').classList.add('la');
+  jouer(d,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],500);
+  occupe=false});
+$('epubs').addEventListener('change',async()=>{
+  const l=[...$('epubs').files],e=$('apport-etat');if(!l.length)return;
+  let lus=0;
+  for(const [k,f] of l.entries()){
+    e.textContent=l.length>1?`Lecture des livres : ${k+1} sur ${l.length}…`:'Lecture du livre…';
+    if(await lireEpub(f).catch(()=>null)!==null)lus++}
+  $('epubs').value='';navigator.storage?.persist?.().catch(()=>{});
+  if(await montrerChapitre()){entrer($('chapitre'));$('page').focus({preventScroll:true})}
+  else e.textContent=lus?`${lus>1?lus+' tomes gardés, mais':'Tome gardé, mais'} il manque encore « ${LIVRES[actuel.n]} ».`:'Aucun tome du Dernier Royaume n’a été reconnu dans ce choix.'});
+const fermerLecteur=async()=>{const d=$('lecteur');
+  if(!d.open||!$('ombre').classList.contains('la'))return;
+  $('ombre').classList.remove('la');
+  const a=calme.matches?null:d.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(10px)'}],{duration:260,easing:'ease-out',fill:'forwards'});
+  if(a)await a.finished.catch(()=>{});
+  d.close();a?.cancel();codex.focus({preventScroll:true})};
+$('refermer').addEventListener('click',fermerLecteur);
+$('lecteur').addEventListener('cancel',e=>{if(e.target!==$('lecteur'))return;e.preventDefault();fermerLecteur()}); // pas l'annulation du choix de fichiers
+$('lecteur').addEventListener('close',()=>$('ombre').classList.remove('la'));
+$('lecteur').addEventListener('click',e=>{if(e.target!==$('lecteur'))return;
+  const r=$('lecteur').getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)fermerLecteur()});
 // Fin de la partie : le tome et, pour la première fois, le chapitre.
 const terminer=async(juste,abandon=false)=>{
   await Promise.all([$('choix'),$('verdict')].map(sortir));
   $('verdict').hidden=true;$('verdict').style.opacity='';
   const ligne=(balise,texte,classe)=>{const e=document.createElement(balise);e.textContent=texte;if(classe)e.className=classe;return e};
   const lignes=[ligne('span',juste?['Trouvé du premier coup :','Trouvé au deuxième essai :','Trouvé au troisième essai :'][actuel.erreurs.length]:abandon?'La réponse était :':'Trois erreurs. C’était :','bilan'),
-    ligne('b',LIVRES[actuel.n]),ligne('span',nommer(actuel.ch,actuel.titre))];
+    ligne('b',LIVRES[actuel.n]),ligne('span',nommer(actuel.ch,actuel.titre)),codex];
+  codex.hidden=false;
   const rejouer=ligne('span','Cliquez sur la croix de Malte pour rejouer.','rejouer');lignes.push(rejouer);
   actuel.fini=true;actualiser();
   $('source').replaceChildren(...lignes);$('source').hidden=false;
