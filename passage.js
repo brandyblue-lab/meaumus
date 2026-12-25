@@ -1,6 +1,7 @@
 // Passage de l'accueil aux pages et retour. À charger dans le <head>, avant le premier affichage.
 // Sur une page : le <h1> porte view-transition-name:titre et le dessin view-transition-name:logo.
-// Sur l'accueil : chaque lien de <nav> a un <svg> et un <b> ; seuls ceux du lien suivi reçoivent ces noms.
+// Sur l'accueil : chaque lien de <nav> a un <svg> et un <b> ; seuls ceux du lien suivi reçoivent ces noms, et le <b> seulement s'il est affiché.
+// Au retour, l'accueil est remis sur son cercle d'icônes (accueil.retrouver) avant le premier affichage.
 // passage.debut : promesse, vraie si la page arrive en glissant ; passage.fin : quand le mouvement est fini.
 self.passage=(()=>{
   const racine=document.documentElement,moderne='onpagereveal' in self,calme=matchMedia('(prefers-reduced-motion: reduce)');
@@ -8,14 +9,14 @@ self.passage=(()=>{
   const liens=()=>[...document.querySelectorAll('nav a')];
   const nommer=adresse=>{
     for(const a of liens()){const oui=a.href===adresse;
-      a.querySelector('b').style.viewTransitionName=oui?'titre':'';
+      a.querySelector('b').style.viewTransitionName=oui&&a.closest('.choisi')?'titre':'';
       a.querySelector('svg').style.viewTransitionName=oui?'logo':''}};
   const sansAncre=u=>u&&u.split(/[?#]/)[0];
-  let debut,fin;const p={debut:new Promise(f=>debut=f),fin:new Promise(f=>fin=f)};
+  let debut,fin;const p={quitte:()=>!!lire(),debut:new Promise(f=>debut=f),fin:new Promise(f=>fin=f)};
   addEventListener('pageswap',e=>{const u=sansAncre(e.activation?.entry?.url);if(e.viewTransition&&u&&liens().length)nommer(u)});
   addEventListener('pagereveal',e=>{
     const t=e.viewTransition;
-    if(t&&liens().length){nommer(sansAncre(self.navigation?.activation?.from?.url)||lire());racine.classList.add('retour')}
+    if(t&&liens().length){const poser=accueil.retrouver();t.finished.finally(poser);nommer(sansAncre(self.navigation?.activation?.from?.url)||lire());racine.classList.add('retour')}
     else if(liens().length)nommer(null); // retour par le geste du téléphone : il n'y a pas de glissement
     debut(!!t);
     if(t)t.finished.finally(()=>{racine.classList.remove('retour');if(liens().length)nommer(null);fin()});else fin()});
