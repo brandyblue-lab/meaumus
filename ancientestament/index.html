@@ -83,7 +83,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=10"></script>
 <script src="../encre.js?v=1"></script>
-<script src="feu.js?v=1"></script>
+<script src="feu.js?v=2"></script>
 </head>
 <body class="accueil">
 <div class="haut" aria-hidden="true"></div>
@@ -158,8 +158,8 @@ const quitterAccueil=()=>{
   m.forEach((e,i)=>{const r=e.getBoundingClientRect(),k=avant[i].width/r.width;
     e.style.transformOrigin='0 0';
     jouer(e,[{transform:`translate(${avant[i].left-r.left}px,${avant[i].top-r.top}px) scale(${i?k:1})`},{transform:'none'}],1100).then(()=>{e.style.transformOrigin=''})})};
-// Le feu crépite sans cesse derrière le buisson, qui n'est pas consumé ; un clic l'attise.
-const flamme=feu($('tirer').firstElementChild),VEILLE=.7;
+// Au repos, la flamme est immobile ; elle crépite un instant au clic et au passage du curseur, derrière le buisson, qui n'est pas consumé.
+const flamme=feu($('tirer').firstElementChild);
 const tirer=async()=>{
   if(occupe)return;occupe=true;
   let livre;
@@ -251,7 +251,7 @@ $('codex').addEventListener('click',()=>{
   if(lecteur.open)return;
   const neuf=actuel!==dernier,garde=!neuf&&lecteur.classList.contains('lit'),y=garde?+page.dataset.y||0:0;
   if(!garde)lesLivres();
-  lecteur.showModal();lecteur.focus();flamme.vivre(0);
+  lecteur.showModal();lecteur.focus();
   dernier=actuel;
   if(garde)page.scrollTop=y;else if(neuf)page.scrollTop=0;else{const m=page.querySelector('.ici');m?.scrollIntoView({block:'center'})}
   $('ombre').classList.add('la');
@@ -264,15 +264,11 @@ const refermer=async()=>{
   lecteur.close();a?.cancel();$('codex').focus({preventScroll:true})};
 $('refermer').addEventListener('click',refermer);
 lecteur.addEventListener('cancel',e=>{e.preventDefault();refermer()});
-lecteur.addEventListener('close',()=>{$('ombre').classList.remove('la');veiller()});
+lecteur.addEventListener('close',()=>{$('ombre').classList.remove('la')});
 lecteur.addEventListener('click',e=>{if(e.target!==lecteur)return;
   const r=lecteur.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)refermer()});
-// Le feu ne brûle que s'il se voit : ni sous le codex ouvert, ni hors de l'écran.
-let visible=true;
-const veiller=()=>flamme.vivre(visible&&!lecteur.open?VEILLE:0);
-new IntersectionObserver(([e])=>{visible=e.isIntersecting;veiller()}).observe($('tirer'));
-$('tirer').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')flamme.souffler(.5)});
+$('tirer').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')flamme.souffler(.9)});
 // Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
 passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;
   entrer($('aide'),120);jouer($('tirer'),[{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'scale(.95)',offset:.7},{opacity:1,transform:'none'}],700,200)});

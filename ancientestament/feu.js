@@ -39,7 +39,7 @@ const feu=svg=>{
       if((c.reste-=dt)<0){c.reste=.07+Math.random()*.2;c.but=Math.random()*2-.9}
       c.v+=(c.but-c.v)*(1-Math.exp(-dt*11))}
     for(const c of contours)if(c.vie)c.vie.t=(c.vie.t+dt/c.vie.duree)%1;
-    if(but||force>.01){dessiner();image=requestAnimationFrame(suivre)}
+    if(but||souffle>.02||force>.01){dessiner();image=requestAnimationFrame(suivre)}
     else{force=souffle=image=0;trace.setAttribute('d',repos)}};
   const partir=()=>{if(!image&&!calme.matches){avant=performance.now();image=requestAnimationFrame(suivre)}};
   return{vivre(f){but=calme.matches?0:f;if(but)partir()},souffler(f=.8){if(calme.matches)return;souffle=f;partir()}}};
