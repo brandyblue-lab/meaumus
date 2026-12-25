@@ -107,7 +107,7 @@ const calme=matchMedia('(prefers-reduced-motion: reduce)');
 const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(etapes,{duration:duree,delay:delai,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'}).finished.catch(()=>{});
 const entrer=(e,delai)=>{e.style.opacity='';return jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai)};
 let posts=null,reste=[],dernier=-1,occupe=false;
-const charger=()=>posts??=fetch('posts.json?v=1a2c06b0').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{ranger(l);return l}).catch(e=>{posts=null;throw e});
+const charger=()=>posts??=fetch('posts.json?v=1428bdee').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(l=>{ranger(l);return l}).catch(e=>{posts=null;throw e});
 // Les posts de chaque jour, dans l'ordre où ils ont été écrits ; la frise ne montre que les jours où il y en a.
 let parJour=new Map();
 const jourDe=p=>jours.de(new Date(p.date));
