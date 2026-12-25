@@ -118,4 +118,20 @@ const MODULES=(()=>{
     const vers=t=>{let dans=false;return t.split('\n').map(l=>{const v=(dans?'{':'')+l.trim();dans=v.lastIndexOf('{')>v.lastIndexOf('}');return italique(v+(dans?'}':''))})};
     const passage=rendre(blocs.slice(debut,fin));
     return{source:['Paul Valéry',`<i>${oeuvre}</i>`,oeuvre==='Variété'?'':groupe,titre===oeuvre?'':titre].filter((x,n,l)=>x&&x!==l[n-1]).join(' · '),tete:passage.length,blocs:[...passage,...rendre(blocs.slice(fin))]}}},
+  {nom:'Platon',adresse:'../platon/',async tirer(){
+    // passages.json : l'œuvre et le livre de chaque fichier, puis les passages choisis, [fichier, premier alinéa, début, dernier alinéa, fin, qui parle, page d'Estienne].
+    // Dans le texte, ⟦327a⟧ marque la page d'Estienne ; « / » ouvre un vers cité ; « § » à la place de qui parle, le titre d'une lettre.
+    const {oeuvres,passages}=await lire('../platon/passages.json'),[n,i,a,j,b,contexte,page]=passages[piocher('platon',passages.length)],[oeuvre,livre]=oeuvres[n];
+    const l=(await lire(`../platon/${n}.json`)).slice(i),net=t=>t.replace(/⟦[^⟧]*⟧ ?/g,'').trim(),k=j-i;
+    let qui=new Set(l.slice(0,k+1).map(x=>x[0])).size>1?null:l[0][0]; // les noms ne s'écrivent que si plusieurs parlent
+    const dire=([q,t])=>net(t).split('\n').map(v=>{
+      if(v[0]==='/')return`<i>${v.replace(/^\/ ?/,'')}</i>`;
+      const nom=q&&q!==qui?`<i>${q}.</i> `:'';if(q)qui=q;return nom+v});
+    const debut=l.slice(0,k+1).flatMap(([q,t],x)=>dire([q,t.slice(x?0:a,x===k?b:undefined)])),blocs=[{t:debut}];
+    let suite=[];
+    const fin=l.findIndex(x=>x[0]==='§'),reste=net(l[k][1].slice(b))?[[l[k][0],l[k][1].slice(b)]]:[];
+    for(const p of [...reste,...l.slice(k+1,fin<0?undefined:fin)]){
+      suite.push(...dire(p));if(suite.join('').length>420&&!/[:,]$/.test(p[1])){blocs.push({t:suite});suite=[]}}
+    if(suite.length)blocs.push({t:suite});
+    return{source:['Platon',`<i>${oeuvre}</i>${livre?', '+livre:''}${page?', '+page:''}`,contexte,'traduction de Victor Cousin'].join(' · '),blocs}}},
   ].filter(m=>!m.secret||motDePasse()&&self.crypto?.subtle)})();
