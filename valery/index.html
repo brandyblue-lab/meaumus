@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valéry</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eee4d2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1612" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Un passage de Paul Valéry, au hasard, et ses œuvres en lecture libre.">
+<link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<script src="../reglages.js?v=2"></script>
+<link rel="stylesheet" href="../polices/choix.css?v=3">
+<link rel="preload" href="../polices/pleiade-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../polices/pleiade-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="expect" href="#pret" blocking="render">
+<link rel="stylesheet" href="../couleurs.css?v=2">
+<link rel="stylesheet" href="../passage.css?v=7">
+<script src="../passage.js?v=7"></script>
+<style>
+:root{--doux:cubic-bezier(.22,.8,.3,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 var(--police);overflow-x:clip;scrollbar-gutter:stable}
+main{max-width:calc(38em + 40px);margin:0 auto;padding:clamp(64px,10vh,104px) 20px 64px}
+h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw,40px);line-height:1.05;white-space:nowrap;view-transition-name:titre}
+#tirer{display:block;width:112px;height:112px;margin:0 auto;padding:6px;border:0;border-radius:8px;font:inherit;color:inherit;-webkit-appearance:none;appearance:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tirer svg{display:block;width:100%;height:100%;overflow:visible;view-transition-name:logo}
+#aide{text-wrap:balance;margin:-14px 0 18px;font-size:20px;line-height:1.4;font-style:italic;color:var(--soft)}
+:focus{outline:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+[hidden]{display:none!important}
+#source{margin:30px 0 12px;font-size:16px;line-height:1.4;color:var(--soft)}
+#texte{font-size:calc(clamp(24px,4.6vw,29px)*var(--taille,1));line-height:1.38;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
+#texte.long{font-size:calc(clamp(20px,3.5vw,23px)*var(--taille,1));line-height:1.48}
+.lu p{margin:0}.lu p+p{margin-top:.6em}
+#texte.long:has(.vers){font-size:calc(clamp(16.5px,4.5vw,23px)*var(--taille,1))}
+/* Les vers ne se justifient pas ; un vers trop long rentre sous lui-même, et chaque cran de retrait vaut un peu moins au téléphone. */
+.lu .vers{text-align:left;-webkit-hyphens:manual;hyphens:manual}.lu .vers+.vers{margin-top:.85em}.lu .vers.suivi{margin-top:0}
+.lu .vers span{display:block;padding-left:calc(1.4em + var(--cran,0)*clamp(.5em,2.2vw,1.1em));text-indent:-1.4em}
+.lu .qui{font-size:.8em;line-height:1.3;letter-spacing:.04em;text-align:left;color:var(--soft)}.lu .qui+p{margin-top:.1em}.lu p+.qui{margin-top:.9em}
+.lu .inter{font-size:.86em;line-height:1.35;text-align:center;color:var(--soft)}.lu p+.inter{margin-top:1.4em}.lu .inter:first-child{text-align:left}
+.lu .droite{margin-left:auto;width:fit-content;max-width:80%;font-size:.88em;line-height:1.4;text-align:right;-webkit-hyphens:manual;hyphens:manual;white-space:pre-line;color:var(--soft)}
+.lu .etoile{margin-block:.5em;line-height:1;text-align:center;color:var(--soft)}
+#suite{display:block;margin-top:24px;font-family:inherit;background:none;border-radius:4px;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;position:relative;border:1px solid rgb(var(--trait)/.35);padding:4px 14px;min-height:38px;font-size:17px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
+#suite::after{content:'';position:absolute;inset:-5px}
+#suite:active{transform:scale(.97)}
+#etat{margin:16px 0 0}
+@media(hover:hover){#suite:hover{color:var(--ink);border-color:var(--ink);background:rgb(var(--trait)/.07)}}
+.accueil main{min-height:100vh;min-height:100dvh;padding-block:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.accueil #tirer{width:156px;height:156px}
+/* Le codex, en face de la flèche du menu : il ouvre la lecture libre. */
+#codex{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:52px;height:52px;padding:4px;border:0;background:none;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#codex svg{display:block;width:100%;height:100%;transition:transform .5s var(--doux)}
+#codex:active svg{transform:scale(.94)}
+#ombre{position:fixed;inset:0;z-index:50;background:var(--ombre);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease-out,visibility 0s .3s}
+#ombre.la{opacity:1;visibility:visible;transition:opacity .45s ease-out}
+/* La fenêtre : les œuvres, leurs parties, puis la partie ouverte. */
+#lecteur{width:min(42em,calc(100vw - 24px));height:calc(100dvh - 48px);max-height:none;padding:0;overflow:hidden;border:1px solid rgb(var(--trait)/.35);border-radius:4px;background:var(--panneau);color:var(--ink)}
+#lecteur[open]{display:flex;flex-direction:column}
+#lecteur:focus,#page:focus{outline:0}
+#lecteur::backdrop{background:none}
+#lecteur header{flex:none;display:flex;align-items:center;gap:4px;min-height:70px;padding:10px 10px 10px 24px;border-bottom:1px solid rgb(var(--trait)/.25)}
+#lecteur header:has(#remonter:not([hidden])){padding-left:10px}
+#lecteur header button{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--soft);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#lecteur header svg{display:block;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+#lecteur-titre{flex:1;margin:0;font-size:16px;line-height:1.3;color:var(--soft)}
+#lecteur-titre b{display:block;font-weight:400;font-style:italic;font-size:21px;color:var(--ink)}
+#page{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px 24px 84px;overflow-anchor:none}
+#lecteur .molette.molette{position:absolute;right:14px;bottom:14px;background:var(--panneau)}
+#lecteur:not(.lit) .molette{display:none}
+#choix button,#voisins button{font:inherit;color:inherit;border:0;border-radius:4px;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s}
+#choix h2{margin:26px 0 6px;font-weight:400;font-size:16px;line-height:1.3;color:var(--soft)}
+#choix h2:first-child{margin-top:0}
+#choix hr{margin:20px 0 14px;border:0;border-top:1px solid rgb(var(--trait)/.2)}
+#choix .livres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:0 12px;margin:0 -10px}
+#choix .livres button{min-height:42px;padding:5px 10px;font-size:20px;line-height:1.25;text-align:left}
+#choix .lettres{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px;margin:0 -10px}
+#choix .lettres button{min-height:46px;padding:0;font-size:20px}
+#choix .livres button small{display:block;font-size:15px;line-height:1.25;color:var(--soft)}
+#choix .ici,#choix button:active,#voisins button:active{background:rgb(var(--trait)/.14)}
+#chapitre{max-width:34em;margin:0 auto;font-size:calc(19px*var(--taille-lecteur,1));line-height:1.55;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
+#chapitre mark{background:rgb(var(--trait)/.17);color:inherit;border-radius:3px;padding:.08em .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#voisins{display:flex;justify-content:space-between;gap:16px;max-width:calc(34em + 20px);margin:30px auto 0;padding-top:12px;border-top:1px solid rgb(var(--trait)/.25)}
+#voisins button{min-height:44px;padding:4px 10px;margin:0 -10px;font-size:17px;line-height:1.3;font-style:italic;color:var(--soft);text-align:left}
+#voisins button:last-child{margin-left:auto;text-align:right}
+@media(hover:hover){#codex:hover svg{transform:rotate(-5deg) scale(1.06)}#lecteur header button:hover,#voisins button:hover{color:var(--ink)}#choix button:hover,#voisins button:hover{background:rgb(var(--trait)/.1)}}
+@media(prefers-reduced-motion:reduce){#suite,#codex svg,#ombre,#ombre.la,#choix button,#voisins button{transition:none}}
+</style>
+<script src="../molette.js?v=11"></script>
+<script src="../encre.js?v=1"></script>
+<script src="coquille.js?v=1"></script>
+</head>
+<body class="accueil">
+<div class="haut" aria-hidden="true"></div>
+<a class="menu" href="../" aria-label="Retour au menu principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12H3M9.5 5.2Q7 10 2.6 12Q7 14 9.5 18.8"/></svg></a>
+<button id="codex" type="button" aria-label="Lire librement Valéry" title="Lire librement" aria-haspopup="dialog">
+<svg viewBox="0 0 1000 1000" aria-hidden="true"><path fill="#0d0c0a" fill-rule="evenodd" d="M246 958l-4 0-12-3-10-2-11-1-7-2-7-4-10-5-13-16 0-9 3-1 0-1-1-1-3 0-1-4 1-9 0-12 2-12-3-11 0-10-2-10 0-19-2-12 2-13 3-10 0-11 1-8-3-22 0-9-2-26 0-16 2-5 2-2 3 0 14 3 6 0 24 0 14-2 12 2 11-2 11 1 8 0 8 1 8-1 4-1 2-3 0-6-1-6-1-5-3-1-5 0-8 2-3-2-3 0-2 2-18-5-23-2-13 1-7 0-8 0-9-1-16 4-5-1-2-1 0-10 1-1 5 1 1-4-3-14-1-1-2 0 0-1 0-8-2-16 1-13-1-12 1-14-2-18 0-7 3-12 2-4 4-1 12 0 8-3 5 0 23 3 16 0 14-1 16 1 9-3 9 2 3 0 2-2 0-6 2-11-1-2-3-1-7 1-6-2-9 0-11-1-17 1-10 2-19-1-10 2-12-3-18 0-3-2-2-4 0-13-1-12 3-30-1-19 2-22-2-27 1-2 2-3 8-2 6 0 1 1 2 5 1 2 1 0 0-2 0-5 1-1 17 0 12-2 9 0 10 0 11-3 18 0 7 1 7 0 9 1 7-2 2 3 1 4 0 5-6 0-2 1 0 2 1 7 0 9 2 2 4-1-3 15 1 4 3 5 1 4 0 9-4 22 3 10 0 9-1 8-2-1-2 0-3 3-1 2 2 1 5-1 1 0 0 20 2 14-2 11 0 14 0 12 0 13 0 9 0 7 1 8-1 7 0 5 0 1-5-2-4 1-2 3-1 2 1 3 2 1 10 1-2 18 3 16-1 10 0 10-1 6-1 5 1 10-1 9 1 9 1 20 0 12-4 22 0 7 3 15-2 10-1 25-1 2-2 1-20 2-33-1-17 2-2 1-3 12 1 5 2 3 16 0 8 1 9-2 7 2 10 0 12 0 8-1 19 2 13-2 12 2 8-2 22-3 4 1 11 6 5 1 9-2 10 0 10-2 9 0 11-2 14 2 11-1 14 1 5 0 6-3 4 0 13 1 0 4 1 4 2 2 4 1 5-2 1-2-1-4-4-3 0-1 11-2 4 1 6 2 4 1 14 0 7-1 36 2 4-1 12-4 3-1 24 5 26-1 13 4 6 1 14-4 6 0 10 2 22-2 10-2 10 0 8 2 10 0 10 1 9 0 4 2 1 5 0 10-3 11 5 14 0 9-2 7-3 13-2 5-5 6-3 7-5 4-8 4-4 1-9-2-11 3-14 0-1-1 1-1 0-6 2-3 6-3 1-4-1-3-3-1-13-3 0-2 1-10-2-3-3 2-6 6 0 4 3 7-2 9 6 9 5 3 6 0-2 1-12 0-11-3-14-1-10 1-9 2-18 1-25 0-18-1-9 1-7-1-13 2-10-1-10-4-4-1-9 3-9 1 0-1 1-2 6-7 0-3-1-3-2-3-5-2-8 3-6-2-2 0 0 3 0 6 3 10-1 3-3 0-7 0-19 1-8 2-6 0-11 0-7-3-10 2-8-1-8 0-10-2-13 0-10-2-10 1-25-2-11 4-14-2-36 3-10-1-10-1-7 1-7-1-7 2-14 0zM645 929l3-2 2-3 1-3 0-2-1-1-9-4-3-1-3 1-3 2-1 3 1 1 2 2 7 6zM619 926l2-1 1-1 0-4-2-2-2-2-12-1-1 0-1 3 0 2 2 3 3 2zM522 924l4-2 3-3 3-11 0-4 8-1 9 2 12 2 18-2 9 1 7-2 7 1 17-2 22 1 9-1 16 1 25 1 9 0 24-5 4-2 0-2-2-1-10-1-18-5-13 1-9-1-9 1-27-4-12 1-13-2-4 0-7 3-9 1-9 2-8 0-7-1-6-3-3-3-9-3-18-1-3 1 0 3 2 5 0 1-29-3-11 3-24 0-9 1-22-2-9 1-15 2-26-4-20 3-11-3-10 1-9-1-18 3-30 0-10-1-17 1-18-1-2 1-1 4 1 5 2 3 12 3 11-1 7 1 9-1 14 0 10-3 11 3 6 0 8-1 10 2 14-1 10 1 10-2 16 2 8 0 1 0 0 5 1 4 1-1 0-5 3-4 27 1 16-4 9-1 9 3 11 2 9-1 5 8 2 1 2-2 2-2 0-6 21 0 1 1-4 7 0 6 1 4 1 1zM756 901l2-1-1-2 0-3-2-1-9 0-7-2-4 1-3 3 4 3 15 2zM216 902l4-3 5-6 9-2 3-2 2-7 0-4-3-1-4 1-6 4-5 6-9-1-1 2-1 3 1 6 3 3zM496 880l4-2 0-6-2-2-4-1-4 3 0 4 2 4zM208 848l3-3 1-6-1-3-1-1-2-1-2 0-2 5-2 7 2 2zM592 834l-6 0-10-2-7 0-7-2-17-1-21 2-12-2-13-1-10 1-9 0-9-2-7 1-10-1-13 2-20 0-11 2-22-3-10 2-12 1-28-4-12 2-2-3 2-18-1-19 1-8 3-11-5-31 1-9-1-9 1-17-2-25 1-9-1-8-1-16 1-16 3-8 0-14-2-12 1-10-2-8 1-22-3-16-1-6 1-6 4-10 2-9-1-10-3-23 1-8 0-23 1-13-2-14 2-14 5 0 1-1 0-2-1-2-2-3-4-1-1-5 2-24-3-12 0-5 3-19 3-1 0-1 0-2-3 0-4-24 0-6 2-10 0-14 4-17 0-9-3-10 2-15 0-12-2-13 1-7-1-10 2-10-2-14 4-17-4-19 0-10-2-34 0-5 3-12 2-4 2-3 6-2 15-2 10 1 11-1 9 2 12-1 28 3 32-2 12 2 11-2 25-1 15-2 27 4 40-4 12 2 18 1 12-2 14-1 13 1 14-1 16 1 19 3 35-1 14 1 9 2 5 2 12 8 11 11 3 6 4 15 0 15 1 17 2 9-3 11 2 9 1 14-3 10-2 15 7 21-1 4-2 7 0 2 13 2 7-1 17 1 9 2 25 0 4 1 7 5 4 4 1 4 3 15 0 7 0 7-2 10 1 9 0 5-2 6-8 8-5 4-4 0-13-3-14-2-24 2-15 1-3 1-1 2-1 15 0-2-2-1-2-1-2 0-2 2 0 5 2 2 2 0 2-2 1 0-2 9 1 10-1 9 0 8-1 10 4 34-1 9 0 9-2 8 1 10 2 13 1 9 0 0-3 1 0 3 2 2 0 1-2 2-1-1-1 1-5 4-3 3-1 4 1 3 4 3 4 1 4 0 0 24-6 0-2 1 4 4 5 2 0 9-1 10 1 4 1 1 4 2 9 0 10-1 10 1 7-2 5 0 27 3 3 2 4 4 6 13 1 3 1 11-3 17 0 20-3 7-6 5-35 9-6-1-8-4-6-2-18 0-3 1-1 2-1 5 3 7 0 2-4 10 0 4 2 7-1 17 3 10-3 17 0 17 2 13-2 11-2 18 1 6 3 8 1 3-3 25-2 4-2 1-18 0-3 0-3-1-15-1-20 3-18-2-12 3-12-3-9 0-10-1-13 1-5-1 3-3 1-2-2-8-2-1-1 0-1 3-1 6 0 4 0 0-7-1-20 2zM260 791l2-1 8-10-1-2-5-3-4 1-2 1-3 4 1 8 2 2zM212 785l2-1 0-3 0-3-2-4-4-4-3-1-2 1-2 5 0 4 1 3 3 3 3 1 2 0zM510 783l9-6 7-1 20 2 12 3 10-3 8 2 10 0 9-1 10-2 20 2 15 3 10-2 9 1 9-2 11 3 27-4 22 2 3-1 2-1 2-4 2-5 0-7-2-8 2-12-1-10-1-10 2-10-2-23 2-10 2-13-2-12 1-9-2-9 3-10 0-14-3-54-3-14 2-28 2-10-3-11-1-5 1-16 2-11 1-12 3-23-1-6-4-13 1-18-2-11 0-9 2-7 0-22-2-12 3-9 0-9 4-10-2-8 0-9-1-13 0-10-4-14-1-13 1-21-2-15 0-5 4-12 1-12 0-12 3-14-4-20-3-6-4-4-13-3-16-3-10 0-8 4-4 1-22-3-11 1-20 0-17 1-16-1-13 3-14-2-6-2-4-1-24 4-21 0-10 1-10-1-15 3-10-1-14-3-9 2-11-2-10 2-11-1-15 1-6-1-7-4-3-1-11 1-2 1 0 1 0 18 2 10-3 16 2 16-3 17 0 22-2 15 4 24 1 13-2 10 1 12-2 7-2 2 0 2 2 4 2 17-1 22 2 17-2 15 2 35-3 24-1 22 3 13 0 12 2 13 0 15-1 7 1 10 0 9 2 10-3 12-1 6 2 18 0 9-2 11 0 9 0 10 1 11 0 9 1 9-1 6 0 12-2 19 2 10-2 21 0 16-1 11-2 9-1 17 2 5 5 6 4 4 6 2 10 0 10 1 17-3 4 0 7 3 5 0 10-2 10 0 10-2 13 1 8-2 20 5zM516 764l-18 1-23-3-19-4-16 2-19-2-11 0-10-1-10 2-2-1-1-3 1-36-3-14 3-16-2-13-2-15 2-25-1-11 2-15-2-10 0-9-2-10 1-13 3-14-1-13-4-10 0-5 3-14-1-10-2-13 3-20-1-9 2-9 1-11-2-22-2-33 1-19 1-8-1-12 2-8-3-23 1-21 0-10 0-9 2-10 1-11-1-12 1-11-1-11 2-14 0-18-3-12 2-12-2-29 1-3 4-1 19 2 21-4 15-1 10 2 10-2 7 0 22 4 20 0 7 1 10-1 9 1 10-2 9 0 7-3 6-1 8 1 8 6 6 0 35-3 9 2 8-2 16-1 8-1 10 2 9-1 11 2 15 1 2 2 0 9 2 16 0 9 0 9-2 8 2 10-1 9 1 10 0 4-3 7-1 4 3 12-1 17 1 10-2 13 1 8-5 12 2 12 3 8 1 6-1 10 1 21-2 12 2 9 0 4-2 20 0 24 2 10 2 20-1 11-3 16 1 20 3 10-1 10 1 33-1 4-2 8 1 12-2 19 1 20-2 10 2 14 0 10 2 10 1 9-2 25 2 10 0 6-5 30 2 10 0 3-2 1-14 2-11-3-20 3-24-3-10 1-16 0-11 2-11-2-9 2-10-2-14 0-7 1-9 1-9 1-14-1zM191 710l3-2-1-4-5-5-3-1-3 1-1 1-2 2 0 3 1 3 6 3zM196 660l3-2 1-4-9-11-2-1-1 0-2 1-1 3 0 8 1 2 5 3 3 1zM851 591l3-1 4-4 6-4 2-2 0-2-2-4-4-2-3 0-6 3-7 2-3 3-1 6 1 3 4 2zM615 562l1-1-2-4-8-7-2-5-5-5-8-21-2-10-3-5-7-9 1-1 9 7 3 1 4-2 4-2 1-3-1-1-9-4-10 0-3 1-6-11-4-6-4-8-8-10-3-6-1-6 9-16 17-30 7-8 9-21 6-9 8-16 11-15 1-3-1-1-1 0-3 1-7 6-19 15-4 2-7 0-4 1-18 16-4 1-3-1-7-4-7-3-12-9-11-4-15-10-7-3-6-7-3-1-1 0 0 1 1 3 9 7 5 8 5 8 5 14 5 8 3 8 7 12 0 8 4 8 2 3 5 2 1 4 2 3 8 5 4 4 4 11-1 2-3 1-5-2-3-3-13-12-14-6-6 0-3 0-3-3-10-10-5-5-6-3-10-2-8-5-15-9-4-2-5 0 0 1 2 7 6 10 3 8 9 13 6 6 2 3 1 7-4-1-1 0-2 5 0 3 2 1 2-1 3-3 1-2 3 4 0 2 0 3-4 4-4 6-6 5-2 4-10 28 0 5 1 1 1 0 10-3 10-2 5-2 13-9 12-10 9-4 8-6 34-17 2 1 0 1-2 7-7 8-7 15-6 6-5-1-2 1-2 2-1 3 0 3 4 3-2 4-2 9-6 13-10 10-10 15-2 1-2 1 0 3 2 2 0 4 1 1 2 0 13-6 8-6 9-7 7-5 11-5 6-5 5-2 10 4 9 7 10 5 3 1 8 1 5 2 5 4 5 3 5 7zM658 502l0-1 0-2-4-8-6-7-7-17-7-18 0-5 2-8 6-11 4-10 15-17 5-12 6-8 0-3-1-1-3 1-10 7-9 5-18 17-15 8-6 3-9 6-26 13-10 7-5 5 2 3 8 5 5 7 5 3 12 7 10 3 14 9 9 4 9 5 8 3 9 5zM691 496l3-1 1-4 1-7-2-5-2-1-1 0-5 3-6-4-4-1-2 2-1 2-1 2 1 3 2 1 3 0 7-2 2 2 2 8zM274 455l2-6 1-7-2-2-1-1-3 0-1 1-3 5-1 5 2 3 2 2 2 1zM588 421l2-2-1-4-3-4-4-1-2 1-1 1 1 6 3 3 2 1zM786 419l2-1 1-3 1-4-1-2-8-7-4-8-3-2-4 0-3 2-1 2 2 3 8 6 5 12 3 2zM485 396l4-1 2-4-2-6-1-3-3-1-1 0-1 1-3 12 1 2zM243 351l-3 1-4 0-8-3-4-1-26 2-12-2-14 2-2-1-1-1-2-9 4-14-1-21-2-14 1-10-2-9-1-11 6-32 0-10 1-2 2 0 23-1 12-4 9 2 11-1 9 1 9 0 7 1 10-1 9 0 8-1 9 0 2-1 1-2 1-7-1-4-3-5-6-1-20 0-11-3-13 1-16-2-16 3-11-2-10 1-16-2-1-3-2-5-1-12 1-14-2-18 3-17 0-4-2-7-1-6 2-3 4-9 1-12 2-6 3-3 5-4 7-3 6-4 9-6 10-3 20 2 18-2 20 0 12 3 8 0 2 2 5 22-3 25 2 11-1 8-1 14 2 11 0 6-1 10 0 10 1 13 3 10-2 10 0 12-1 12 1 13-1 17 2 14-2 12 4 22-3 13 0 12-1 7-2 7-3 2-13 2-8 0-6 1-8-2-4 0-7 1zM762 351l3-3 0-4-4-4-5-2-2 2-1 1 1 5 4 4 2 1zM559 289l2-1 1-3 0-3-1-1-9-2-7 2-4 3-1 2 1 1 7-1 7 3zM640 194l3-3 1-1-2-2-4-3-5 0-2 1-1 3 0 2 0 3 4 1z"/></svg>
+</button>
+<main>
+<h1><a href="../">Valéry</a></h1>
+<p id="aide">Un passage de son œuvre, au hasard<span>Cliquez sur la coquille pour continuer, ou sur le codex pour lire librement.</span></p>
+<button id="tirer" type="button" aria-label="Tirer un passage au hasard">
+<svg viewBox="0 0 1000 1000" aria-hidden="true"><path fill="#0d0c0a" fill-rule="evenodd" d="M433 920l-8 0-2-5 2-7-1-2-6 2-2 8-16-4-10 0-10-2-9 0-9-3-13-6-8-5-15-6-12-9-5-1-4 2-6-2-10-7-15-6-13-14-12-5-48-43-7-11-6-5-3-8-14-15-13-21-11-11-6-5-1-4-1-11-9-23-8-16-17-51-4-15 1-3-2-4 0-13-6-21 0-17-4-25 1-6 5-11-1-24 5-25-2-10 0-11 6-16 0-12 2-6 4-10 5-16 6-11 12-36 6-8 10-3 5-3 1-7-1-2-7-5 2-4 6-11 18-25 4-12 10-10 6-12 7-9 19-16 3-4 3-7 20-15 21-24 12-6 12-10 9-5 5-5 9-5 9-8 7-6 22-12 9-3 11-6 10-2 8-6 7-4 34-12 15-10 13-1 20-6 8 0 10-6 28-2 21-7 24 1 12-2 18 1 21-4 5 1 1 0-4 2-1 3 2 9 0 6 3 3 2-2-2-6 3-9 0-2-3-3 2-1 23 5 19-2 12 2 13 0 10-1 10 1 15 4 10 1 18 6 8 1 24 10 9 0 12 8 10-1 5 2 18 8 24 8 10 8 16 7 8 6 2 2 0 15-2 10-6 15 1 13-7 10-5 17-4 7-1 7-5 7-5 13-8 12-4 19-13 11-5 14-18 21-8 8-7 12-18 15-9 9-11 7-10 11-7 6-12 6-6 7-10 7-6 7-18 8-6 5-10 5-18 12-6 7-5 2-24-13-13-2-10-6-16-4-18 1-18-3-10 3-22 1-20 5-2-1-2-3-1 1 0 3-11 2-34 19-10 4-15 13-6 9-9 6-15 24-4 12-7 9-3 9-5 11-2 21-4 18-14 6-15 14-6 8-22 13-5 5-7 13-10 8-16 11-5 1-14 0-24 5-8-2-8-5-8-8-26-11-7-6-7-8-21-18-7-7-6-6-6 0-3-12 0-20-2-11-1-21 2-10-2-18 2-13-2 0-2 5-5-1 2 7 4 3-5 18 1 9-1 7 1 10-2 13 4 22 0 10 6 12 0 15 7 35 8 14 4 14 12 25 4 13 4 4 3 8 14 21 4 4 2 0 0-1-9-16-1-4 1-1 32 11 17 9 9-1 34 2 10-2 11-4 10-1 6-1 4-3 13-16 7-6 13-15 18-30 5-12 9-9 9-4 9 10 6 5-12 32 0 17-5 14-2 15-3 12-2 15-3 9-4 5-12 9-22 11-19 2-10 2-8 0-1-3-2 0-5 2-2 2-30 0-13-6-4 0-5 4-1 0-16-14-8-9-8-11-6-4 0 2 3 6 20 22 7 9 17 12 10 13 10 6 12 13 14 3 1-1-1-1-8-9-6-5-11-5-9-9-5-2 1-1 5 1 21-1 30 1 37-11 16-9 9-11 21-35 2-18 4-11 5-27 6-12 4-5 18 11 0 9-1 11 3 15 0 14 2 6 1 10 4 8 5 13-4 22-5 10-3 8-15 15-11 7-16 6-13 8-20 7-15-1-6 1-4 3-5 4-13-5-3 0-1 2 2 2 7 4-3 7 2 5 7 0 6-6 16 3-1-4 2-2 32-9 17-7 17-5 7-9 12-12 13-21 1-7 0-24 3-12 0-6-1-12-6-20 0-9 3-18 10 0 4 1 7 5 4 5 2 4-1 8 2 8 11 17 14 19 5 12 3 14-1 21-1 10-2 5-10 12-12 16-13 10-18 9-10 7-8 7-2 5-2 0-7-2-6-1-1-4-6-2-1 1-1 4-12-2-9 0 0 2 9 3 27 5 7 0 10 3 8 0 1 5 3 0 5-1 3-3 12-1 18 0 17-4 26-2 15-4 6-5-5-3 3-7 7-13 15-17 3-18 6-12 0-28-10-26-10-10-12-9-13-13-4-7-6-5-6-10 0-2 10-4 10-1 15 10 27 11 8 0 1 0-1-1-14-10-5-5-12-5-7-5 0-3 1-1 8-3 6-8 5 0 23 9 10 0 7 3 18 3 12-2 5 2 19 14 7 11 3 11 4 9 3 16-3 13 0 22 5 7 6-5 7-11 10-11 3-6 1-6-2 0-7 7-6 11-2 2-4-14 1-8-3-8-3-26-12-21-17-13-9-2-8-4-22-4-11 0-19-3-10-2-1-3 13-14 7-1 23-1 15-5 17-2 3 1-1 6 2 2 5 2 4-3-2-6 2-3 3 0 12 1 17 17 13 20 6 14 5 21 3 5-3 10 0 6 1 0 4-2 3-7 1-19-2-3-3-10-7-17-3-12-16-20-9-6-26-9-14 0-10 4-19 1-11 5-13 1-3-1-1-3 9-12 20-9 18-11 11-10 21-7 8 0 5 1 17 11 9 9 10 15 9 7 8 9 6 2 3-9 0-18-3-7-2 1-2 13-25-27-15-7-24-7-14 1-16 4-25 15-14 6-4 0 0-12 15-20 12-8 10-16 8-6 17-4 6 0 29 6 11 7 11 10 8 5 5 2 2 4 0 9 4 7 0-10-3-6-2-12-4-7-5 0-12-7-15-10-12-5-12-3-12 0-12 4-18 12-19 24-9 8-6 3-3-1-2-2-2-6 0-4 10-18 9-32-1-2-10 12-7 14-3 11-2 3-2 2-3-3-5-6-1-6 3-9 2-14-1-21 3-13 4-6 12-10 14-7 15-4 15 1 13-2 2-2-1-1-8-4-5 2-10 0-8 2-10 0-17 5-14 10-7 13-4 9-1 18-2 6 1 12 0 10-4 6 5 8 1 4 11 14 3 9 1 9-1 2-2 0-13-7-5 0 8 5 8 9 5 3 1 4-1 4-3 2-3-3-5-6-4-2-2 1 7 11 5 11 3 3 1 8-4 10-10 11-4 8-7 7-13 7-10 7-22 8-5 1-6-2 3-7-1-1-6 2-2 5-16 2-9-3 2-5 0-1-6 0-3 5-9 0-4-1-4-5-8-5 0-1 1-1 12-4 3-2-18 0-6 3-4-2-12-11-2-4 2-1 12 2 4-2 0-3-20-5-2 1-2 3-6-2-8-14-10-20 0-10-7-19 2-10-2-8-1-11 3-25 7-17 15-30 17-17 6-10 18-12 8-8 11-5 17-5-3 4 1 4 0 2-10 19 0 7 0 2 2 0 7-9 4-11 10-10 1-5 13-6-8-3 7-4 12-1 10-3 16-2 22 1 23 4 31 11 10 6 10 2 6-3 3 0 11 6 8 6 7 3 8 11 10 7 10 10 6 10 11 12 9 15 6 7 8 21 1 9 10 21 1 27 4 24 4 15-2 13-5 14 1 22-2 8-6 10-1 8-10 30-9 19-16 23-8 15-12 14-7 4-15 15-11 8-21 21-9 4-15 11-11 3-28 15-27 9-10 1-13 3-14 7-12-1-37 3-23-2zM477 894l-19 0-4-2 0-1 26-18 6-7 20-16 9-19 7-29-2-12-12-26-5-19-6-11-4-12-8-11 0-3 1-3 5-1 18 3 3 2 10 13 14 16 12 7 11 15 7 6 7 8 3 8 2 17-1 22-7 12-11 12-4 14-16 15-9 12-5 2-17 4-16 0zM579 878l10-4 16-9 2-3-2 0-10 4-9 3-2-7-3-1-3 1-4 7 3 3-5 6 2 0zM612 860l9-2 13-8 11-10 0-2-1 0-8 3-2-1 5-19 7-13 1-4-1-14 1-21-2-9-2-4-5-5-4-6-18-16-12-7-5 0 3 4 10 6 11 9 8 10 4 37-5 16-1 14-6 14-5 8 0 12-5 6-1 1zM458 845l6-7-2-3-3-1-5 1-3 4 3 6zM658 829l10-8 4-5 9-6 3-4 1-5-10 6-6 8-5 4-5 6-3 4zM498 795l3-2 1-4-3-5-4-1-3 2-1 5 3 4zM434 787l3-3-1-5-4-4-3 0-4 4 0 3 5 5zM559 781l2-2 0-5-2-3-3 0-3 4-1 4 3 3zM368 755l4-3 0-2-2-4-4 0-3 2-1 3 2 4zM521 752l3-2 1-4-2-4-3 0-3 3-1 4 2 2zM289 732l-10 1-8-2-13 2-14-3-24-8-12-10-19-3-10-7-9 1-8-11-9-27-5-9-4-16-4-11 4 0 6-2 5 0 3-3 6 4 7 7 14 9 19 7 7 4 18 5 8 5 23-1 20-7 25-13 5-5 12-7 14-15 3 1 2 0 2-9 6-5 9-3 7-6 7-3 3 0 1 3 7 20-1 4-7 7-12 18-5 11-14 17-6 17-20 29zM644 709l4-2 1-5-1-3-5-1-4 1-1 3 2 5zM316 706l4-4 0-6-5-5-5 0-4 4-1 5 5 6zM744 682l3-3 5-13-3-15-1-2-3 7-2 23zM500 680l6-6 6-13-7-21 0-5 1-2 3 0 6 4 2-6-3-2-21-7-4-2-1 1-2 8 2 7 1 2 1-1 2-9 3-1 8 15 4 13-2 14-6 10 0 1zM542 645l1-1-4-5-10-5 0-4 3-2 12 5 8 1 4 0-4-3-12-6 1-3 6-2-2-5 9-6-4-4 7-9-6 0-1-4 4-7 10-8 5-2 9 0 0 0-2-2-8-1-9 3-4 4-3 6-3 3-2 0 2-8 0-7-7 7-7-3-2 2 9 12 2 14-4 11-10 10-7 4 11 11zM472 637l6-9 3-12 2-2-5-25 2-13 10-18 11-11 10-7 19-3 30 6 2-2 2-9-4-14-6-18-4-20 4-8 21-25-21 9-3 3-2 9-3 24 3 16 0 10 5 13-2 4-11-3-10-23-12-9 0 4 4 11 10 14-1 4-11 1-9-13-8-4-15-12-9-6-1 3 2 7 3 3 10 7 16 15 0 2-1 1-5 2-15-5-7-3-10-2-7-4-8-1 5 5 24 9 6 6-6 5-7 2-5 0-12-3-16 2-2 1 1 1 9 4 11 0 9-2 4 2 1 3-3 5-5 3-19 3-10 4-8 1-12-2-13-18-3-6-5-7-2-4-3-1 0 2 5 15 8 12 5 6 8 6 8 3 9 1 30-9 4 1-1 7-7 8 5-1 2 2 2 9-15 16-4 9 0 1 1 0 5-3 4-3 6-13 3-2 2 1 3 4 1 3-5 7-4 9 0 7zM434 634l0-2-18-6-10-7-4-1-2 1-1 2 1 1 9 6 16 5zM281 634l3-4 1-6-5-5-6-2-3 2-2 3 1 9 4 3zM148 620l-9 0-3-11 0-3 2 1 6 6 7 5zM434 609l15-6 12-11 0-2-3 2-7 6-13 6-10-1-28-14 1 6 3 5 13 9 11 1zM434 549l2-1 0-2-8-10-5-10-5-18 2-13-1-2-3 0-2 2-1 5 1 20 14 26 2 2zM301 525l7-25 5-14 6-10 3-14 29-43 8-9 5-10 17-17 7-3 6-8 34-24 10-6 16-5 15-10 13-8 14-2 4 4 2 0 0-4 18-4 13 1 9-3 9-7 8-1 17 3 16 0 33 3 1-3-1-1-15-5-9-1-10 0-6-1-17 1-10 3-17-2-22 2-33 8-18 8-20 2-7 4-7 8-28 13-21 21-9 5-4 7-26 24-18 29-4 10-5 8-3 11-8 14-6 30zM452 520l1 0-8-19 2-12-1-11 5-17-1-2-4 0-1 2-6 33 4 11 1 7 4 5zM162 515l3-1 1-4-2-5-4-2-3 3-1 5 3 4zM705 513l4-2 0-2-2-5-3-4-8 2-6-1-9-3-12-6-15 1-20 7-5 4-1 4 8-1 10-5 6-1 8 2 29 1 6 3 7 5zM251 504l4-5 0-14 11-20 1-9 14-32 5-16 11-13 10-14 13-13 19-29 10-4 9-6 8-10 10-6 19-17 14-10 10-3 21-11 5-5 11-5 23-5 10-4 9-1 8-3 15-3 27-3 8-3 33 1 16-2 7 2 9 0 10-2 13 0 0 0-5-2-4 0-5 0-12-6-17-1-9-2-50 2-27 5-15 3-9 4-15 3-10 4-7 2-9 5-31 10-9 5-6 6-21 8-21 19-20 15-6 12-11 9-6 10-11 8-8 9-6 14-7 10-7 15-8 14-5 14-5 7-6 14-2 9 1 21-4 5-2 8 0 4zM515 495l-1-11 0-15 8-9 9-15 10-8 7-7 1-2-1-3-4-1-3 1-14 14-8 5-10 17-2 15 3 12zM206 457l5-7 12-39 6-10 3-10 7-11 7-16 9-10 12-18 23-25 8-13 23-20 17-11 36-30 6-4 14-5 8-8 7-4 20-6 16-7 16-10 23-5 6-2 16 1 24-10 22-2 17 1 11-5 26 1 10-1 42 3 14 3 18 7 14 0 24 3 1-1-2-1-29-11-21-5-18-1-17-4-8 1-32-2-22 0-15-2-19 4-9 0-11 3-20 2-18 6-19 2-17 9-13 2-4 0-1-3 1-6 4-8 0-4-3-4-2 0-3 5 0 9-3 4 2 7-4 3-8 8-13 4-13 8-13 6-7 6-16 9-8 7-15 8-9 7-29 33-29 27-12 24-5 7-4 15-13 15-4 10-6 10-2 10-6 10-5 24-1 2-4-1-1 3 0 4 3 3zM588 447l12-5 10-7 5 0-11-5-6 0-4 4-14 7-3 4 1 1 6 1zM168 433l2-4 3-10 5-9 2-12 0-3-2-1-9 15-1 9-3 6 0 7 1 2zM135 430l5-4 3-11 8-11 1-23 4-11 0-7-8 11-2 6-4 6-6 18-1 12-2 8zM275 379l0-3-1-2-9-2-2 3 2 3 7 2zM186 377l4-3 5-10 8-18 11-15 9-9 5-13 8-13 28-35 16-12 5-9 14-11 13-9 16-16 7-5 14-5 19-14 12-8 9-1 6-3 5 3 6-1 3-4-1-6 7-4 50-17 13-6 18-3 15-6 14-1 21-4 18 1 21-2 13 1 12-3 15-1 6 2 27 1 28 6 15-1 14 2 14 3 17 6 13 0-1-3-6-3-18-8-19-1-19-6-22-4-14 0-12-4-20 0 0-5-2-1-8 4-8 1-29 0-43 4-22 6-8 3-12-1-16 3-18 8-11 1-16 7-11 1-12 9-16 4-14 7-8 8-11 5-14 8-8 5-7 8-10 4-18 17-36 29-3 8-7 8-8 6-10 13-11 11-8 15-7 7-10 16-8 22-7 13-5 11-1 5zM171 368l3-4 0-6-3-2-9 0 3-4 3-7 5-7 2-10-1-2-3 2-6 10-5 9-1 5-3-2-4-1-7 1-10 10-1 2 2 2 5-3 11-1 6-3 3 2-1 5 1 2zM534 365l2-1 1-4-6-5-3-2-4 2 1 6 4 4zM186 362l3-4 1-7-2-2-3 0-4 3-1 3zM650 348l8-4-4-12-3-2-8-1-2 1-1 5-11 5-2 4 1 2 3 2zM399 312l2-2 1-4-7-4-1-1-1 1 0 8 2 2zM188 304l10-10 7-8 9-18 10-14 8-10 13-10 11-16 14-13 20-16 4 3 4-1 1-3-4-5 4-3 7-3 10-9 8-7 8-3 12-10 0-2-2-1-11 7-7 7-9 4-2-3-5-3-6 0-2 1-1 6 3 5-7 7-25 22-18 18-18 15-14 21-7 7-24 31-1 4zM332 290l6-2 3-3 0-4-5-2-6 1-3 4 2 5zM779 208l1-2-1-2-20-7-2 1 3 2 6 2zM330 179l2-3 0-2-3-3-4-1-3 4 0 4 3 1zM470 153l3-3-2-2-10-6-2 2 0 4 6 4zM375 150l6-2 2-4-1-4-4-3-4 2-5 10 2 2zM801 149l-5-4-8-3-10-6-9 0-1 0 1 3 6 5zM359 141l7-5 10-4 12-7 2-3-1-1-9 0-11 7-11 6-7 5-1 3zM414 115l6-5 10-4 8 0 8-1 9-6 11-5 9-1 26-6 20-7 28 0 20-2 7-2 23-2 16 2 13-1 7-3 27 6 24 3 29 2 2-2-1-2-7-1-14-6-11-2-10 1-9-3-10 0-17 2-14-4-25 3-14 0-34 1-13 2-18 6-35 6-7 3-36 7-13 10-8 1-13 4-5 6 7 1z"/></svg>
+</button>
+<div class="molette"></div>
+<p id="etat" role="status" hidden></p>
+<article id="tirage" hidden>
+<p id="source"></p>
+<div id="texte" class="lu" aria-live="polite"></div>
+<button id="suite" type="button">Lire la suite</button>
+</article>
+</main>
+<div id="ombre"></div>
+<dialog id="lecteur" tabindex="-1" aria-labelledby="lecteur-titre">
+<header><button id="remonter" type="button" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21.5 12H3M9.5 5.2Q7 10 2.6 12Q7 14 9.5 18.8"/></svg></button>
+<p id="lecteur-titre"></p>
+<button id="refermer" type="button" aria-label="Refermer le codex"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button></header>
+<div id="page" tabindex="-1">
+<div id="choix"></div>
+<div id="chapitre" class="lu" hidden></div>
+<nav id="voisins" aria-label="Parties voisines" hidden></nav>
+</div>
+<div class="molette" data-cle="taille-lecteur" data-texte="#chapitre p" data-defile="#page"></div>
+</dialog>
+<script>
+{
+// OEUVRES : [famille, œuvre, date, [[groupe, [[titre, nombre de passages, fichier, rang], …]], …]]. Un fichier N.json : [[blocs, [[début, fin], …]], …].
+// Le premier caractère d'un bloc dit ce qu'il est : * séparation, # intertitre, @ celui qui parle, > épigraphe ou date à droite, | strophe, & la même strophe
+// qui continue, + le même paragraphe qui continue ; sinon, un paragraphe. L'italique est entre accolades.
+const OEUVRES=[["Poésie","Album de vers anciens","1920",[["",[["La fileuse",1,0,0],["Hélène",1,0,1],["Orphée",1,0,2],["Naissance de Vénus",1,0,3],["Féerie",1,0,4],["Même féerie",1,0,5],["Baignée",1,0,6],["Au bois dormant",1,0,7],["César",1,0,8],["Le bois amical",1,0,9],["Les vaines danseuses",1,0,10],["Un feu distinct…",1,0,11],["Narcisse parle",5,0,12],["Épisode",1,0,13],["Vue",1,0,14],["Valvins",1,0,15],["Été",1,0,16],["Profusion du soir, poème abandonné…",5,0,17],["Anne",6,0,18],["Air de Sémiramis",12,0,19],["L’amateur de poèmes",4,0,20]]]]],["Poésie","La Jeune Parque","1917",[["",[["La Jeune Parque",29,1,0]]]]],["Poésie","Charmes","1922",[["",[["Aurore",9,2,0],["Au platane",8,2,1],["Cantique des colonnes",8,2,2],["L’abeille",1,2,3],["Poésie",4,2,4],["Les pas",1,2,5],["La ceinture",1,2,6],["La dormeuse",1,2,7],["Fragments du Narcisse",23,2,8],["La Pythie",23,2,9],["Le sylphe",1,2,10],["L’insinuant",1,2,11],["La fausse morte",1,2,12],["Ébauche d’un serpent",25,2,13],["Les grenades",1,2,14],["Le vin perdu",1,2,15],["Intérieur",1,2,16],["Le cimetière marin",12,2,17],["Ode secrète",1,2,18],["Le rameur",1,2,19],["Palme",9,2,20]]]]],["Poésie","Pièces diverses de toute époque","",[["",[["Insinuant II",1,3,0],["Heure",1,3,1],["L’oiseau cruel…",1,3,2],["À l’aurore…",1,3,3],["Équinoxe",6,3,4],["Pour votre hêtre « suprême »",1,3,5],["La caresse",1,3,6],["Chanson à part",1,3,7],["Le Philosophe et « La Jeune Parque »",6,3,8]]]]],["Poésie","Amphion","1931",[["",[["Amphion",18,4,0]]]]],["Poésie","Sémiramis","1934",[["",[["Sémiramis",10,5,0]]]]],["Poésie","Paraboles","1935",[["",[["Paraboles",11,6,0]]]]],["Poésie","Louanges de l’eau","1935",[["",[["Louanges de l’eau",6,7,0]]]]],["Poésie","L’Ange","1945",[["",[["L’Ange",2,8,0]]]]],["Poésie","Les Bucoliques de Virgile","traduction en vers",[["",[["Variations sur les Bucoliques",27,9,0],["1. Tityre",7,9,1],["2. Alexis",6,9,2],["3. Palémon",12,9,3],["4. Pollion",6,9,4],["5. Daphnis",6,9,5],["6. Silène",6,9,6],["7. Mélibée",6,9,7],["8. Les Magiciennes",10,9,8],["9. Moeris",5,10,0],["10. Gallus",6,10,1]]]]],["Récits et dialogues","Monsieur Teste","1896-1946",[["",[["Préface",10,11,0],["La Soirée avec Monsieur Teste",26,11,1],["Lettre de Madame Émilie Teste",15,11,2],["Extraits du Log-book de Monsieur Teste",32,11,3],["Lettre d’un ami",20,12,0],["La Promenade avec Monsieur Teste",6,12,1],["Dialogue",2,12,2],["Pour un portrait de Monsieur Teste",14,12,3],["Quelques pensées de Monsieur Teste",26,12,4],["Fin de Monsieur Teste",3,12,5]]]]],["Récits et dialogues","Histoires brisées","1950",[["",[["Avertissement",2,13,0],["Calypso",1,13,1],["Robinson",21,13,2],["Histoire de Héra",1,13,3],["L’esclave",4,13,4],["Journal d’Emma, nièce de Monsieur Teste",1,13,5],["D’Élisabeth à Rachel",1,13,6],["Rachel",6,13,7],["L’île Xiphos",33,13,8],["Acem",13,14,0],["Poèmes",3,14,1],["Fragments",8,14,2]]]]],["Récits et dialogues","Eupalinos ou l’Architecte","1921",[["",[["Eupalinos ou l’Architecte",117,15,0]]]]],["Récits et dialogues","L’Âme et la Danse","1921",[["",[["L’Âme et la Danse",54,16,0]]]]],["Récits et dialogues","Dialogue de l’arbre","1943",[["",[["Dialogue de l’arbre",36,17,0]]]]],["Récits et dialogues","L’Idée fixe ou Deux hommes à la mer","1932",[["",[["Au lecteur",1,18,0],["L’Idée fixe",91,19,0]]]]],["Récits et dialogues","Mon Faust","1941",[["",[["Au lecteur",3,20,0]]],["Lust, la demoiselle de cristal",[["Acte premier",64,20,1],["Acte deuxième",44,21,0],["Acte troisième",95,22,0]]],["Le Solitaire",[["Acte premier",20,23,0],["Intermède",18,23,1]]]]],["Carnets et pensées","Tel quel","1941-1943",[["",[["Choses tues",188,24,0],["Moralités",105,25,0],["Ébauches de pensées",3,25,1],["Littérature",109,26,0],["Cahier B 1910",112,27,0]]],["Rhumbs",[["Note",1,27,1],["Au hasard et au crayon",31,27,2],["Moralités",45,28,0],["Croquis",7,28,1],["Littérature",84,28,2],["Arrière-pensées",44,28,3]]],["Autres Rhumbs",[["Rêves",7,29,0],["Poésie perdue",16,29,1],["Mers",14,29,2],["Littérature",44,29,3],["Moralités",67,30,0]]],["Analecta",[["Avant-propos",3,30,1],["Analecta",134,31,0]]],["",[["Suite",92,32,0]]]]],["Carnets et pensées","Mélange","1941",[["",[["Avis au lecteur",1,33,0],["Mélange c’est l’esprit",1,33,1]]],["Mélange",[["Humanités",5,33,2],["Vie et fortune",1,33,3],["Tendresse",1,33,4],["Le sonnet d’Irène",1,33,5],["Mer",3,33,6],["La cathédrale",2,33,7],["À Grasse",4,33,8],["Montpellier",1,33,9],["Genève",1,33,10],["Tiger",3,33,11],["Le même",2,33,12],["Automne",1,33,13],["Colloque (pour deux flûtes)",1,33,14],["Enfance aux cygnes",3,33,15],["Diamants",3,33,16],["L’esprit",1,33,17],["Tais-toi",1,33,18],["Le vide et le plein",1,33,19],["Réveil",2,33,20],["Sinistre",1,33,21],["Petites choses",1,33,22],["Croquis",1,33,23],["Aphorisme",1,33,24],["Souvenir",3,33,25],["Humanités",5,33,26],["Une chambre hantée",2,33,27],["Intérieur",1,33,28],["Magie",1,33,29],["Rêve",1,33,30],["Boutique de poète",2,33,31],["Marine",1,33,32],["« Penseur »",1,33,33],["Regard",1,33,34],["Moments",6,33,35],["Visage de dame",1,33,36],["Marine",1,33,37],["Idées",2,33,38],["Divinités",1,33,39],["À Josaphat",1,33,40],["Amor",8,33,41],["L’huître",1,33,42],["Psaume Y",2,33,43],["Psaume Z",2,33,44],["Fortune selon l’esprit",2,33,45],["Question de placement",1,33,46],["Pathos",7,33,47],["Politique organo-psychique",3,33,48],["Bouche",1,33,49],["La distraite",1,33,50],["Moralités",11,33,51],["Neige",1,33,52],["Humanités",10,33,53],["Maléfices",13,33,54],["Grandeurs",8,33,55],["Avec soi seul",3,33,56],["Le visionnaire",1,33,57],["Étrangetés",5,33,58],["Humanités",6,33,59],["L’esthète",2,33,60],["Oiseaux",2,34,0],["Réveil",1,34,1],["Psaume T",1,34,2],["Larmes",1,34,3]]],["Petites études",[["Tête-à-tête",3,34,4],["Entre nous",4,34,5],["Prison",2,34,6],["Choses humaines",12,34,7],["Visage",5,34,8],["Le « mal d’amour »",2,34,9]]],["Poésie brute",[["Méditation avant pensée",6,34,10],["Motifs ou moments",1,34,11],["Au soleil",1,34,12],["À la vie",1,34,13],["Final",1,34,14],["Il y a cinquante ans…",1,34,15],["Matin",3,34,16],["Psaume devant la bête",1,34,17],["Chant de l’Idée-maîtresse",3,34,18]]],["Colloques",[["Orgueil pour orgueil",2,34,19],["Colloque dans un être",12,34,20],["Socrate et son médecin",9,34,21]]],["Instants",[["Instants",6,34,22],["Le beau est négatif",9,34,23],["L’épreuve",1,34,24],["Humanités",2,34,25],["Des couleurs",4,34,26],["Mythologie",2,34,27],["Un homme libre",12,34,28],["Univers",1,34,29],["Questions intérieures",2,34,30],["Polémistes",1,34,31],["Un regard charitable",1,34,32],["Grandeurs",2,34,33],["Sunt qui : il en est qui…",1,35,0],["Question d’histoire",2,35,1],["Aperçus",29,35,2],["Monologue ou dialogue ?",12,35,3],["Au commencement était la fable",1,35,4],["Le phénomène photo-poétique",3,35,5],["Poet’s corner",2,35,6],["Homo quasi novus",1,35,7],["La vie difficile",2,35,8],["Rires sur la mer",1,35,9],["Philosophie naturelle",6,35,10],["L’ange étonné",1,35,11],["Épigramme",1,35,12],["Animalités",7,35,13]]],["",[["Cantate du Narcisse",25,35,14]]]]],["Carnets et pensées","Mauvaises pensées et autres","1942",[["",[["A",58,36,0],["B",31,36,1],["C",5,36,2],["D",43,36,3],["E",15,36,4],["F",7,36,5],["G",63,37,0],["H",9,37,1],["I",12,37,2],["J",36,37,3],["K",10,37,4],["L",15,37,5],["M",29,37,6],["N",20,38,0],["O",17,38,1],["P",34,38,2],["Q",35,38,3],["R",18,38,4],["S",32,38,5],["T",37,38,6]]]]],["Essais","Variété","1924-1944",[["Études littéraires",[["Villon et Verlaine",10,39,0],["Pontus de Tyard",4,39,1],["Cantiques spirituels",19,39,2],["Variation sur une pensée",19,40,0],["Au sujet d’Adonis",28,40,1],["Oraison funèbre d’une fable",5,40,2],["Sur Bossuet",3,41,0],["Sur Phèdre femme",10,41,1],["Préface aux « Lettres persanes »",18,41,2],["Voltaire",18,42,0],["Discours en l’honneur de Goethe",35,43,0],["Stendhal",34,44,0],["Victor Hugo créateur par la forme",11,45,0],["Souvenir de Nerval",12,45,1],["Situation de Baudelaire",32,45,2],["La tentation de (saint) Flaubert",7,46,0],["Stéphane Mallarmé",7,46,1],["Le Coup de dés",17,46,2],["Dernière visite à Mallarmé",7,46,3],["Lettre sur Mallarmé",21,46,4],["Je disais quelquefois à Stéphane Mallarmé…",34,47,0],["Stéphane Mallarmé",22,48,0],["Sorte de préface",8,48,1],["Existence du symbolisme",37,49,0],["Mallarmé",6,49,1],["Passage de Verlaine",11,49,2],["Remerciement à l’Académie française",54,50,0],["Durtal",7,51,0],["Souvenir de J.-K. Huysmans",3,51,1],["Discours sur Émile Verhaeren",18,51,2],["Discours sur Henri Bremond",11,51,3],["Hommage à Marcel Proust",9,52,0],["Souvenirs littéraires",18,52,1]]],["Études philosophiques",[["Fragment d’un Descartes",10,52,2],["Descartes",32,53,0],["Une vue de Descartes",21,54,0],["Seconde vue de Descartes",3,55,0],["Le retour de Hollande",16,55,1],["Au sujet d’Eurêka",32,55,2],["Svedenborg",13,56,0],["Discours sur Bergson",4,56,1],["L’homme et la coquille",20,57,0],["Discours aux chirurgiens",22,58,0],["Réflexions simples sur le corps",7,58,1],["Études et fragments sur le rêve",12,58,2],["Rapport sur les prix de vertu",23,59,0],["La « peur des morts »",7,59,1],["Petite lettre sur les mythes",18,60,0]]],["Essais quasi politiques",[["Une conquête méthodique",23,60,1],["La crise de l’esprit",58,61,0],["La politique de l’esprit",47,62,0],["Propos sur l’intelligence",28,63,0],["Le bilan de l’intelligence",16,64,0],["Inspirations méditerranéennes",28,65,0],["Réponse au remerciement du maréchal Pétain",65,66,0],["Discours de l’histoire",19,67,0],["Petits textes autour de la politique",18,67,1]]],["Théorie poétique et esthétique",[["Introduction à la méthode de Léonard de Vinci",36,68,0],["Note et digression",42,69,0],["Avant-propos à la connaissance de la déesse",12,70,0],["Questions de poésie",14,70,1],["Discours sur l’esthétique",38,71,0],["Poésie et pensée abstraite",46,72,0],["Première leçon du cours de poétique",38,73,0],["Discours au Pen Club",7,73,1],["Propos sur la poésie",30,74,0],["Nécessité de la poésie",9,74,1],["Philosophie de la danse",13,75,0],["Notion générale de l’art",16,75,1],["L’invention esthétique",10,75,2]]],["Enseignement",[["Discours à la Maison d’éducation de la Légion d’honneur",14,76,0],["Discours pour la distribution des prix du collège de Sète",20,76,1],["L’enseignement de la poétique au Collège de France",8,76,2]]],["Mémoires du poète",[["Calepin d’un poète",27,77,0],["Fragments des mémoires d’un poème",25,78,0],["Le Prince et la Jeune Parque",13,79,0],["Au sujet du « Cimetière marin »",19,79,1],["Commentaires de « Charmes »",8,79,2]]]]],["Essais","Regards sur le monde actuel","1931-1945",[["",[["Avant-propos",30,80,0],["Notes sur la grandeur et décadence de l’Europe",14,80,1],["De l’histoire",9,80,2],["Réflexions mêlées",6,80,3],["Hypothèse",6,80,4],["Des partis",22,80,5],["Fluctuations sur la liberté",21,81,0],["L’idée de dictature",16,81,1],["Au sujet de la dictature",9,81,2],["Souvenir actuel",10,82,0],["L’Amérique, projection de l’esprit européen",8,82,1],["Images de la France",28,82,2],["Fonction de Paris",7,82,3],["Présence de Paris",9,82,4],["Le Yalou",12,83,0],["Propos sur le progrès",10,83,1],["Orient et Occident",15,83,2],["Introduction à un dialogue sur l’art",5,83,3],["Orientem versus",6,83,4],["Pensée et art français",26,84,0],["Notre destin et les lettres",28,84,1],["La liberté de l’esprit",60,85,0],["La France travaille",9,85,1],["Métier d’homme",6,86,0],["Coup d’œil sur les lettres françaises",5,86,1],["Économie de guerre de l’esprit",4,86,2],["Fonction et mystère de l’Académie",15,86,3],["Le centre universitaire méditerranéen",24,87,0],["Présentation du « musée de la littérature »",5,87,1],["Un problème d’exposition",16,87,2],["Respirer",2,87,3],["Ultima verba",1,87,4]]]]],["Essais","Pièces sur l’art","1931-1936",[["",[["De l’éminente dignité des arts du feu",5,88,0],["Les broderies de Marie Monnier",3,88,1],["Les deux vertus d’un livre",7,88,2],["Livres",4,88,3],["De la diction des vers",13,88,4],["Lettre à Madame C…",4,88,5],["Les droits du poète sur la langue",7,88,6],["Poèmes chinois",11,88,7],["Au concert Lamoureux en 1893",10,88,8],["Histoire d’Amphion",12,89,0],["La conquête de l’ubiquité",4,89,1],["Glose sur quelques peintures",3,89,2],["Le problème des musées",10,89,3],["Les fresques de Paul Véronèse",9,89,4],["Petit discours aux peintres graveurs",8,89,5],["Berthe Morisot",9,89,6],["Autour de Corot",24,90,0],["Triomphe de Manet",11,90,1],["Regards sur la mer",7,90,2],["« L’infini esthétique »",8,91,0],["Préambule",8,91,1],["Variations sur la céramique illustrée",12,91,2],["Mon buste",13,91,3],["Fontaines de mémoire",6,91,4]]]]],["Essais","Degas Danse Dessin","1936",[["",[["Degas",14,92,0],["De la danse",10,92,1],["37, rue Victor-Massé",14,92,2],["Degas et la révolution",11,92,3],["Propos",3,92,4],["22 octobre 1905",5,92,5],["Voir et tracer",7,92,6],["Travail et méfiance",2,92,7],["Cheval, danse et photo",4,92,8],["Du sol et de l’informe",9,93,0],["Du nu",10,93,1],["Politique de Degas",4,93,2],["Mimique",8,93,3],["Digression",3,93,4],["Autre digression",5,93,5],["Degas et le sonnet",8,93,6],["Degas, fou de dessin…",8,93,7],["Suite du précédent",2,93,8],["Moralité",1,93,9],["Péché d’envie",1,93,10],["Quelques « mots » et divers traits",10,93,11],["Autres « mots »",4,93,12],["Réflexion sur le paysage et bien d’autres choses",6,93,13],["Art moderne et grand art",3,93,14],["Raccourci de la peinture",2,93,15],["Romantisme",2,93,16],["Le dessin n’est pas la forme…",5,93,17],["Souvenirs de Berthe Morisot sur Degas",0,93,18],["Le langage des arts",7,94,0],["Questions d’époques",4,94,1],["Souvenirs de Monsieur Ernest Rouart",0,94,2],["Crépuscule et final",7,94,3]]]]]];
+// PARTIES : toutes les parties, dans l'ordre ; o = œuvre, g = groupe.
+const PARTIES=OEUVRES.flatMap(([,,,groupes],o)=>groupes.flatMap(([g,l])=>l.map(([titre,n,f,r])=>({o,g,titre,n,f,r}))));
+const DE=OEUVRES.map((_,o)=>PARTIES.filter(p=>p.o===o)),NOMBRE=DE.map(l=>l.reduce((s,p)=>s+p.n,0));
+const $=i=>document.getElementById(i),hasard=n=>Math.floor(Math.random()*n);
+const calme=matchMedia('(prefers-reduced-motion: reduce)');
+const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(etapes,{duration:duree,delay:delai,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'}).finished.catch(()=>{});
+const entrer=(e,delai=0)=>{e.style.opacity='';return jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai)};
+const fichiers=[];
+const charger=n=>fichiers[n]??=fetch(n+'.json?v=3a49332d').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete fichiers[n];throw e});
+let actuel=null,occupe=false;
+// L'œuvre d'abord : à nombre égal, Variété et Tel quel cacheraient les poèmes. Le poids d'une œuvre est la racine du nombre de ses passages, doublée pour la poésie.
+const POIDS=NOMBRE.map((n,o)=>Math.sqrt(n)*(OEUVRES[o][0]==='Poésie'?2:1)),TOTAL=POIDS.reduce((s,p)=>s+p,0);
+const vus=OEUVRES.map(()=>new Set());
+// Dans une œuvre, tous les passages ont la même chance, et aucun ne revient avant que tous soient sortis.
+const piocher=()=>{
+  let x=Math.random()*TOTAL,o=0;while(o<POIDS.length-1&&(x-=POIDS[o])>=0)o++;
+  if(vus[o].size>=NOMBRE[o])vus[o].clear();
+  let k;do k=hasard(NOMBRE[o]);while(vus[o].has(k));
+  vus[o].add(k);let i=0;while(k>=DE[o][i].n)k-=DE[o][i++].n;
+  return{partie:DE[o][i],k}};
+// Le prochain passage est tiré d'avance, et son fichier chargé : le clic répond aussitôt.
+let prochain=piocher();
+charger(prochain.partie.f).catch(()=>{});
+// Met le texte dans e : l'italique entre accolades, et la marque du passage tiré s'il le faut.
+const ecrire=(e,t,marque)=>{
+  if(marque){const m=document.createElement('mark');e.append(m);e=m}
+  t.split(/[{}]/).forEach((s,i)=>{if(!s)return;if(i%2){const c=document.createElement('i');c.textContent=s;e.append(c)}else e.append(s)})};
+const CLASSES={'*':'etoile','#':'inter','@':'qui','>':'droite','|':'vers','&':'vers suivi'};
+// Ajoute à zone les blocs de a à z ; rend les paragraphes neufs. marques : [début, fin] du passage tiré.
+const poser=(zone,blocs,a,z,marques)=>{
+  const neufs=[];
+  for(let i=a;i<z;i++){
+    const b=blocs[i],genre=CLASSES[b[0]],t=genre||b[0]==='+'?b.slice(1):b,ici=!!marques&&i>=marques[0]&&i<marques[1];
+    if(b[0]==='+'&&zone.lastElementChild){const s=document.createElement('span');s.append(' ');ecrire(s,t,ici);zone.lastElementChild.append(s);neufs.push(s);continue}
+    const p=document.createElement('p');if(genre)p.className=genre;
+    if(b[0]==='*')p.textContent='*';
+    else if(b[0]==='|'||b[0]==='&'){let dans=false; // une italique peut courir sur plusieurs vers
+      for(const l of t.split('\n')){const s=document.createElement('span'),v=l.replace(/^\t+/,''),cran=l.length-v.length;
+        if(cran)s.style.setProperty('--cran',cran);
+        ecrire(s,(dans?'{':'')+v,ici);for(const c of v)if(c==='{')dans=true;else if(c==='}')dans=false;
+        p.append(s)}}
+    else ecrire(p,t,ici);
+    zone.append(p);neufs.push(p)}
+  return neufs};
+// « Tel quel · Rhumbs · Littérature » : l'œuvre en italique, puis ce qui situe le passage.
+const situer=({o,g,titre})=>{
+  const nom=OEUVRES[o][1],i=document.createElement('i');i.textContent=nom;
+  return[i,...[nom==='Variété'?'':g,titre===nom?'':titre].filter((x,k,l)=>x&&x!==l[k-1]).map(x=>' · '+x)]};
+const para=t=>{const p=document.createElement('p');p.textContent=t;return p};
+
+const quitterAccueil=()=>{
+  const m=[document.querySelector('h1'),$('tirer')],a=$('aide'),ra=a.getBoundingClientRect(),avant=m.map(e=>e.getBoundingClientRect());
+  Object.assign(a.style,{position:'fixed',margin:0,left:ra.left+'px',top:ra.top+'px',width:ra.width+'px',opacity:0});
+  jouer(a,[{opacity:1},{opacity:0}],250).then(()=>{a.hidden=true});
+  document.body.classList.remove('accueil');scrollTo(0,0);
+  m.forEach((e,i)=>{const r=e.getBoundingClientRect(),k=avant[i].width/r.width;
+    e.style.transformOrigin='0 0';
+    jouer(e,[{transform:`translate(${avant[i].left-r.left}px,${avant[i].top-r.top}px) scale(${i?k:1})`},{transform:'none'}],1100).then(()=>{e.style.transformOrigin=''})})};
+const rouler=coquille($('tirer').firstElementChild);
+const tirer=async()=>{
+  if(occupe)return;occupe=true;
+  let blocs,coupes;
+  const {partie,k}=prochain,lent=setTimeout(()=>{$('etat').textContent='Un instant…';$('etat').hidden=false},500); // un mot si c'est long
+  try{[blocs,coupes]=(await charger(partie.f))[partie.r];$('etat').hidden=true}
+  catch{$('etat').textContent='Le passage n’a pas pu être chargé. Cliquez de nouveau.';$('etat').hidden=false;occupe=false;return}
+  finally{clearTimeout(lent)}
+  const premier=document.body.classList.contains('accueil'),zone=$('tirage'),[debut,fin]=coupes[k];
+  rouler();
+  if(premier)quitterAccueil();else await encre.effacer(zone);
+  actuel={partie,blocs,debut,fin,vu:fin};
+  $('texte').replaceChildren();
+  const neufs=poser($('texte'),blocs,debut,fin),tout=blocs.slice(debut,fin);
+  $('texte').classList.toggle('long',tout.join('').length>220||tout.some(b=>/^[|&@]/.test(b)));
+  $('source').replaceChildren(...situer(partie));$('suite').hidden=fin>=blocs.length;
+  zone.hidden=false;zone.style.opacity='';
+  encre.paraitre([$('source'),...neufs.filter(e=>e.tagName==='P'),$('suite')],{delai:premier?550:0,pas:neufs.length>6?90:190});
+  prochain=piocher();charger(prochain.partie.f).catch(()=>{});
+  occupe=false};
+$('tirer').addEventListener('click',tirer);
+// La suite : le bloc suivant, avec le nom ou l'intertitre qui l'annonce, jusqu'à la fin de la partie.
+$('suite').addEventListener('click',()=>{
+  if(occupe||actuel.vu>=actuel.blocs.length)return;
+  const a=actuel.vu;let z=a;
+  while(z<actuel.blocs.length&&/^[*#@]/.test(actuel.blocs[z]))z++;
+  actuel.vu=Math.min(z+1,actuel.blocs.length);
+  const neufs=poser($('texte'),actuel.blocs,a,actuel.vu),p=neufs.at(-1);$('suite').hidden=actuel.vu>=actuel.blocs.length;
+  encre.paraitre(neufs);
+  if($('suite').hidden){p.tabIndex=-1;p.focus({preventScroll:true})}
+  const r=neufs[0].getBoundingClientRect(),bas=($('suite').hidden?p:$('suite')).getBoundingClientRect().bottom+16-innerHeight;
+  if(bas>0)scrollBy({top:Math.min(bas,r.top-24),behavior:calme.matches?'auto':'smooth'})});
+// --- Le codex : choisir une œuvre, une partie, puis lire librement ---
+const lecteur=$('lecteur'),page=$('page'),choix=$('choix');
+let lieu=null,remonter=null,demande=0; // lieu : la partie ouverte en dernier
+const bouton=(texte,faire,ici,note)=>{const b=document.createElement('button');b.type='button';b.append(...[texte].flat());
+  if(note){const s=document.createElement('small');s.textContent=note;b.append(s)}
+  if(ici){b.className='ici';b.setAttribute('aria-current','true')}
+  b.addEventListener('click',faire);return b};
+const grille=(classe,boutons)=>{const g=document.createElement('div');g.className=classe;g.append(...boutons);return g};
+// Change ce que montre la fenêtre. retour : [ce que dit la flèche, où elle mène].
+const montrer=(titre,sous,retour,contenu)=>{
+  const t=document.createElement('b'),lit=!contenu;t.textContent=titre;
+  $('lecteur-titre').replaceChildren(t,sous);
+  remonter=retour?.[1];$('remonter').hidden=!retour;if(retour)$('remonter').setAttribute('aria-label',retour[0]);
+  lecteur.classList.toggle('lit',lit);
+  choix.hidden=lit;$('chapitre').hidden=$('voisins').hidden=!lit;
+  if(contenu)choix.replaceChildren(...contenu);
+  const vise=page.querySelector(lit?'mark':'.ici');
+  page.scrollTop=0;
+  if(vise){const r=vise.getBoundingClientRect(),z=page.getBoundingClientRect();
+    if(lit||r.bottom>z.bottom-40)page.scrollTop=r.top-z.top-z.height*(lit?.22:.4)}
+  if(lecteur.open){page.focus({preventScroll:true});
+    jouer(lit?$('chapitre'):choix,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],380)}};
+const intitule=t=>{const h=document.createElement('h2');h.textContent=t;return h};
+const lesOeuvres=()=>{demande++;
+  const contenu=[...new Set(OEUVRES.map(o=>o[0]))].flatMap(f=>[intitule(f),grille('livres',OEUVRES.flatMap(([famille,nom,date],o)=>
+    famille===f?[bouton(nom,()=>ouvrir(o),lieu?.o===o,date)]:[]))]);
+  // Le passage tiré, s'il y en a un, s'ouvre d'ici à sa place.
+  if(actuel){const {partie,debut,fin}=actuel;
+    contenu.unshift(intitule('Le passage tiré, à sa place'),grille('livres seul',[bouton(situer(partie),()=>lire(partie,[debut,fin]))]))}
+  montrer('Valéry','Choisissez une œuvre',null,contenu)};
+// Une œuvre d'un seul tenant s'ouvre directement.
+const ouvrir=o=>DE[o].length===1?lire(DE[o][0]):lesParties(o);
+const lesParties=o=>{demande++;
+  montrer(OEUVRES[o][1],'Choisissez un texte',['Toutes les œuvres',lesOeuvres],
+    OEUVRES[o][3].flatMap(([g],i)=>{const l=OEUVRES[o][3][i][1].map(([,,f,r])=>DE[o].find(p=>p.f===f&&p.r===r));
+      return[...(g?[intitule(g)]:i?[document.createElement('hr')]:[]),grille(l.every(p=>p.titre.length===1)?'lettres':'livres',l.map(p=>bouton(p.titre,()=>lire(p),p===lieu)))]}))};
+// La partie entière ; marques : le passage tiré, à la hauteur duquel elle s'ouvre. Un fichier peut tarder : seule la dernière demande compte.
+const lire=async(partie,marques)=>{
+  const moi=++demande,{o,g,titre}=partie,nom=OEUVRES[o][1],seule=DE[o].length===1,retour=seule?['Toutes les œuvres',lesOeuvres]:['Les textes',()=>lesParties(o)];
+  let blocs;
+  try{[blocs]=(await charger(partie.f))[partie.r]}
+  catch{if(moi===demande){const p=para('Ce texte n’a pas pu être chargé. Choisissez-le de nouveau.');p.setAttribute('role','status');montrer(nom,titre,retour,[p])}return}
+  if(moi!==demande)return;
+  lieu=partie;
+  $('chapitre').replaceChildren();poser($('chapitre'),blocs,0,blocs.length,marques);
+  const i=DE[o].indexOf(partie),voisins=[];
+  if(i)voisins.push(bouton('← '+DE[o][i-1].titre,()=>lire(DE[o][i-1])));
+  if(i<DE[o].length-1)voisins.push(bouton(DE[o][i+1].titre+' →',()=>lire(DE[o][i+1])));
+  $('voisins').replaceChildren(...voisins);
+  montrer(seule?nom:titre,seule?OEUVRES[o][2]:[nom,g].filter(Boolean).join(' · '),retour);
+  $('voisins').hidden=!voisins.length};
+$('remonter').addEventListener('click',()=>remonter?.());
+// Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
+let dernier=null;
+$('codex').addEventListener('click',()=>{
+  if(lecteur.open)return;
+  const neuf=actuel!==dernier,garde=!neuf&&lecteur.classList.contains('lit'),y=garde?+page.dataset.y||0:0;
+  if(!garde)lesOeuvres();
+  lecteur.showModal();lecteur.focus();
+  dernier=actuel;
+  if(garde)page.scrollTop=y;else if(neuf)page.scrollTop=0;else{const m=page.querySelector('.ici');m?.scrollIntoView({block:'center'})}
+  $('ombre').classList.add('la');
+  jouer(lecteur,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],500)});
+const refermer=async()=>{
+  if(!lecteur.open||!$('ombre').classList.contains('la'))return;
+  $('ombre').classList.remove('la');page.dataset.y=page.scrollTop;
+  const a=calme.matches?null:lecteur.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(10px)'}],{duration:260,easing:'ease-out',fill:'forwards'});
+  if(a)await a.finished.catch(()=>{});
+  lecteur.close();a?.cancel();$('codex').focus({preventScroll:true})};
+$('refermer').addEventListener('click',refermer);
+lecteur.addEventListener('cancel',e=>{e.preventDefault();refermer()});
+lecteur.addEventListener('close',()=>{$('ombre').classList.remove('la')});
+lecteur.addEventListener('click',e=>{if(e.target!==lecteur)return;
+  const r=lecteur.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)refermer()});
+$('tirer').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')rouler()});
+// Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
+passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;
+  entrer($('aide'),120);jouer($('tirer'),[{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'scale(.95)',offset:.7},{opacity:1,transform:'none'}],700,200)});
+}
+</script>
+<i id="pret" hidden></i>
+</body>
+</html>

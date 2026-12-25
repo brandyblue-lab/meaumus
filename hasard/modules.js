@@ -96,4 +96,26 @@ const MODULES=(()=>{
       if(genre===0&&l.length)l.push(l.pop()+' '+x);else l.push(genre===2?`<i>${x}</i>`:x);return l},[])})).slice(hasard(debuts.length));
     if(titre)passages[0].titre=titre;
     return{source:`Horace, ${LIVRES[n][0]}${LIVRES[n][1]>1?' '+romain(numero):''} · traduction de Leconte de Lisle`,blocs:passages}}},
+  {nom:'Valéry',adresse:'../valery/',async tirer(){
+    // Même tirage que sur sa page : l'œuvre d'abord, puis un de ses passages. Les signes en tête de bloc sont expliqués dans outils/valery/lire.py.
+    const {oeuvres}=await lire('../valery/oeuvres.json'),parties=oeuvres.map(o=>o[3].flatMap(([groupe,l])=>l.map(p=>({groupe,p})))),nombres=parties.map(l=>l.reduce((s,x)=>s+x.p[1],0));
+    const poids=nombres.map((n,o)=>Math.sqrt(n)*(oeuvres[o][0]==='Poésie'?2:1));
+    let x=Math.random()*poids.reduce((s,p)=>s+p,0),o=0;while(o<poids.length-1&&(x-=poids[o])>=0)o++;
+    let k=piocher('valery'+o,nombres[o]),i=0;while(k>=parties[o][i].p[1])k-=parties[o][i++].p[1];
+    const {groupe,p:[titre,,fichier,rang]}=parties[o][i],oeuvre=oeuvres[o][1],[blocs,coupes]=(await lire(`../valery/${fichier}.json`))[rang],[debut,fin]=coupes[k];
+    const italique=t=>t.replace(/\{/g,'<i>').replace(/\}/g,'</i>');
+    const rendre=l=>{const r=[];let titre,qui='';
+      for(const b of l){const s=b[0],t='*#@>|&+'.includes(s)?b.slice(1):b;
+        if(s==='*')continue;
+        if(s==='#'){titre=t.replace(/[{}]/g,'');continue}
+        if(s==='@'){qui=`<i>${t.replace(/[{}]/g,'')}</i>`;continue}
+        if(s==='+'&&r.length){r.at(-1).t[r.at(-1).t.length-1]+=' '+italique(t);continue}
+        if(s==='&'&&r.at(-1)?.forme==='vers'){r.at(-1).t.push(...vers(t));continue}
+        const corps=s==='|'||s==='&'?vers(t):[italique(t.replace(/\n/g,' '))];
+        r.push({titre,t:qui?[qui,...corps]:corps,...(s==='|'||s==='&')&&{forme:'vers'}});titre=undefined;qui=''}
+      return r};
+    // Une italique qui court sur plusieurs vers se referme à la fin de chacun.
+    const vers=t=>{let dans=false;return t.split('\n').map(l=>{const v=(dans?'{':'')+l.trim();dans=v.lastIndexOf('{')>v.lastIndexOf('}');return italique(v+(dans?'}':''))})};
+    const passage=rendre(blocs.slice(debut,fin));
+    return{source:['Paul Valéry',`<i>${oeuvre}</i>`,oeuvre==='Variété'?'':groupe,titre===oeuvre?'':titre].filter((x,n,l)=>x&&x!==l[n-1]).join(' · '),tete:passage.length,blocs:[...passage,...rendre(blocs.slice(fin))]}}},
   ].filter(m=>!m.secret||motDePasse()&&self.crypto?.subtle)})();
