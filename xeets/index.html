@@ -29,20 +29,32 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 #aide{margin:-14px 0 18px;font-size:20px;line-height:1.4;font-style:italic;color:var(--soft)}
 #tirer{display:block;width:80px;height:80px;margin:0 auto;padding:6px;border:0;border-radius:8px;-webkit-appearance:none;appearance:none;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #tirer svg{display:block;width:100%;height:100%;transform-origin:50% 95%;transition:transform .5s var(--doux)}
-@media(hover:hover){#tirer:hover svg{transform:rotate(-5deg)}#source a:hover{color:var(--ink)}}
+@media(hover:hover){#tirer:hover svg{transform:rotate(-5deg)}}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
-#texte{margin:72px 0 24px;font-size:calc(clamp(20px,3.4vw,24px)*var(--taille,1));line-height:1.5}
+#date{display:block;width:fit-content;margin:72px 0 14px;font-size:16px;line-height:1.4;font-style:italic;color:var(--soft)}
+#texte{margin:0 0 24px;font-size:calc(clamp(20px,3.4vw,24px)*var(--taille,1));line-height:1.5}
 #texte p,#cite p{margin:0;overflow-wrap:break-word;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 #texte p.suite,#cite p.suite{margin-top:.7em}
 #texte a,#cite a{color:inherit;overflow-wrap:anywhere;text-decoration-thickness:1px;text-underline-offset:4px}
 #cite{margin:0 0 24px;padding-left:18px;border-left:1px solid rgb(var(--trait)/.45);font-size:calc(clamp(17px,2.8vw,19px)*var(--taille,1));line-height:1.5;color:var(--soft)}
 #cite img{display:block;max-width:100%;width:auto;height:auto;max-height:40vh}#cite p+img{margin-top:12px}
 #images{display:grid;gap:14px;margin:0 0 24px}
-#texte[hidden]+#images{margin-top:72px}
 #images img{display:block;width:auto;height:auto;max-width:100%;max-height:80vh;margin:0 auto}
-#source{margin:0;text-align:center;font-size:15px;color:var(--soft)}
-#source a{display:inline-block;padding:8px 0;color:inherit;font-style:italic;text-decoration-thickness:1px;text-underline-offset:4px}
+#info,#fermer{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;border:0;background:none;padding:0;width:44px;height:44px;min-height:0;color:var(--soft);display:grid;place-items:center}
+#info{position:absolute;top:12px;right:12px}
+#info span{width:26px;height:26px;border:1px solid;border-radius:50%;font-size:17px;line-height:23px;font-style:italic;text-align:center;transition:color .25s,background-color .25s}
+@media(hover:hover){#info:hover span{background:var(--ink);border-color:var(--ink);color:var(--bg)}#fermer:hover{color:var(--ink)}}
+dialog{width:min(27em,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:30px 30px 28px;border:1px solid rgb(var(--trait)/.35);border-radius:4px;background:var(--panneau);color:var(--ink)}
+dialog:focus{outline:0}
+dialog::backdrop{background:none}
+/* L'ombre derrière les informations est un vrai élément, pour s'installer et se retirer en fondu. */
+#ombre{position:fixed;inset:0;z-index:50;background:var(--ombre);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease-out,visibility 0s .3s}
+#ombre.la{opacity:1;visibility:visible;transition:opacity .45s ease-out}
+dialog p{margin:0}
+#infos-titre{margin-right:36px;font-size:19px;line-height:1.4}
+#fermer{position:absolute;top:14px;right:14px}
+#lien{display:inline-block;margin-top:12px;padding:8px 0;color:inherit;font-size:17px;font-style:italic;text-decoration-thickness:1px;text-underline-offset:4px}
 #etat{margin:16px 0 0}
 .accueil main{min-height:100vh;min-height:100dvh;padding-block:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .accueil #tirer{width:116px;height:116px}
@@ -64,12 +76,19 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 <div class="molette"></div>
 <p id="etat" role="status" hidden></p>
 <article id="tirage" hidden>
+<time id="date"></time>
 <div id="texte"></div>
 <div id="images" hidden></div>
 <blockquote id="cite" hidden></blockquote>
-<p id="source"><time id="date"></time> · <a id="lien" target="_blank" rel="noopener">Voir sur X</a></p>
 </article>
 </main>
+<button id="info" type="button" aria-label="Informations" aria-haspopup="dialog"><span aria-hidden="true">i</span></button>
+<div id="ombre"></div>
+<dialog id="infos" tabindex="-1" aria-labelledby="infos-titre">
+<button id="fermer" type="button" aria-label="Fermer"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="1.3"/></svg></button>
+<p id="infos-titre">Un recueil des posts de Meaume (<span translate="no">@niki_junpei</span>) sur X depuis 2022, sans les reposts ni les réponses. Chaque clic sur l’agneau pascal en tire un au hasard.</p>
+<a id="lien" href="https://x.com/niki_junpei" target="_blank" rel="noopener">Voir le compte sur X</a>
+</dialog>
 <script>
 {
 // posts.json, du plus récent au plus ancien : {id, date, texte, langue ?, images ? [[adresse, largeur, hauteur]], cite ? identifiant}. Refait par outils/posts.py.
@@ -119,11 +138,27 @@ $('tirer').addEventListener('click',async()=>{
   $('texte').lang=p.langue||'';$('texte').replaceChildren(...composer(p.texte));$('texte').hidden=!p.texte;
   $('images').hidden=!im.length;$('images').replaceChildren(...im.map(image));
   $('cite').hidden=!c;$('cite').lang=c&&c.langue||'';$('cite').replaceChildren(...c?[...composer(c.texte),...(c.images||[]).slice(0,1).map(image)]:[]);
-  $('date').dateTime=p.date;$('date').textContent=new Date(p.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-  $('lien').href=`https://x.com/${COMPTE}/status/${p.id}`;
+  $('date').dateTime=p.date;$('date').textContent=new Date(p.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}).replace(/^1 /,'1er ');
+  $('lien').href=`https://x.com/${COMPTE}/status/${p.id}`;$('lien').textContent='Voir ce post sur X';
   zone.hidden=false;zone.style.opacity='';
-  encre.paraitre([...$('texte').children,...[$('images'),$('cite')].filter(e=>!e.hidden),$('source')],{delai:premier?550:0});
+  encre.paraitre([$('date'),...$('texte').children,...[$('images'),$('cite')].filter(e=>!e.hidden)],{delai:premier?550:0});
   occupe=false});
+// Fenêtre d'information : se ferme par la croix, la touche Échap ou un clic à côté.
+$('info').addEventListener('click',()=>{const d=$('infos');d.showModal();d.focus();d.scrollTop=0; // le contour n'apparaît sur la croix qu'au clavier
+  $('ombre').classList.add('la');
+  jouer(d,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],450)});
+const fermerInfos=async()=>{const d=$('infos');
+  if(!d.open||!$('ombre').classList.contains('la'))return; // déjà en train de se fermer
+  $('ombre').classList.remove('la');
+  const a=calme.matches?null:d.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(8px)'}],{duration:260,easing:'ease-out',fill:'forwards'});
+  if(a)await a.finished.catch(()=>{});
+  d.close();a?.cancel()};
+$('infos').addEventListener('cancel',e=>{e.preventDefault();fermerInfos()}); // touche Échap
+$('infos').addEventListener('close',()=>$('ombre').classList.remove('la'));
+$('fermer').addEventListener('click',fermerInfos);
+$('infos').addEventListener('click',e=>{if(e.target!==$('infos'))return;
+  const r=$('infos').getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)fermerInfos()});
 // Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
 passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;
   entrer($('aide'),120);jouer($('tirer'),[{opacity:0},{opacity:1}],700,200)});
