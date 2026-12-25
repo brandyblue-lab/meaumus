@@ -1,5 +1,5 @@
 // Les pages qui entrent dans le tirage au hasard (hasard/index.html). Chacune a la même chance d'être tirée, quelle que soit sa longueur.
-// Hellenes et Imperatores n'y sont pas, à la demande de Meaume.
+// Seules y entrent les pages rangées sous le dé de l'accueil. Celles de l'étude (Hellenes, Imperatores, Auf Deutsch, Latine) n'y sont pas, à la demande de Meaume.
 //
 // POUR INSCRIRE UNE PAGE : une entrée de plus dans MODULES, et rien d'autre à toucher.
 //   nom      ce que dit le lien, « Ouvrir … »
@@ -35,12 +35,6 @@ const MODULES=(()=>{
     v.add(k);return k};
   const romain=n=>[[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s,[v,c])=>{while(n>=v){s+=c;n-=v}return s},'');
   const prose=l=>l.map(t=>({t}));
-  // Une phrase mot à mot : la phrase et sa traduction ; la suite est l'analyse de la traduction.
-  const phrase=async(page,lang)=>{
-    const {phrases}=await lire(`../${page}/phrases.json`),[auteur,oeuvre,date,texte,traduction,analyse]=phrases[piocher(page,phrases.length)];
-    const joindre=l=>l.map(m=>typeof m==='string'?m:m[0]).join('');
-    return{source:[auteur,oeuvre,date].join(' · '),tete:2,
-      blocs:[{t:joindre(texte),forme:'phrase',lang},{t:joindre(traduction),forme:'traduction'},...prose(analyse.map(t=>t.replace(/\*([^*]+)\*/g,'<i>$1</i>')))]}};
 
   return[
   {nom:'Which DR ?',adresse:'../whichdr/',secret:true,async tirer(){
@@ -52,10 +46,6 @@ const MODULES=(()=>{
   {nom:'Petits traités',adresse:'../petitstraites/',secret:true,async tirer(){
     const {tomes,traites,fragments}=await dechiffrer('../petitstraites/livre.bin'),[n,section,paras]=fragments[piocher('pt',fragments.length)],[tome,num,titre]=traites[n];
     return{source:['Pascal Quignard',`<i>Petits traités</i>, tome ${tomes[tome]}`,`${num==='I'?'Premier traité':num+'<sup>e</sup> traité'}, <i>${titre}</i>`,section].filter(Boolean).join(' · '),blocs:prose(paras)}}},
-
-  {nom:'Auf Deutsch',adresse:'../aufdeutsch/',tirer:()=>phrase('aufdeutsch','de')},
-
-  {nom:'Latine',adresse:'../latine/',tirer:()=>phrase('latine')}, // sans lang="la" : la police y changerait les u en v
 
   {nom:'Ancien Testament',adresse:'../ancientestament/',async tirer(){
     // [livre, versets à tirer, …], recopié de sa page : tous les versets ont la même chance, et seul le livre tiré est chargé.
