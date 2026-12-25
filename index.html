@@ -17,39 +17,39 @@
 <link rel="preload" href="polices/garamond-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
 <link rel="stylesheet" href="couleurs.css?v=1">
-<link rel="stylesheet" href="passage.css?v=6">
+<link rel="stylesheet" href="passage.css?v=7">
 <script src="passage.js?v=5"></script>
 <style>
 :root{--doux:cubic-bezier(.22,.8,.3,1);--ample:cubic-bezier(.45,.05,.15,1);
   --large:min(440px,100vw - 92px,78vh);            /* le tableau */
   --rayon:min(37vw,27vh,215px);                     /* le cercle des icônes */
-  --monte:-34px;--baisse:44px}
+  --monte:-34px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 "EB Garamond",Garamond,Georgia,serif}
 /* Le titre n'est pas affiché : il reste pour les lecteurs d'écran. */
 h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* L'accueil a deux temps, portés par <main data-temps> : « tableau » (la gravure et sa phrase) et « cercle » (la gravure floue, les icônes autour).
-   « module » est le départ : l'icône touchée gagne le centre pendant que sa page arrive, et passage.css poursuit le mouvement. */
+   « module » est le départ : les autres icônes pâlissent en attendant la page, puis passage.css fait tout le mouvement.
+   Ne rien flouter ni déplacer ici : iOS prend l'image de départ sans ce flou, et les icônes redeviennent nettes d'un coup. */
 main{position:relative;height:100vh;height:100dvh;display:grid;place-items:center;overflow:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 main>*{grid-area:1/1}
 #tableau{display:block;width:var(--large);margin:0;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transform:translateY(var(--monte));transition:transform 1.1s var(--ample),filter .9s ease,opacity .9s ease;will-change:transform,filter}
 #gravure{display:block;width:100%;aspect-ratio:3/2}
 [data-temps=cercle] #tableau{transform:scale(1.12);filter:blur(11px);opacity:.44}
-[data-temps=module] #tableau{transform:scale(1.2);filter:blur(18px);opacity:.17}
+[data-temps=module] #tableau{transform:scale(1.12);filter:blur(11px);opacity:.3;transition:opacity .3s ease}
 /* La phrase vient après coup, discrète : on regarde d'abord le tableau. */
 #invite{margin:0;width:min(100vw - 40px,30em);text-align:center;text-wrap:balance;font-size:17px;line-height:1.4;font-style:italic;color:var(--soft);opacity:0;pointer-events:none;transform:translateY(calc(var(--large)/3 + var(--monte) + 34px + 50%));transition:opacity .3s ease}
 .invite[data-temps=tableau] #invite{opacity:.72;transition:opacity 1.6s ease .3s}
 ul{position:relative;margin:0;padding:0;list-style:none;width:0;height:0}
 /* Chaque icône est dessinée à sa grande taille puis réduite dans le cercle : elle reste nette quand elle grandit.
    --a : sa place sur le cercle ; --r : sa distance au centre ; --e : son échelle ; --v : le retard de départ, qui la fait venir en spirale. */
-li{position:absolute;left:-64px;top:-64px;width:128px;height:128px;--a:calc(var(--i)*360deg/var(--n));--r:var(--rayon);--e:.55;--v:0deg;--y:0px;
-  transform:translateY(var(--y)) rotate(calc(var(--a) - var(--v))) translateY(calc(var(--r)*-1)) rotate(calc(var(--v) - var(--a))) scale(var(--e));
-  transition:transform .95s var(--ample),opacity .6s ease,filter .6s ease}
-[data-temps=tableau] li{--r:0px;--e:.12;--v:75deg;opacity:0;visibility:hidden;transition:transform .7s var(--ample),opacity .45s ease .1s,filter .4s,visibility 0s .7s}
+li{position:absolute;left:-64px;top:-64px;width:128px;height:128px;--a:calc(var(--i)*360deg/var(--n));--r:var(--rayon);--e:.55;--v:0deg;
+  transform:rotate(calc(var(--a) - var(--v))) translateY(calc(var(--r)*-1)) rotate(calc(var(--v) - var(--a))) scale(var(--e));
+  transition:transform .95s var(--ample),opacity .6s ease}
+[data-temps=tableau] li{--r:0px;--e:.12;--v:75deg;opacity:0;visibility:hidden;transition:transform .7s var(--ample),opacity .45s ease .1s,visibility 0s .7s}
 [data-temps=cercle] li{transition-delay:calc(var(--d)*55ms)}
-[data-temps=module] li{--r:calc(var(--rayon)*1.2);filter:blur(6px);opacity:.2}
-[data-temps=module] li.choisi{--r:0px;--e:1;--y:var(--baisse);filter:none;opacity:1;z-index:1}
+[data-temps=module] li:not(.choisi){opacity:.5;transition:opacity .3s ease}
 /* Au départ comme au retour, tout bouge ensemble. */
 [data-temps=cercle].revient li{transition-delay:0s}
 .net *,.net{transition:none!important}
@@ -68,7 +68,7 @@ a.chouette .tete{transform-origin:774px 305px;transition:transform .7s var(--dou
 a.chene{--k:1.04}
 a.abeille{--k:1.04}
 @media(hover:hover){a.croix:hover svg{transform:rotate(45deg)}a.agneau:hover svg{transform:rotate(-8deg)}a.homme:hover svg{transform:rotate(-14deg)}a.piece:hover svg{transform:rotateY(360deg)}a.chouette:hover .tete{transform:rotate(-16deg)}a.chene:hover svg{transform:rotate(-14deg)}a.abeille:hover svg{transform:translateY(-5px) rotate(12deg)}}
-@media(max-height:480px){:root{--rayon:min(37vw,33vh);--baisse:38px}}
+@media(max-height:480px){:root{--rayon:min(37vw,33vh)}}
 @media(prefers-reduced-motion:reduce){#tableau,#invite,li,a svg,a.chouette .tete{transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
 </head>
