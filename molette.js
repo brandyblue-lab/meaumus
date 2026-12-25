@@ -2,6 +2,7 @@
 // Ouvert, il montre de haut en bas le mode (clair, sombre, auto), la police, le texte justifié ou non, et la molette de taille. Les trois premiers sont appliqués par reglages.js, à charger avant.
 // La page pose <div class="molette"></div> et multiplie la taille de son texte par var(--taille,1).
 // Il reste en bas à droite de l'écran, où que l'on soit dans le texte.
+// À sa gauche, un bouton de même taille ramène en haut ; il ne paraît qu'une fois la page défilée. Il est dans la molette : il en suit la place, le fond et l'affichage.
 // Une page peut avoir une seconde molette, au réglage indépendant : data-cle (nom du réglage et de la variable, --taille par défaut),
 // data-texte (les paragraphes) et data-defile (l'élément qui défile). Voir le lecteur de Which DR.
 // Le choix est gardé dans le navigateur : il vaut pour toutes les pages et pour les visites suivantes.
@@ -43,9 +44,13 @@ main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
 .molette .nom{margin:0;height:24px;font:italic 16px/24px var(--garamond);color:var(--soft)}
 .molette .volet>div::after{content:'';position:absolute;left:11px;right:11px;bottom:0;height:1px;background:rgb(var(--trait)/.2)}
 .molette button:focus{outline:0}.molette button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+/* Le bouton qui ramène en haut, à gauche du « Aa ». */
+.molette.molette .remonter{position:absolute;right:calc(100% + 11px);bottom:-1px;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:1px solid rgb(var(--trait)/.4);border-radius:10px;background:inherit;box-shadow:none;color:var(--soft);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .25s ease,transform .25s ease,visibility 0s .25s,color .3s,border-color .3s}
+.molette.defilee:not(.ouverte) .remonter{opacity:1;visibility:visible;transform:none;transition:opacity .4s ease,transform .4s ease,color .3s,border-color .3s}
+.molette .remonter svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* Ouverte, une vitre invisible couvre la page : la toucher referme le cadre, sans rien déclencher dessous. */
 .molette-vitre{position:fixed;inset:0;z-index:55;cursor:default;-webkit-tap-highlight-color:transparent}
-@media(hover:hover){.molette:hover{color:var(--ink);border-color:rgb(var(--trait)/.7)}.molette.molette .rang button:hover{background:none;color:var(--ink)}}
+@media(hover:hover){.molette:hover:not(:has(.remonter:hover)),.molette.molette .remonter:hover{color:var(--ink);border-color:rgb(var(--trait)/.7)}.molette.molette .rang button:hover{background:none;color:var(--ink)}}
 .molette.au-clavier .roue{outline:2px solid var(--ink);outline-offset:2px}
 /* Changement de mode, de police ou d'alignement : toute la page passe d'un état à l'autre en un seul fondu. */
 .reglage *{view-transition-name:none!important}
@@ -53,7 +58,7 @@ main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
 .reglage::view-transition-new(root){animation:molette .34s ease both}
 .accueil .molette{display:none}
 @keyframes molette{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.molette.molette,.molette i,.molette.ouverte i,.molette span,.molette .volet,.molette .rang::before{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.molette.molette,.molette i,.molette.ouverte i,.molette span,.molette .volet,.molette .rang::before,.molette.molette .remonter{animation:none;transition:none}}
 </style>`);
 const monter=m=>{
   const cle=m.dataset.cle||'taille',defile=m.dataset.defile&&document.querySelector(m.dataset.defile);
@@ -63,7 +68,8 @@ const monter=m=>{
   m.innerHTML='<div class="volet"><div>'+rang('mode','modes','Mode',['clair','sombre','auto'],v=>'>'+NOMS[v])+
     rang('police','polices','Police',reglages.CHOIX.police,v=>`aria-label="${NOMS[v]}" ><span style="font-family:var(--${v});line-height:0">Aa</span>`)+'<p class="nom" aria-hidden="true"></p>'+
     rang('aligne','alignement','Texte',reglages.CHOIX.aligne,v=>'>'+NOMS[v])+'</div></div>'+
-    '<span class="sigle" aria-hidden="true">Aa</span><div class="roue"><span aria-hidden="true">a</span><i aria-hidden="true"><svg><path fill="none" stroke="currentColor" stroke-width="1"/><path fill="#0d0c0a"/></svg></i><span aria-hidden="true">A</span></div>';
+    '<span class="sigle" aria-hidden="true">Aa</span><div class="roue"><span aria-hidden="true">a</span><i aria-hidden="true"><svg><path fill="none" stroke="currentColor" stroke-width="1"/><path fill="#0d0c0a"/></svg></i><span aria-hidden="true">A</span></div>'+
+    '<button type="button" class="remonter" aria-label="Revenir en haut de la page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5V3M5.2 9.5Q10 7 12 2.6Q14 7 18.8 9.5"/></svg></button>';
   const roue=m.querySelector('.roue');
   const vitre=document.createElement('div');vitre.className='molette-vitre';vitre.hidden=true;m.before(vitre);
   const ouverte=()=>m.classList.contains('ouverte');
@@ -83,6 +89,11 @@ const monter=m=>{
     const b=e.target.closest('button');if(!b||!ouverte())return;
     reglages.choisir(b.dataset.cle,b.value,tenirLigne);cocher()});
   addEventListener('reglages',cocher);cocher();
+  // En haut : le bouton paraît après un quart d'écran, et ramène en douceur au début de ce qui défile.
+  const zone=defile||window,suivre=()=>m.classList.toggle('defilee',(defile?defile.scrollTop:scrollY)>innerHeight/4);
+  zone.addEventListener('scroll',suivre,{passive:true});suivre();
+  m.querySelector('.remonter').addEventListener('click',e=>{
+    e.stopPropagation();zone.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})});
   const svg=m.querySelector('svg'),[bord,crans]=svg.children,PAR_PX=.0042; // variation relative par pixel parcouru
   // Une roue crantée vue par la tranche : les crans se resserrent et s'amincissent vers les bords.
   const dessiner=()=>{
