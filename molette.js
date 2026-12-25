@@ -2,14 +2,16 @@
 // Ouvert, il montre de haut en bas le mode (clair, sombre, auto), la police et la molette de taille. Mode et police sont appliqués par reglages.js, à charger avant.
 // La page pose <div class="molette"></div> et multiplie la taille de son texte par var(--taille,1).
 // Il reste en bas à droite de l'écran, où que l'on soit dans le texte.
+// Une page peut avoir une seconde molette, au réglage indépendant : data-cle (nom du réglage et de la variable, --taille par défaut),
+// data-texte (les paragraphes) et data-defile (l'élément qui défile). Voir le lecteur de Which DR.
 // Le choix est gardé dans le navigateur : il vaut pour toutes les pages et pour les visites suivantes.
 {
 const MIN=.75,MAX=1.7,racine=document.documentElement;
 const borner=v=>Math.min(MAX,Math.max(MIN,v));
-const lire=()=>{try{return borner(parseFloat(localStorage.getItem('taille'))||1)}catch{return 1}};
-let taille=lire();
-const poser=()=>racine.style.setProperty('--taille',taille.toFixed(3));
-poser();
+// Un réglage encore jamais touché part de la taille générale.
+const lire=cle=>{try{return borner(parseFloat(localStorage.getItem(cle)||localStorage.getItem('taille'))||1)}catch{return 1}};
+const poser=(cle,taille)=>racine.style.setProperty('--'+cle,taille.toFixed(3));
+poser('taille',lire('taille'));
 document.head.insertAdjacentHTML('beforeend',`<style>
 html{scroll-padding-bottom:96px;overflow-anchor:none}
 main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
@@ -54,6 +56,8 @@ main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
 @media(prefers-reduced-motion:reduce){.molette.molette,.molette i,.molette.ouverte i,.molette span,.molette .volet,.molette .rang::before{animation:none;transition:none}}
 </style>`);
 const monter=m=>{
+  const cle=m.dataset.cle||'taille',defile=m.dataset.defile&&document.querySelector(m.dataset.defile);
+  let taille=lire(cle);poser(cle,taille);
   const NOMS={clair:'clair',sombre:'sombre',auto:'auto',garamond:'Garamond',didot:'Didot',baskerville:'Baskerville',cardo:'Cardo',fell:'Fell'};
   const rang=(cle,classe,titre,liste,dedans)=>`<div class="rang ${classe}" role="group" aria-label="${titre}" style="--n:${liste.length}">${liste.map(v=>`<button type="button" data-cle="${cle}" value="${v}" ${dedans(v)}</button>`).join('')}</div>`;
   m.innerHTML='<div class="volet"><div>'+rang('mode','modes','Mode',['clair','sombre','auto'],v=>'>'+NOMS[v])+
@@ -90,12 +94,12 @@ const monter=m=>{
     bord.setAttribute('d',`M0 3.2Q${R} -2.4 ${L} 3.2V${H-3.2}Q${R} ${H+2.4} 0 ${H-3.2}Z`);crans.setAttribute('d',d);decrire()};
   // Au milieu d'un long texte, la ligne que l'on lit reste à sa hauteur pendant que la taille ou la police change.
   const tenirLigne=changer=>{
-    const y=innerHeight*.4,p=scrollY>0&&[...document.querySelectorAll('#texte p')].find(e=>{const r=e.getBoundingClientRect();return r.top<=y&&r.bottom>y});
+    const y=innerHeight*.4,p=(defile?defile.scrollTop:scrollY)>0&&[...document.querySelectorAll(m.dataset.texte||'#texte p')].find(e=>e.getBoundingClientRect().bottom>y);
     const r=p&&p.getBoundingClientRect(),part=p&&(y-r.top)/r.height;
     changer();
-    if(p){const n=p.getBoundingClientRect();scrollBy({top:n.top+part*n.height-y,behavior:'instant'})}};
-  const regler=v=>tenirLigne(()=>{taille=borner(v);poser();dessiner()});
-  const garder=()=>{try{localStorage.setItem('taille',taille.toFixed(3))}catch{}};
+    if(p){const n=p.getBoundingClientRect();(defile||window).scrollBy({top:n.top+part*n.height-y,behavior:'instant'})}};
+  const regler=v=>tenirLigne(()=>{taille=borner(v);poser(cle,taille);dessiner()});
+  const garder=()=>{try{localStorage.setItem(cle,taille.toFixed(3))}catch{}};
   // Au doigt ou à la souris : on fait rouler ; un simple appui sur a ou A avance d'un cran.
   let prise=null;
   roue.addEventListener('pointerdown',e=>{
@@ -134,7 +138,8 @@ const monter=m=>{
   m.addEventListener('focusout',e=>{if(e.relatedTarget&&!m.contains(e.relatedTarget)&&ouverte())basculer(false)}); // sortie au clavier
   new ResizeObserver(dessiner).observe(svg);dessiner();
   // Retour sur une page gardée en mémoire, ou réglage fait dans un autre onglet.
-  const relire=()=>{taille=lire();poser();dessiner()};
-  addEventListener('pageshow',e=>{if(e.persisted){relire();basculer(false)}});addEventListener('storage',e=>{if(e.key==='taille')relire()})};
+  const relire=()=>{taille=lire(cle);poser(cle,taille);dessiner()};
+  addEventListener('pageshow',e=>{if(e.persisted){relire();basculer(false)}});addEventListener('storage',e=>{if(e.key===cle)relire()});
+  m.closest('dialog')?.addEventListener('close',()=>basculer(false))};
 addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.molette').forEach(monter));
 }
