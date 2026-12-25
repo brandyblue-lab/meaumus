@@ -58,7 +58,7 @@ main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
 const monter=m=>{
   const cle=m.dataset.cle||'taille',defile=m.dataset.defile&&document.querySelector(m.dataset.defile);
   let taille=lire(cle);poser(cle,taille);
-  const NOMS={clair:'clair',sombre:'sombre',auto:'auto',garamond:'Garamond',didot:'Didot',baskerville:'Baskerville',cardo:'Cardo',fell:'Fell'};
+  const NOMS={clair:'clair',sombre:'sombre',auto:'auto',garamond:'Garamond Pléiade',didot:'Didot',baskerville:'Baskerville',cardo:'Cardo',fell:'Fell'};
   const rang=(cle,classe,titre,liste,dedans)=>`<div class="rang ${classe}" role="group" aria-label="${titre}" style="--n:${liste.length}">${liste.map(v=>`<button type="button" data-cle="${cle}" value="${v}" ${dedans(v)}</button>`).join('')}</div>`;
   m.innerHTML='<div class="volet"><div>'+rang('mode','modes','Mode',['clair','sombre','auto'],v=>'>'+NOMS[v])+
     rang('police','polices','Police',reglages.CHOIX.police,v=>`aria-label="${NOMS[v]}" ><span style="font-family:var(--${v});line-height:0">Aa</span>`)+'<p class="nom" aria-hidden="true"></p></div></div>'+

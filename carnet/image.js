@@ -3,7 +3,7 @@
 //   image.dessiner(texte)   -> <canvas> ; image.exporter(texte) la partage (téléphone) ou la télécharge.
 self.image=(()=>{
 const LARGE=1600,MARGE=190,CORPS=58,LIGNE=84,BLANC=46,SURFACE=16e6; // en pixels ; au-delà de SURFACE, l'iPhone ne rend plus rien : l'image est réduite
-const FONTE='"EB Garamond",Garamond,Georgia,serif',NB='\u00a0';
+const FONTE='"Garamond Pléiade",Garamond,Georgia,serif',NB='\u00a0';
 const typo=t=>t.replace(/\r\n?/g,'\n').replace(/[ \u202f\u00a0]+([:;!?»])/g,NB+'$1').replace(/«[ \u202f\u00a0]+/g,'«'+NB).replace(/^([—–]) /gm,'$1'+NB).replace(/(\p{L})'(?=\p{L})/gu,'$1’');
 // Une ligne = un paragraphe ; une ligne vide = un blanc avant le suivant.
 const paragraphes=t=>{const r=[];let blanc=false;

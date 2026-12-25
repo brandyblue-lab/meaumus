@@ -1,9 +1,10 @@
-/* Les polices que l'on peut choisir dans le bouton « aA » (molette.js, reglages.js), en plus d'EB Garamond (garamond.css).
+/* Les polices que l'on peut choisir dans le bouton « Aa » (molette.js, reglages.js).
+   Garamond Pléiade, celle du départ, a été fournie par l'auteur du site : EB Garamond 12 adaptée, avec les ligatures ct et st, sous licence libre OFL.
    Une police n'est chargée que si elle est choisie, ou montrée dans le bouton ouvert. Toutes sont libres (OFL, voir LICENCE.txt).
-   Une page n'écrit aucun nom de police : elle prend var(--police). Le grec et les signes absents viennent d'EB Garamond.
+   Une page n'écrit aucun nom de police : elle prend var(--police). Le grec et les signes absents viennent de Garamond Pléiade.
    size-adjust : à taille égale, les minuscules ont à peu près la même hauteur d'une police à l'autre.
    Didot : celle que les appareils Apple ont déjà, sans rien télécharger ; ailleurs, Bodoni Moda, sa voisine libre la plus proche. */
-:root{--garamond:"EB Garamond",Garamond,Georgia,serif;--police:var(--garamond);
+:root{--garamond:"Garamond Pléiade",Garamond,Georgia,serif;--police:var(--garamond);
   --didot:"Didot locale","Didot de secours",var(--garamond);--baskerville:"Baskervville",var(--garamond);--cardo:"Cardo",var(--garamond);--fell:"IM Fell English",var(--garamond)}
 [data-police=didot]{--police:var(--didot)}
 [data-police=baskerville]{--police:var(--baskerville)}
@@ -27,3 +28,19 @@
 @font-face{font-family:"Cardo";font-weight:400;font-style:italic;font-display:block;size-adjust:95%;src:url(cardo-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EA0-1EFF}
 @font-face{font-family:"IM Fell English";font-weight:400;font-style:normal;font-display:block;size-adjust:92%;src:url(im-fell-english-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:"IM Fell English";font-weight:400;font-style:italic;font-display:block;size-adjust:92%;src:url(im-fell-english-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Garamond Pléiade";font-weight:400;font-style:normal;font-display:block;src:url(pleiade-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Garamond Pléiade";font-weight:400;font-style:normal;font-display:block;src:url(pleiade-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+0300-036F,U+1E00-1EFF}
+@font-face{font-family:"Garamond Pléiade";font-weight:400;font-style:normal;font-display:block;src:url(pleiade-grec-400-normal.woff2) format("woff2");unicode-range:U+0370-03FF,U+1F00-1FFF}
+@font-face{font-family:"Garamond Pléiade";font-weight:400;font-style:normal;font-display:block;src:url(pleiade-signes-400-normal.woff2) format("woff2");unicode-range:U+2070-209F,U+2150-215F,U+2190-2193,U+2212,U+2215,U+2E3A-2E3B}
+@font-face{font-family:"Garamond Pléiade";font-weight:400;font-style:italic;font-display:block;src:url(pleiade-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Garamond Pléiade";font-weight:400;font-style:italic;font-display:block;src:url(pleiade-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+0300-036F,U+1E00-1EFF}
+@font-face{font-family:"Garamond Pléiade";font-weight:400;font-style:italic;font-display:block;src:url(pleiade-grec-400-italic.woff2) format("woff2");unicode-range:U+0370-03FF,U+1F00-1FFF}
+@font-face{font-family:"Garamond Pléiade";font-weight:400;font-style:italic;font-display:block;src:url(pleiade-signes-400-italic.woff2) format("woff2");unicode-range:U+2070-209F,U+2150-215F,U+2190-2193,U+2212,U+2215,U+2E3A-2E3B}
+@font-face{font-family:"Garamond Pléiade";font-weight:700;font-style:normal;font-display:block;src:url(pleiade-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Garamond Pléiade";font-weight:700;font-style:normal;font-display:block;src:url(pleiade-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+0300-036F,U+1E00-1EFF}
+@font-face{font-family:"Garamond Pléiade";font-weight:700;font-style:normal;font-display:block;src:url(pleiade-grec-700-normal.woff2) format("woff2");unicode-range:U+0370-03FF,U+1F00-1FFF}
+@font-face{font-family:"Garamond Pléiade";font-weight:700;font-style:normal;font-display:block;src:url(pleiade-signes-700-normal.woff2) format("woff2");unicode-range:U+2070-209F,U+2150-215F,U+2190-2193,U+2212,U+2215,U+2E3A-2E3B}
+@font-face{font-family:"Garamond Pléiade";font-weight:700;font-style:italic;font-display:block;src:url(pleiade-latin-700-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Garamond Pléiade";font-weight:700;font-style:italic;font-display:block;src:url(pleiade-ext-700-italic.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+0300-036F,U+1E00-1EFF}
+@font-face{font-family:"Garamond Pléiade";font-weight:700;font-style:italic;font-display:block;src:url(pleiade-grec-700-italic.woff2) format("woff2");unicode-range:U+0370-03FF,U+1F00-1FFF}
+@font-face{font-family:"Garamond Pléiade";font-weight:700;font-style:italic;font-display:block;src:url(pleiade-signes-700-italic.woff2) format("woff2");unicode-range:U+2070-209F,U+2150-215F,U+2190-2193,U+2212,U+2215,U+2E3A-2E3B}
