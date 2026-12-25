@@ -42,7 +42,7 @@ main>*{grid-area:1/1}
 [data-temps=module] #tableau{transform:scale(1.12);filter:blur(11px);opacity:.3;transition:opacity .3s ease}
 /* La phrase vient après coup, discrète : on regarde d'abord le tableau. */
 #invite{margin:0;width:min(100vw - 40px,30em);text-align:center;text-wrap:balance;font-size:17px;line-height:1.4;font-style:italic;color:var(--soft);opacity:0;pointer-events:none;transform:translateY(calc(var(--large)/3 + var(--monte) + 34px + 50%));transition:opacity .3s ease}
-.invite[data-temps=tableau] #invite{opacity:.72;transition:opacity 1.6s ease .3s}
+.invite[data-temps=tableau] #invite{opacity:.72;transition:opacity 1.2s ease}
 ul{position:relative;margin:0;padding:0;list-style:none;width:0;height:0}
 /* Chaque icône est dessinée à sa grande taille puis réduite dans le cercle : elle reste nette quand elle grandit.
    --a : sa place sur le cercle ; --r : sa distance au centre ; --e : son échelle ; --v : le retard de départ, qui la fait venir en spirale. */
@@ -120,7 +120,7 @@ a.abeille svg{overflow:visible}.aile{transform-origin:560px 420px}.aile:first-ch
 const accueil=(()=>{
   const scene=document.querySelector('main'),nav=scene.querySelector('nav'),tableau=document.getElementById('tableau'),places=[...nav.querySelectorAll('li')];
   places.forEach((li,i)=>{li.style.setProperty('--i',i);li.style.setProperty('--d',i);li.style.setProperty('--n',places.length)});
-  setTimeout(()=>scene.classList.add('invite'),2200); // la phrase ne paraît qu'après quelques secondes, et seulement sur le tableau
+  setTimeout(()=>scene.classList.add('invite'),1000); // la phrase ne paraît qu'après une seconde, et seulement sur le tableau
   let depuis=0; // heure du dernier changement : un double appui ne saute pas une étape
   const aller=(temps,choisi)=>{
     scene.classList.toggle('revient',scene.dataset.temps==='module');
