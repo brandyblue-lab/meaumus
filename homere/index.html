@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Homère</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eee4d2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1612" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Un passage de l’Iliade ou de l’Odyssée, au hasard, dans les traductions de Leconte de Lisle et de Victor Bérard.">
+<link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<script src="../reglages.js?v=2"></script>
+<link rel="stylesheet" href="../polices/choix.css?v=3">
+<link rel="preload" href="../polices/pleiade-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../polices/pleiade-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="expect" href="#pret" blocking="render">
+<link rel="stylesheet" href="../couleurs.css?v=2">
+<link rel="stylesheet" href="../passage.css?v=7">
+<script src="../passage.js?v=6"></script>
+<style>
+:root{--doux:cubic-bezier(.22,.8,.3,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 var(--police);overflow-x:clip;scrollbar-gutter:stable}
+main{max-width:calc(38em + 40px);margin:0 auto;padding:clamp(64px,10vh,104px) 20px 64px}
+h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw,40px);line-height:1.05;white-space:nowrap;view-transition-name:titre}
+#tirer{display:block;width:112px;height:112px;margin:0 auto;padding:6px;border:0;border-radius:8px;font:inherit;color:inherit;-webkit-appearance:none;appearance:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tirer svg{display:block;width:100%;height:100%;overflow:visible;view-transition-name:logo}
+#aide{margin:-14px 0 18px;font-size:20px;line-height:1.4;font-style:italic;color:var(--soft)}
+:focus{outline:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+[hidden]{display:none!important}
+#source{margin:26px 0 12px;font-size:16px;line-height:1.4;color:var(--soft)}
+#texte{font-size:calc(clamp(25px,5vw,31px)*var(--taille,1));line-height:1.36;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
+#texte.long{font-size:calc(clamp(22px,4vw,26px)*var(--taille,1));line-height:1.42}
+#source i{display:block;font-size:15px;opacity:.85}
+#texte p{margin:0}#texte p+p{margin-top:.5em}
+.vers{text-align:left;-webkit-hyphens:manual;hyphens:manual;}
+.vers span{display:block;padding-left:1.4em;text-indent:-1.4em}
+#suite{display:block;margin-top:24px;font-family:inherit;background:none;border-radius:4px;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;position:relative;border:1px solid rgb(var(--trait)/.35);padding:4px 14px;min-height:38px;font-size:17px;line-height:1.3;font-style:italic;color:var(--soft);transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
+#suite::after{content:'';position:absolute;inset:-5px}
+#suite:active{transform:scale(.97)}
+#etat{margin:16px 0 0}
+@media(hover:hover){#suite:hover{color:var(--ink);border-color:var(--ink);background:rgb(var(--trait)/.07)}}
+.accueil main{min-height:100vh;min-height:100dvh;padding-block:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.accueil #tirer{width:156px;height:156px}
+/* Les deux œuvres : elles tirent chacune un passage ; celle qu'on lit est soulignée. */
+#oeuvres{display:flex;justify-content:center;width:fit-content;margin:10px auto 0}
+#oeuvres button{min-height:48px;padding:6px 22px;border:0;border-radius:4px;background:none;font:inherit;font-size:21px;line-height:1.3;font-style:italic;color:var(--soft);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-decoration:underline 1px transparent;text-underline-offset:6px;transition:color .25s,text-decoration-color .25s}
+#oeuvres button+button{box-shadow:-1px 0 rgb(var(--trait)/.28)}
+#oeuvres [aria-pressed=true]{color:var(--ink);text-decoration-color:rgb(var(--trait)/.55)}
+.accueil #oeuvres{margin-top:18px}.accueil #oeuvres button{font-size:25px;color:var(--ink)}
+/* Le codex, en face de la flèche du menu : il ouvre la lecture libre. */
+#codex{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:52px;height:52px;padding:4px;border:0;background:none;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#codex svg{display:block;width:100%;height:100%;transition:transform .5s var(--doux)}
+#codex:active svg{transform:scale(.94)}
+#ombre{position:fixed;inset:0;z-index:50;background:var(--ombre);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease-out,visibility 0s .3s}
+#ombre.la{opacity:1;visibility:visible;transition:opacity .45s ease-out}
+/* La fenêtre : les livres, les chapitres, les versets, puis le chapitre ouvert. */
+#lecteur{width:min(42em,calc(100vw - 24px));height:calc(100dvh - 48px);max-height:none;padding:0;overflow:hidden;border:1px solid rgb(var(--trait)/.35);border-radius:4px;background:var(--panneau);color:var(--ink)}
+#lecteur[open]{display:flex;flex-direction:column}
+#lecteur:focus,#page:focus{outline:0}
+#lecteur::backdrop{background:none}
+#lecteur header{flex:none;display:flex;align-items:center;gap:4px;min-height:70px;padding:10px 10px 10px 24px;border-bottom:1px solid rgb(var(--trait)/.25)}
+#lecteur header:has(#remonter:not([hidden])){padding-left:10px}
+#lecteur header button{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--soft);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#lecteur header svg{display:block;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+#lecteur-titre{flex:1;margin:0;font-size:16px;line-height:1.3;color:var(--soft)}
+#lecteur-titre b{display:block;font-weight:400;font-style:italic;font-size:21px;color:var(--ink)}
+#page{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px 24px 84px;overflow-anchor:none}
+#lecteur .molette.molette{position:absolute;right:14px;bottom:14px;background:var(--panneau)}
+#lecteur:not(.lit) .molette{display:none}
+#choix button,#voisins button{font:inherit;color:inherit;border:0;border-radius:4px;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s}
+#choix h2{margin:26px 0 6px;font-weight:400;font-size:16px;line-height:1.3;color:var(--soft)}
+#choix h2:first-child{margin-top:0}
+#choix .livres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18em),1fr));gap:0 12px;margin:0 -10px}
+#choix .livres button{min-height:42px;padding:5px 10px;font-size:20px;line-height:1.25;text-align:left}
+#choix .livres button{display:flex;gap:.5em}
+#choix .livres button b{flex:none;min-width:2.6em;font-weight:400;font-size:16px;line-height:25px;color:var(--soft)}
+#choix .livres button em{display:block;font-size:16px;color:var(--soft)}
+#choix .entree button{font-size:23px;padding-block:9px}
+#choix p{margin:0 0 6px;font-size:16px;line-height:1.4;font-style:italic;color:var(--soft)}
+#choix .ici,#choix button:active,#voisins button:active{background:rgb(var(--trait)/.14)}
+#chapitre{max-width:34em;margin:0 auto;font-size:calc(19px*var(--taille-lecteur,1));line-height:1.55;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
+#chapitre p{margin:0}#chapitre p+p{margin-top:.4em}
+#chapitre .debut{scroll-margin-top:20vh}
+#chapitre i{margin-right:.45em;font-style:normal;font-size:.68em;color:var(--soft);-webkit-user-select:none;user-select:none}
+#chapitre mark{background:rgb(var(--trait)/.17);color:inherit;border-radius:3px;padding:.08em .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#voisins{display:flex;justify-content:space-between;gap:16px;max-width:calc(34em + 20px);margin:30px auto 0;padding-top:12px;border-top:1px solid rgb(var(--trait)/.25)}
+#voisins button{min-height:44px;padding:4px 10px;margin:0 -10px;font-size:17px;line-height:1.3;font-style:italic;color:var(--soft);text-align:left}
+#voisins button:last-child{margin-left:auto;text-align:right}
+@media(hover:hover){#codex:hover svg{transform:rotate(-5deg) scale(1.06)}#lecteur header button:hover,#voisins button:hover{color:var(--ink)}#oeuvres button:hover{color:var(--ink)}#choix button:hover,#voisins button:hover{background:rgb(var(--trait)/.1)}}
+@media(prefers-reduced-motion:reduce){#suite,#oeuvres button,#codex svg,#ombre,#ombre.la,#choix button,#voisins button{transition:none}}
+</style>
+<script src="../molette.js?v=11"></script>
+<script src="../encre.js?v=1"></script>
+<script src="livre.js?v=9a4b3ff2"></script>
+</head>
+<body class="accueil">
+<div class="haut" aria-hidden="true"></div>
+<a class="menu" href="../" aria-label="Retour au menu principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12H3M9.5 5.2Q7 10 2.6 12Q7 14 9.5 18.8"/></svg></a>
+<button id="codex" type="button" aria-label="Lire librement Homère" title="Lire librement" aria-haspopup="dialog">
+<svg viewBox="0 0 1000 1000" aria-hidden="true"><path fill="#0d0c0a" fill-rule="evenodd" d="M246 958l-4 0-12-3-10-2-11-1-7-2-7-4-10-5-13-16 0-9 3-1 0-1-1-1-3 0-1-4 1-9 0-12 2-12-3-11 0-10-2-10 0-19-2-12 2-13 3-10 0-11 1-8-3-22 0-9-2-26 0-16 2-5 2-2 3 0 14 3 6 0 24 0 14-2 12 2 11-2 11 1 8 0 8 1 8-1 4-1 2-3 0-6-1-6-1-5-3-1-5 0-8 2-3-2-3 0-2 2-18-5-23-2-13 1-7 0-8 0-9-1-16 4-5-1-2-1 0-10 1-1 5 1 1-4-3-14-1-1-2 0 0-1 0-8-2-16 1-13-1-12 1-14-2-18 0-7 3-12 2-4 4-1 12 0 8-3 5 0 23 3 16 0 14-1 16 1 9-3 9 2 3 0 2-2 0-6 2-11-1-2-3-1-7 1-6-2-9 0-11-1-17 1-10 2-19-1-10 2-12-3-18 0-3-2-2-4 0-13-1-12 3-30-1-19 2-22-2-27 1-2 2-3 8-2 6 0 1 1 2 5 1 2 1 0 0-2 0-5 1-1 17 0 12-2 9 0 10 0 11-3 18 0 7 1 7 0 9 1 7-2 2 3 1 4 0 5-6 0-2 1 0 2 1 7 0 9 2 2 4-1-3 15 1 4 3 5 1 4 0 9-4 22 3 10 0 9-1 8-2-1-2 0-3 3-1 2 2 1 5-1 1 0 0 20 2 14-2 11 0 14 0 12 0 13 0 9 0 7 1 8-1 7 0 5 0 1-5-2-4 1-2 3-1 2 1 3 2 1 10 1-2 18 3 16-1 10 0 10-1 6-1 5 1 10-1 9 1 9 1 20 0 12-4 22 0 7 3 15-2 10-1 25-1 2-2 1-20 2-33-1-17 2-2 1-3 12 1 5 2 3 16 0 8 1 9-2 7 2 10 0 12 0 8-1 19 2 13-2 12 2 8-2 22-3 4 1 11 6 5 1 9-2 10 0 10-2 9 0 11-2 14 2 11-1 14 1 5 0 6-3 4 0 13 1 0 4 1 4 2 2 4 1 5-2 1-2-1-4-4-3 0-1 11-2 4 1 6 2 4 1 14 0 7-1 36 2 4-1 12-4 3-1 24 5 26-1 13 4 6 1 14-4 6 0 10 2 22-2 10-2 10 0 8 2 10 0 10 1 9 0 4 2 1 5 0 10-3 11 5 14 0 9-2 7-3 13-2 5-5 6-3 7-5 4-8 4-4 1-9-2-11 3-14 0-1-1 1-1 0-6 2-3 6-3 1-4-1-3-3-1-13-3 0-2 1-10-2-3-3 2-6 6 0 4 3 7-2 9 6 9 5 3 6 0-2 1-12 0-11-3-14-1-10 1-9 2-18 1-25 0-18-1-9 1-7-1-13 2-10-1-10-4-4-1-9 3-9 1 0-1 1-2 6-7 0-3-1-3-2-3-5-2-8 3-6-2-2 0 0 3 0 6 3 10-1 3-3 0-7 0-19 1-8 2-6 0-11 0-7-3-10 2-8-1-8 0-10-2-13 0-10-2-10 1-25-2-11 4-14-2-36 3-10-1-10-1-7 1-7-1-7 2-14 0zM645 929l3-2 2-3 1-3 0-2-1-1-9-4-3-1-3 1-3 2-1 3 1 1 2 2 7 6zM619 926l2-1 1-1 0-4-2-2-2-2-12-1-1 0-1 3 0 2 2 3 3 2zM522 924l4-2 3-3 3-11 0-4 8-1 9 2 12 2 18-2 9 1 7-2 7 1 17-2 22 1 9-1 16 1 25 1 9 0 24-5 4-2 0-2-2-1-10-1-18-5-13 1-9-1-9 1-27-4-12 1-13-2-4 0-7 3-9 1-9 2-8 0-7-1-6-3-3-3-9-3-18-1-3 1 0 3 2 5 0 1-29-3-11 3-24 0-9 1-22-2-9 1-15 2-26-4-20 3-11-3-10 1-9-1-18 3-30 0-10-1-17 1-18-1-2 1-1 4 1 5 2 3 12 3 11-1 7 1 9-1 14 0 10-3 11 3 6 0 8-1 10 2 14-1 10 1 10-2 16 2 8 0 1 0 0 5 1 4 1-1 0-5 3-4 27 1 16-4 9-1 9 3 11 2 9-1 5 8 2 1 2-2 2-2 0-6 21 0 1 1-4 7 0 6 1 4 1 1zM756 901l2-1-1-2 0-3-2-1-9 0-7-2-4 1-3 3 4 3 15 2zM216 902l4-3 5-6 9-2 3-2 2-7 0-4-3-1-4 1-6 4-5 6-9-1-1 2-1 3 1 6 3 3zM496 880l4-2 0-6-2-2-4-1-4 3 0 4 2 4zM208 848l3-3 1-6-1-3-1-1-2-1-2 0-2 5-2 7 2 2zM592 834l-6 0-10-2-7 0-7-2-17-1-21 2-12-2-13-1-10 1-9 0-9-2-7 1-10-1-13 2-20 0-11 2-22-3-10 2-12 1-28-4-12 2-2-3 2-18-1-19 1-8 3-11-5-31 1-9-1-9 1-17-2-25 1-9-1-8-1-16 1-16 3-8 0-14-2-12 1-10-2-8 1-22-3-16-1-6 1-6 4-10 2-9-1-10-3-23 1-8 0-23 1-13-2-14 2-14 5 0 1-1 0-2-1-2-2-3-4-1-1-5 2-24-3-12 0-5 3-19 3-1 0-1 0-2-3 0-4-24 0-6 2-10 0-14 4-17 0-9-3-10 2-15 0-12-2-13 1-7-1-10 2-10-2-14 4-17-4-19 0-10-2-34 0-5 3-12 2-4 2-3 6-2 15-2 10 1 11-1 9 2 12-1 28 3 32-2 12 2 11-2 25-1 15-2 27 4 40-4 12 2 18 1 12-2 14-1 13 1 14-1 16 1 19 3 35-1 14 1 9 2 5 2 12 8 11 11 3 6 4 15 0 15 1 17 2 9-3 11 2 9 1 14-3 10-2 15 7 21-1 4-2 7 0 2 13 2 7-1 17 1 9 2 25 0 4 1 7 5 4 4 1 4 3 15 0 7 0 7-2 10 1 9 0 5-2 6-8 8-5 4-4 0-13-3-14-2-24 2-15 1-3 1-1 2-1 15 0-2-2-1-2-1-2 0-2 2 0 5 2 2 2 0 2-2 1 0-2 9 1 10-1 9 0 8-1 10 4 34-1 9 0 9-2 8 1 10 2 13 1 9 0 0-3 1 0 3 2 2 0 1-2 2-1-1-1 1-5 4-3 3-1 4 1 3 4 3 4 1 4 0 0 24-6 0-2 1 4 4 5 2 0 9-1 10 1 4 1 1 4 2 9 0 10-1 10 1 7-2 5 0 27 3 3 2 4 4 6 13 1 3 1 11-3 17 0 20-3 7-6 5-35 9-6-1-8-4-6-2-18 0-3 1-1 2-1 5 3 7 0 2-4 10 0 4 2 7-1 17 3 10-3 17 0 17 2 13-2 11-2 18 1 6 3 8 1 3-3 25-2 4-2 1-18 0-3 0-3-1-15-1-20 3-18-2-12 3-12-3-9 0-10-1-13 1-5-1 3-3 1-2-2-8-2-1-1 0-1 3-1 6 0 4 0 0-7-1-20 2zM260 791l2-1 8-10-1-2-5-3-4 1-2 1-3 4 1 8 2 2zM212 785l2-1 0-3 0-3-2-4-4-4-3-1-2 1-2 5 0 4 1 3 3 3 3 1 2 0zM510 783l9-6 7-1 20 2 12 3 10-3 8 2 10 0 9-1 10-2 20 2 15 3 10-2 9 1 9-2 11 3 27-4 22 2 3-1 2-1 2-4 2-5 0-7-2-8 2-12-1-10-1-10 2-10-2-23 2-10 2-13-2-12 1-9-2-9 3-10 0-14-3-54-3-14 2-28 2-10-3-11-1-5 1-16 2-11 1-12 3-23-1-6-4-13 1-18-2-11 0-9 2-7 0-22-2-12 3-9 0-9 4-10-2-8 0-9-1-13 0-10-4-14-1-13 1-21-2-15 0-5 4-12 1-12 0-12 3-14-4-20-3-6-4-4-13-3-16-3-10 0-8 4-4 1-22-3-11 1-20 0-17 1-16-1-13 3-14-2-6-2-4-1-24 4-21 0-10 1-10-1-15 3-10-1-14-3-9 2-11-2-10 2-11-1-15 1-6-1-7-4-3-1-11 1-2 1 0 1 0 18 2 10-3 16 2 16-3 17 0 22-2 15 4 24 1 13-2 10 1 12-2 7-2 2 0 2 2 4 2 17-1 22 2 17-2 15 2 35-3 24-1 22 3 13 0 12 2 13 0 15-1 7 1 10 0 9 2 10-3 12-1 6 2 18 0 9-2 11 0 9 0 10 1 11 0 9 1 9-1 6 0 12-2 19 2 10-2 21 0 16-1 11-2 9-1 17 2 5 5 6 4 4 6 2 10 0 10 1 17-3 4 0 7 3 5 0 10-2 10 0 10-2 13 1 8-2 20 5zM516 764l-18 1-23-3-19-4-16 2-19-2-11 0-10-1-10 2-2-1-1-3 1-36-3-14 3-16-2-13-2-15 2-25-1-11 2-15-2-10 0-9-2-10 1-13 3-14-1-13-4-10 0-5 3-14-1-10-2-13 3-20-1-9 2-9 1-11-2-22-2-33 1-19 1-8-1-12 2-8-3-23 1-21 0-10 0-9 2-10 1-11-1-12 1-11-1-11 2-14 0-18-3-12 2-12-2-29 1-3 4-1 19 2 21-4 15-1 10 2 10-2 7 0 22 4 20 0 7 1 10-1 9 1 10-2 9 0 7-3 6-1 8 1 8 6 6 0 35-3 9 2 8-2 16-1 8-1 10 2 9-1 11 2 15 1 2 2 0 9 2 16 0 9 0 9-2 8 2 10-1 9 1 10 0 4-3 7-1 4 3 12-1 17 1 10-2 13 1 8-5 12 2 12 3 8 1 6-1 10 1 21-2 12 2 9 0 4-2 20 0 24 2 10 2 20-1 11-3 16 1 20 3 10-1 10 1 33-1 4-2 8 1 12-2 19 1 20-2 10 2 14 0 10 2 10 1 9-2 25 2 10 0 6-5 30 2 10 0 3-2 1-14 2-11-3-20 3-24-3-10 1-16 0-11 2-11-2-9 2-10-2-14 0-7 1-9 1-9 1-14-1zM191 710l3-2-1-4-5-5-3-1-3 1-1 1-2 2 0 3 1 3 6 3zM196 660l3-2 1-4-9-11-2-1-1 0-2 1-1 3 0 8 1 2 5 3 3 1zM851 591l3-1 4-4 6-4 2-2 0-2-2-4-4-2-3 0-6 3-7 2-3 3-1 6 1 3 4 2zM615 562l1-1-2-4-8-7-2-5-5-5-8-21-2-10-3-5-7-9 1-1 9 7 3 1 4-2 4-2 1-3-1-1-9-4-10 0-3 1-6-11-4-6-4-8-8-10-3-6-1-6 9-16 17-30 7-8 9-21 6-9 8-16 11-15 1-3-1-1-1 0-3 1-7 6-19 15-4 2-7 0-4 1-18 16-4 1-3-1-7-4-7-3-12-9-11-4-15-10-7-3-6-7-3-1-1 0 0 1 1 3 9 7 5 8 5 8 5 14 5 8 3 8 7 12 0 8 4 8 2 3 5 2 1 4 2 3 8 5 4 4 4 11-1 2-3 1-5-2-3-3-13-12-14-6-6 0-3 0-3-3-10-10-5-5-6-3-10-2-8-5-15-9-4-2-5 0 0 1 2 7 6 10 3 8 9 13 6 6 2 3 1 7-4-1-1 0-2 5 0 3 2 1 2-1 3-3 1-2 3 4 0 2 0 3-4 4-4 6-6 5-2 4-10 28 0 5 1 1 1 0 10-3 10-2 5-2 13-9 12-10 9-4 8-6 34-17 2 1 0 1-2 7-7 8-7 15-6 6-5-1-2 1-2 2-1 3 0 3 4 3-2 4-2 9-6 13-10 10-10 15-2 1-2 1 0 3 2 2 0 4 1 1 2 0 13-6 8-6 9-7 7-5 11-5 6-5 5-2 10 4 9 7 10 5 3 1 8 1 5 2 5 4 5 3 5 7zM658 502l0-1 0-2-4-8-6-7-7-17-7-18 0-5 2-8 6-11 4-10 15-17 5-12 6-8 0-3-1-1-3 1-10 7-9 5-18 17-15 8-6 3-9 6-26 13-10 7-5 5 2 3 8 5 5 7 5 3 12 7 10 3 14 9 9 4 9 5 8 3 9 5zM691 496l3-1 1-4 1-7-2-5-2-1-1 0-5 3-6-4-4-1-2 2-1 2-1 2 1 3 2 1 3 0 7-2 2 2 2 8zM274 455l2-6 1-7-2-2-1-1-3 0-1 1-3 5-1 5 2 3 2 2 2 1zM588 421l2-2-1-4-3-4-4-1-2 1-1 1 1 6 3 3 2 1zM786 419l2-1 1-3 1-4-1-2-8-7-4-8-3-2-4 0-3 2-1 2 2 3 8 6 5 12 3 2zM485 396l4-1 2-4-2-6-1-3-3-1-1 0-1 1-3 12 1 2zM243 351l-3 1-4 0-8-3-4-1-26 2-12-2-14 2-2-1-1-1-2-9 4-14-1-21-2-14 1-10-2-9-1-11 6-32 0-10 1-2 2 0 23-1 12-4 9 2 11-1 9 1 9 0 7 1 10-1 9 0 8-1 9 0 2-1 1-2 1-7-1-4-3-5-6-1-20 0-11-3-13 1-16-2-16 3-11-2-10 1-16-2-1-3-2-5-1-12 1-14-2-18 3-17 0-4-2-7-1-6 2-3 4-9 1-12 2-6 3-3 5-4 7-3 6-4 9-6 10-3 20 2 18-2 20 0 12 3 8 0 2 2 5 22-3 25 2 11-1 8-1 14 2 11 0 6-1 10 0 10 1 13 3 10-2 10 0 12-1 12 1 13-1 17 2 14-2 12 4 22-3 13 0 12-1 7-2 7-3 2-13 2-8 0-6 1-8-2-4 0-7 1zM762 351l3-3 0-4-4-4-5-2-2 2-1 1 1 5 4 4 2 1zM559 289l2-1 1-3 0-3-1-1-9-2-7 2-4 3-1 2 1 1 7-1 7 3zM640 194l3-3 1-1-2-2-4-3-5 0-2 1-1 3 0 2 0 3 4 1z"/></svg>
+</button>
+<main>
+<h1><a href="../">Homère</a></h1>
+<p id="aide">Un passage de l’Iliade ou de l’Odyssée<span>Choisissez l’une des deux œuvres pour continuer, ou le codex pour lire librement.</span></p>
+<button id="tirer" type="button" aria-label="Tirer un passage au hasard">
+<svg viewBox="0 0 1000 1000" aria-hidden="true"><path class="nef" fill="#0d0c0a" fill-rule="evenodd" d="M577 972l-7 0-6-4-5-14 0-4 9-13 19-18 6-11 7-7 5-13 8-10 8-13 0-4-13-2-18-1-5 1-10 4-7 9-16 34-7 8-9 14-3 17-9 10-3 9-10 8-3 1-7-2-4-5-2-6 1-11 4-8 13-17 11-8 4-4 6-9 5-13 15-26-16-3-12 1-6 3-8 0-2 1-13 18-7 14-8 11-15 31-5 16-12 13-8 3-6-3-5-7 0-14 8-10 5-10 20-20 11-16 11-18 2-10-16-4-13 2-14-1-4 4-2 11-5 6-5 13-11 13-7 21-15 28-11 13-9 2-5-1-5-6-1-5 2-9 13-21 20-24 9-15 9-17 8-12-30-2-12 2-10 12-17 34-10 11-6 10-3 15-5 11-12 15-5 2-10-4-4-6-1-4 4-15 9-13 17-18 3-7 6-6 20-38-2-1-8 0-26-4-4 1-11 13-8 18-5 10-7 8-8 14-5 6-2 6-2 14-8 14-14 12-5 1-5-1-4-3-3-8 0-5 2-6 8-8 14-17 6-14 12-13 9-19 13-15 3-9 0-3-5-1-30-4-4 2-3 4-11 17-10 12-9 17-10 12-8 21-1 12-7 16-12 12-6 0-8-1-6-5 2-6-2-4-2 0 0-2 5-10 12-11 9-13 9-10 3-8 4-6 8-18 7-8 3-9 12-14 4-7-1-2-3-2-12-1-7-2-11-7-2 1-18 25-6 12-7 8-3 10-9 9-3 8-4 6-2 7-7 9-7 27-4 9-11 11-5 2-1 0-1-4-9-7-1-3 0-8-2-6 6-7 14-11 4-8 6-5 14-16 4-13 5-6 7-11 2-7 7-10 7-18 7-12-2-3-18-12-27-25-20-26-4-8-8-9-8-14-3-9-10-16-2-8-7-14-9-25 0-11-4-17-8-10-6-20-2-9-8-20 1-20-2-4-5-7-2-12 3-65 5-13 3-12 10-13 6-14 24-23 37-17 11-3 10 2 14 7 10 1 5 3 15 16 6 12 1 14-2 10-3 6-4 5-4 14-4 2-6 0-4-2-3-4-1-7 7-12 0-17-11-16-4-3-7-1-9 0-14 4-24 19-5 6-8 14-1 10-7 12-1 10-6 20 0 12 2 2 15-17 7-10 5-4 15-4 18-2 10 3 12 8 11 9 1 4-1 6-2 2-3 0-5-3-22-10-10-3-4 1-4 3-12 17-13 12-5-1-2 2-1 4 2 3-6 10 2 13 3 7 3 2 4 5 4 15 5 9 6 21 10 20 4 11 10 8 11 13 12 9 0 7 6 12 2 1 2-1 2-5 14 10 14 2 6 3 12 3 16 7 18 2 31 2 15 3-2 8-4 6 3 3 3 1 4-1 2-9 8-4 2-5 18 2 11 0 15 4 12-2 7 2 13 2 22-1 18 1 17-4 11 3 4-1 0-2-5-6-1-14 5-12 10 2 2-1 0-3-1-4-6-3-2-5-3-4-1-5 1-35 5-5 0-11 6-8-1-1-2-1-10-2 3-10 0-10-1-6 7-12 6-5 0-4 4-1 8 1 2 3-4 17-1 14 3 16-2 29 3 14-1 24-2 8 2 8 0 33 8 2 62-3 27 1 13-3 11 0 10-2 13 1 22-3 15 0 43-12 20-2 30-13 20-17 12-15 6-16 6-8 7-19 10-12-8-15-10-9-6-10-7-8-3-7-6-7-9-18-21-24-1-4 2-4 5-4 17 14 8 20 13 21 11 15 13 25 7 10 1 0 1-1 1-19 3-17 8-20 18-20 13-18 11-9 14-6 28-2 7 4 0 5-5 6-19 2-6 2-10 12-4 9-7 7-7 10-4 11-4 14 0 9-4 12 0 10-4 19 1 16 1 7-1 8 0 12-3 20 3 18 0 15 3 10 6 11 9 11 14 15 5 4 4 6 1 1-2 6 2 5 4 1 3-3 20 10 23 6 7 1 18 9 5 3 2 4 2 7-2 4-11 9-11 5-13 2-27 1-27 5-13 5-14 0-29 4-13 4-38 0-18 5-6 1-11-2-19 2-12 5-36-2-17 3-11-3-4 1-6 3-5 9-8 7-15 24-6 18-7 7-5 9-4 22-13 14zM849 830l3-2 2-4-3-4-3 0-4 2-1 4 2 4zM198 828l7-12-1-2-4 1-6 3-3 4 3 5zM814 803l27-10 10-1 11-4 14-14-2-2-4-1-10-15-11-10-10-2-11-5-9 1-23 2-10 6-10 3-8 13-10 10-1 4 1 3 10 10 14 11 12 0 7 1zM670 803l4-4 0-6-5 3-4 1-3-1-1-4 1-3 3-3 7-1-3-4-5 0-3-3-4 1-1 2 3 1-3 4-1 6 2 6 6 4 3 2zM410 803l3-2 2-3 0-7-2-6-4-4-7 0-5 5-1 6 2 7 3 3 4 1zM342 803l8-7 2-5 0-5-2-4-2-1-10-1-5 1-3 3-2 4 0 4 3 6 3 3 5 3zM212 803l6-3 2-2 0-7-4-8-10-1-5 2-2 6 0 4 1 4 4 3 5 2zM604 801l5-3 2-7 0-5-3-7-6-2-1-3-2 1 0 3-8 8-1 6 2 6 3 2 4 2zM536 802l8-3 2-3 1-5-2-7-3-4-3-2-5 1-7 3-4 10 2 4 3 3 3 2zM476 802l3-2 2-4 2-6-1-5-4-5-8-1-7 6-1 5 0 4 5 6 4 2zM272 799l2 0-3-5-1-4 3-6-2-1-3 1-2 4-1 4 3 6zM538 798l-4-1-3-3 0-4 3-3 4 0 4 3 0 4zM472 798l-4-1-3-3 0-5 5-3 4 1 3 3-1 4zM603 796l-4 1-3-3 0-5 4-3 4 1 3 3 0 4zM214 796l-4 1-4-5 0-3 3-3 5 0 4 3 0 3zM410 795l-5 0-4-3 0-3 3-3 5 0 4 3 0 3zM825 789l-4 1-3-1-14-5-3-3-4-9 0-2 1-1-2-3 0-2 3-6 6-7 6-3 9 2 6 4 6 7 2 13-3 11zM550 780l2-2-1-6-3-3-4 1-2 4 1 5 2 2zM432 761l43-5 34 3 10-2 13 3 12-4 18 4 26-5 20 3 17 0 11-1 12-3 13-1 15-4 60-5 9-3 7-5 9-2 4-3 26-16 11-9-1-1-2 0-13 4-21 17-13 4-50 8-10 0-20 5-6-2-21 2-17 0-43 6-25-3-11 2-13 0-11 1-14-2-17 3-14-1-11 1-30-5-29-1-9 3-12 0-19-3-20 0-66-7-20 0-9-2-37-1-22-9-5-3-9-3-4-4-9-4-17-10-18-15-3-3 1-4 13-10 0-3-1-1-4-1-4 1-7 5-5 5-4 0-3 4 0 6 5 5 3 2 3-1 3-6 9 13 8 6 6 10 11 4 7 7 18 8 12 2 39 12 7 2 14-2 18 5 16 0 32 4 10-2 44 3 8-2 12 3 18-1zM144 616l-5 0-3-3 0-3 2-6 12-15 13-24 3-4 3 3 2-2 1-3-2-3 4-7 6-6 4-11 3-10 10-6 5-5 8-20 18-22 4-10 10-13 2-8 10-17 8-10 16-25 4-5 2 0 1 1 0 10-3 7-11 16-8 16-32 43-8 18-11 18-5 5-7 17-15 16-4 12-11 14-6 14-7 8-11 18zM530 536l-9 1-9-1-32 1-11-2-17 0-2-1 2-5-1-8-6 13-17-2-12 2-10-2-7 2-10-4-9-2-19 1-9-4-17-2-15-5-21-8-19-1-9-4-12-3 11-30 7-13 2-24 6-10 2-10 6-13 3-16 2-1 12-1 10 4 12 2 10-1 28 9 8 0 4 3-1 20-8 24-1 17-11 22-5 16-1 10 1 5 9-10 3-6 3-21 3-13 7-17 2-12 8-16 5-18 4-1 14 2 8-1 27 6 13 0 9-1 7 3 0 10-6 11-1 7-5 2-2 4 4 6-6 19-1 7-5 14-1 18-2 7 1 2 12-25 1-7 5-1 2-2-5-2 0-2 9-27 4-30 5-10 2-1 9 0 18-3 10 2 10-1 8-4-2-2-3-1-11-1-12 2-15-1-11-2 0-10 4-17-2-12 0-15 3-17-2-14-4-14 1-4 12 1 8-1 2 2 7 1 3-1 3-2 36-2 13-2 3 2 2 4 1 4 0 16 4 12-2 10-2 19-2 6 1 5-3 10-1 14-1 2-6-1-8 3-7 4 5 3 13 0 2 1-2 18-2 7-2 18-2 5-5 6-2 5-7 33-3 6-2 8-5 12-1 6 1 5zM548 535l-2 0 0-1 4-8 2-16 4-10 1-8 8-12 3-8 0-22 9-14 0-16 6-15 7-6-4-2-2-2 4-17-1-10 2-22 0-10-2-6 1-12-3-26 1-1 16 0 54-9 13 1 2 2 1 5 0 11 5 21-4 23 2 17-3 20-4 2-2 4-4 1-3 2 3 2 8-1 2 3 0 3-2 8-5 8-2 14-5 11-2 16-4 11-1 8-5 6-5 11-2 13-5 14-1 2 2 4-6 3-11 1-12 4-2 0-4-2-2 2-18 2-25-1zM71 529l4-3-1-2-2-1-8 0-5-2-9 1-2 3 3 3 5-3 5-1zM645 524l-5 0-2 0 1-2 4-8 3-10 4-5 3-7 0-18 10-18 7-17 4-18 1-12 5-13 1-2 7-3 7-1 5-2-8-3-8 0-4-4 0-3 4-9 3-21-3-14 0-35-4-18 9-2 5-3 15 0 10-3 16 1 9-2 8-3 13 2 1 5 3 6 3 14 4 50-3 15 0 15-3 13 0 11-9 28-11 21-2 7-4 9-5 26-8 11-26 5-11 6-18 5-11 1zM329 515l2-4 0-5-2-2-5-1-2 1 1 5 2 4zM444 484l2-2 1-2-1-8-4-4-6-1-2 1-1 2 1 10 5 4zM621 401l17-5 3-2-16-3-16 4-5 3 0 1 6 3 6 0zM478 400l-8 1-22-3-26-1-22-5-4-2-1-6 0-22 2-10-2-10 4-22-9-31 1-2 2-1 35 4 12 3 28 1 13 2 2 8 0 25 3 20-4 22-2 25zM595 390l4-2 8-17-1-3-5-1-5 3-7 10 1 8 1 1zM381 389l-40-3-13-5-22-1-8-2-3-3 2-9 0-16-4-11 1-21-2-12 1-6-8-24 0-5 6-2 10 3 10-1 21 8 12 2 12 0 4-1 1-2-5-4-11-4-34-1-10-4-19-2-2-4-8-19-5-6-2-8-8-11-12-33-3-1-10 1-21 6-10 1-5-3-1-6 2-2 7-3 7-5 14 0 11-9 9 1 14-4 25-11 4 5 4 1 2-2 0-5 1-1 34-5 22-9 11 1 34-6 24 1 12-3 22 0 7-9 1-15-1-2-7-7-2-13 5-8 9-6 6-1 6 2 6 5 6 8 1 4-2 7-2 3-6 6-1 3 0 13 5 10 3 3 3 0 11-2 17 2 9-2 24 3 13 0 14 3 13-4 17 8 16 0 17 2 16 4 13 8 20 4 13 7 26 6 12 6 19 3 4 2 2 5-2 3-4 3-3 0-18-5-10-1-1 2 2 6-12 4-2 2 1 3 3 1 13-3 2 4 7 8 15 30 5 22-11 5-8-1-26 6-10-1-9 3-5 2-6-2-7 0-3-1-5-20-10-14-2-8-8-21-10-18-12-27 1-8-2-2-1-1-5 6-9 6 0 3 5 4 6 2 8 15 5 7 7 24 10 18 1 7 5 11 4 18-10 4-8 0-20-1-27 5-16 0-6-20-11-22-2-8-7-11-1-9-4-7-2-7-3-6-8-21-8-17 3-5-1-3-3 0-3 2-2 6 8 24 10 17 4 14 8 12 2 13 4 7 2 14 5 11 2 17-3 1-8-1-9 4-21 2-11-1-32 2-4-6 1-15-4-15-18-40-5-5-2 3 3 8 1 9 8 21 5 25 5 9 1 3-3 1-11 0-13-3-7 0-30-4-15 1-5-2-5-3-11-33-7-14 4-4 0-8-2-1-4 3-1-1-8-15-9-13-6-13-3-18-3-3-4 1-1 1-1 2 4 8 7 9 2 8 4 5 11 39 2 9 11 19 4 17-1 2-5 3 0 1 2 2 8 2 2 4 2 40 4 19-3 30-4 10zM734 386l7-1 9 0 16-5 1-2-2-1-14-1-20 5-7 0-7 3 0 1zM561 368l4-3 0-4-3-3-4-2-4 2-1 3 5 6zM640 340l5-9-1-1-4-2-4 2 0 4 2 6zM545 325l3-1-2-6-4-5-3 0-3 5 0 3 4 3zM378 316l0-14-7 3-5 0-4 3 0 2 2 2 4 2zM496 283l4-3-1-6-3-6-4 0-2 3 0 9 2 3zM451 236l3-5 0-5-5 2-5 2-1 4 3 3zM714 226l2-2 0-4-2-3-4 0-2 2-1 3 3 4zM624 209l0-5-4-8-2-1-4 3-3 3 2 4 6 4zM452 201l2-2-3-8-13-37-3-3-3 0-1 1 0 4 7 18 12 25zM596 194l3-4-1-6-4-4-4 1-4 4 0 5 4 3zM310 170l2-2-1-4-3-3-4-1-2 2 1 6 3 2zM392 151l4-3 1-4-2-3-4-1-4 2-1 6 2 3z"/><path class="flots" fill="#0d0c0a" fill-rule="evenodd" d="M896 985l-4 1-3 0-17-10-6-5-18-5-10 0-8 7-5 2-14 2-10 4-16 4-10-3-24-17-11-3-12 4-13 11-14 6-17 1-16-7-18-11-12-2-12 4-11 10-11 5-5 1-10 0-11 1-18-6-14-16-12-2-5 1-11 7-8 7-19 8-15 0-7-1-24-15-10-5-5-1-12 5-4 3-5 8-11 5-30 2-6-1-9-6-8-8-11-6-9-2-14 5-10 7-5 5-11 5-16 0-10-2-8-5-11-4-10-7-6-2-20 6-12 9-6 4-24 1-6-2 0-3-2-4-3 0-3 2-22-13 4-3 0-4-4 1-1 5-11-1-4-4 1-9-2-5 13 0 13 2 5 3 8 8 18 9 7-1 16-10 15-6 8-5 22 2 7 3 15 13 10 3 8 4 4 0 16-8 17-12 10-5 5-1 18 5 4 2 5 6 7 4 20 7 9-2 10-5 20-15 10-2 9 3 8 5 22 8 8 6 8 3 27-12 13-11 16-2 10 2 9 4 7 9 8 6 15 3 9-2 8-7 10-6 8-6 6-2 15 0 11 5 15 11 15 7 6 1 8-2 20-15 10-5 5-1 11 0 8 2 22 14 22 10 8-5 6-7 7-5 11-3 10-6 5-1 11-1 5 2 8 4 19 16 4 2 7 1 10-4 25-16 18-3 14 1 4 1 8 9 4 9-1 2-9 0-12-4-8-1-7 3-13 9-17 7zM74 981l-15 1-7-2-11-7-11 0-8-1-1-4-3-4 3-3 9-5 6 2 0 3 3 5 1 0 0-2-2-6 1-1 10 2 6 6 5 4 5 2 11-2 3-1 14-18 6-4 8 12 1 7-12 8z"/></svg>
+</button>
+<div id="oeuvres"><button type="button" aria-pressed="false">Iliade</button><button type="button" aria-pressed="false">Odyssée</button></div>
+<div class="molette"></div>
+<p id="etat" role="status" hidden></p>
+<article id="tirage" hidden>
+<p id="source"></p>
+<div id="texte" aria-live="polite"></div>
+<button id="suite" type="button">Lire la suite</button>
+</article>
+</main>
+<div id="ombre"></div>
+<dialog id="lecteur" tabindex="-1" aria-labelledby="lecteur-titre">
+<header><button id="remonter" type="button" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21.5 12H3M9.5 5.2Q7 10 2.6 12Q7 14 9.5 18.8"/></svg></button>
+<p id="lecteur-titre"></p>
+<button id="refermer" type="button" aria-label="Refermer le codex"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button></header>
+<div id="page" tabindex="-1">
+<div id="choix"></div>
+<div id="chapitre" hidden></div>
+<nav id="voisins" aria-label="Chants voisins" hidden></nav>
+</div>
+<div class="molette" data-cle="taille-lecteur" data-texte="#chapitre p" data-defile="#page"></div>
+</dialog>
+<script>
+{
+// Un fichier par chant, iliade/1.json à odyssee/24.json : la liste de ses paragraphes.
+// OEUVRES : [nom, dossier, traduction, [[titre du chant, longueur], …]]. L'Iliade peut aussi venir d'un EPUB gardé sur l'appareil (livre.js).
+const OEUVRES=[["Iliade","iliade","Leconte de Lisle, 1866",[["La colère d’Achille",33439],["Le songe et le dénombrement des nefs",45517],["Le duel de Pâris et de Ménélas",23641],["La trêve rompue",27399],["Les exploits de Diomède",47831],["Hector et Andromaque",28183],["Le duel d’Hector et d’Ajax",25227],["Les Achéens repoussés",29478],["L’ambassade auprès d’Achille",37501],["L’expédition de nuit",29980],["Les exploits d’Agamemnon",44707],["L’assaut du mur",24236],["La bataille près des nefs",42515],["Zeus trompé par Héra",25762],["L’attaque des nefs",37208],["La mort de Patrocle",44343],["La mêlée autour de Patrocle",38120],["Les armes d’Achille",32274],["La colère oubliée",22259],["Le combat des dieux",25496],["Achille contre le fleuve",31630],["La mort d’Hector",27632],["Les jeux funèbres",46658],["Le corps d’Hector rendu",43331]]],["Odyssée","odyssee","Victor Bérard, 1924",[["Athéna à Ithaque",24669],["L’assemblée d’Ithaque",23925],["À Pylos, chez Nestor",28341],["À Sparte, chez Ménélas",47244],["Calypso et le radeau",27756],["Nausicaa",18471],["Chez Alkinoos",19061],["Les jeux des Phéaciens",31907],["Le Cyclope",31899],["Éole, les Lestrygons, Circé",31815],["Chez les morts",35213],["Les Sirènes, Charybde et Skylla",24892],["Le retour à Ithaque",24309],["Chez Eumée",29812],["Le retour de Télémaque",30246],["Le père et le fils",26356],["Ulysse mendiant",33256],["Le pugilat",23037],["La cicatrice",32683],["Les présages",21288],["L’épreuve de l’arc",23662],["Le massacre des prétendants",26805],["Ulysse et Pénélope",19997],["La paix",29589]]]],ILIADE=0;
+const $=i=>document.getElementById(i),hasard=n=>Math.floor(Math.random()*n);
+const calme=matchMedia('(prefers-reduced-motion: reduce)');
+const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(etapes,{duration:duree,delay:delai,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'}).finished.catch(()=>{});
+const entrer=(e,delai=0)=>jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai);
+const romain=n=>[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s,[v,c])=>{while(n>=v){s+=c;n-=v}return s},'');
+// --- Les textes ---
+let livre=null,mien=false; // livre : l'Iliade de l'EPUB, {titre, chants} ; mien : c'est elle qu'on lit
+const alors=livres.garde().then(l=>{livre=l;mien=!!l&&livres.choisi()}).catch(()=>{});
+const chants=[[],[]];
+const charger=(o,c)=>o===ILIADE&&mien?Promise.resolve(livre.chants[c]):
+  chants[o][c]??=fetch(`${OEUVRES[o][1]}/${c+1}.json?v=9a4b3ff2`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete chants[o][c];throw e});
+const traduction=o=>o===ILIADE&&mien?'D’après votre livre, '+livre.titre:'Traduction de '+OEUVRES[o][2];
+const poids=(o,c)=>o===ILIADE&&mien?livre.chants[c].reduce((s,p)=>s+p.length,0):OEUVRES[o][3][c][1];
+// Un chant se coupe en passages : jamais entre l'annonce d'un discours et ce discours, ni avant « Il parla ainsi », ni, sauf longueur, au milieu des guillemets.
+const REPRISE=/^(Il|Elle|Ils) (dit|dirent|disait|disaient|parla|parlait|parlèrent)\b|^(Et )?(il|elle|ils|elles) parl(a|ait|èrent) ainsi|^(À|Sur) ces mots|^Ayant (ainsi )?(parlé|dit)|^Ainsi (parl|di)/i;
+// Un très long paragraphe de prose se partage d'abord en morceaux, à la fin d'une phrase.
+const morceler=ps=>ps.map(p=>{
+  const r=[];
+  while(p.length>1500&&!p.includes('\n')){
+    const m=/[.!?…](?:\s?»)?\s(?=[«—A-ZÀ-ÝŒ])/.exec(p.slice(900,-400));if(!m)break;
+    const k=900+m.index+m[0].length;r.push(p.slice(0,k).trim());p=p.slice(k)}
+  return[...r,p]});
+const couper=ps=>{
+  const passages=[];let debut=0,long=0,ouverts=0;
+  ps.forEach((p,i)=>{
+    long+=p.length;ouverts+=p.split('«').length-p.split('»').length;
+    if(i<ps.length-1&&(/:$/.test(p)||long<900&&(long<320||ouverts>0||REPRISE.test(ps[i+1]))))return;
+    passages.push([debut,i+1]);debut=i+1;long=ouverts=0});
+  // Une fin de chant trop courte rejoint le passage précédent.
+  if(passages.length>1){const [d,f]=passages.at(-1);if(ps.slice(d,f).join('').length<200){passages.pop();passages.at(-1)[1]=f}}
+  return passages};
+// Le chant est tiré selon sa longueur, puis un passage dans ce chant. Aucun ne revient avant que tout le chant soit passé.
+const vus=new Map();
+const piocher=async o=>{
+  await alors;
+  const total=OEUVRES[o][3].reduce((s,_,c)=>s+poids(o,c),0);
+  let k=Math.random()*total,c=0;while(c<23&&(k-=poids(o,c))>=0)c++;
+  const cle=(o===ILIADE&&mien)+'/'+o+'/'+c,source=o===ILIADE&&mien,ps=morceler(await charger(o,c)).flat(),passages=couper(ps);
+  let deja=vus.get(cle);if(!deja||deja.size>=passages.length)vus.set(cle,deja=new Set());
+  let i;do i=hasard(passages.length);while(deja.has(i));
+  return{o,c,ps,source,debut:passages[i][0],fin:passages[i][1],marquer(){deja.add(i)}}};
+// Le prochain passage de chaque œuvre est tiré d'avance : le clic répond aussitôt.
+const prochains=[null,null];
+const preparer=o=>{const p=prochains[o]=piocher(o);p.catch(()=>{if(prochains[o]===p)prochains[o]=null})};
+preparer(0);preparer(1);
+const para=t=>{const p=document.createElement('p');if(!t.includes('\n')){p.textContent=t;return p}
+  p.className='vers';p.append(...t.split('\n').map(l=>{const s=document.createElement('span');s.textContent=l;return s}));return p};
+
+let actuel=null,occupe=false;
+const boutons=[...$('oeuvres').children],nef=$('tirer').querySelector('.nef'),flots=$('tirer').querySelector('.flots');
+// La nef tangue sur les flots, puis s'apaise.
+let tangue=null;
+const tanguer=(f=1)=>{
+  if(calme.matches||tangue?.playState==='running')return;
+  const a=[0,-3.2,2.6,-1.9,1.2,-.6,0],o=[0,-14,10,-8,5,-2,0];
+  nef.style.transformOrigin='500px 860px';
+  tangue=nef.animate(a.map((d,i)=>({transform:`translateY(${Math.abs(d)*-3*f}px) rotate(${d*f}deg)`,easing:'ease-in-out'})),{duration:3400});
+  flots.animate(o.map(x=>({transform:`translateX(${x*f}px)`,easing:'ease-in-out'})),{duration:3400})};
+const quitterAccueil=()=>{
+  const m=[document.querySelector('h1'),$('tirer'),$('oeuvres')],a=$('aide'),ra=a.getBoundingClientRect(),avant=m.map(e=>e.getBoundingClientRect());
+  Object.assign(a.style,{position:'fixed',margin:0,left:ra.left+'px',top:ra.top+'px',width:ra.width+'px',opacity:0});
+  jouer(a,[{opacity:1},{opacity:0}],250).then(()=>{a.hidden=true});
+  document.body.classList.remove('accueil');scrollTo(0,0);
+  m.forEach((e,i)=>{const r=e.getBoundingClientRect(),k=avant[i].width/r.width;
+    e.style.transformOrigin='0 0';
+    jouer(e,[{transform:`translate(${avant[i].left-r.left}px,${avant[i].top-r.top}px) scale(${i?k:1})`},{transform:'none'}],1100).then(()=>{e.style.transformOrigin=''})})};
+const situer=()=>{
+  const {o,c,fin,ps}=actuel,i=document.createElement('i');i.textContent=actuel.traduction;
+  $('source').replaceChildren(`${OEUVRES[o][0]}, chant ${romain(c+1)}`,i);
+  $('suite').hidden=fin>=ps.length};
+const tirer=async o=>{
+  if(occupe)return;occupe=true;tanguer();
+  let p;
+  const lent=setTimeout(()=>{$('etat').textContent='Un instant…';$('etat').hidden=false},500); // un mot si c'est long
+  try{if(!prochains[o])preparer(o);p=await prochains[o];$('etat').hidden=true}
+  catch{$('etat').textContent='Le passage n’a pas pu être chargé. Cliquez de nouveau.';$('etat').hidden=false;occupe=false;return}
+  finally{clearTimeout(lent)}
+  const premier=document.body.classList.contains('accueil'),zone=$('tirage');
+  boutons.forEach((b,i)=>b.setAttribute('aria-pressed',i===o));
+  if(premier)quitterAccueil();else await encre.effacer(zone);
+  actuel=p;p.marquer();p.traduction=traduction(o);
+  const textes=p.ps.slice(p.debut,p.fin);
+  $('texte').replaceChildren(...textes.map(para));$('texte').classList.toggle('long',textes.join('').length>280);
+  situer();
+  zone.hidden=false;zone.style.opacity='';
+  encre.paraitre([$('source'),...$('texte').children,$('suite')],{delai:premier?550:0,pas:190});
+  preparer(o);
+  occupe=false};
+boutons.forEach((b,o)=>b.addEventListener('click',()=>tirer(o)));
+// La nef reprend la même œuvre ; à l'ouverture, l'une ou l'autre.
+$('tirer').addEventListener('click',()=>tirer(actuel?actuel.o:hasard(2)));
+$('tirer').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')tanguer(.8)});
+// La suite : le paragraphe suivant (avec le discours qu'il annonce), jusqu'à la fin du chant.
+$('suite').addEventListener('click',()=>{
+  if(occupe||actuel.fin>=actuel.ps.length)return;
+  const neufs=[];
+  do neufs.push(para(actuel.ps[actuel.fin++]));while(actuel.fin<actuel.ps.length&&/:$/.test(actuel.ps[actuel.fin-1]));
+  $('texte').append(...neufs);situer();
+  encre.paraitre(neufs);
+  const [p]=neufs;
+  if($('suite').hidden){p.tabIndex=-1;p.focus({preventScroll:true})}
+  const r=p.getBoundingClientRect(),bas=($('suite').hidden?neufs.at(-1):$('suite')).getBoundingClientRect().bottom+16-innerHeight;
+  if(bas>0)scrollBy({top:Math.min(bas,r.top-24),behavior:calme.matches?'auto':'smooth'})});
+
+// --- Le codex : choisir une œuvre, un chant, puis lire librement ---
+const lecteur=$('lecteur'),page=$('page'),choix=$('choix');
+let lieu={},remonter=null,demande=0; // lieu : {o, c}, œuvre et rang du chant
+const bouton=(contenu,faire,ici)=>{const b=document.createElement('button');b.type='button';b.append(...[contenu].flat());
+  if(ici){b.className='ici';b.setAttribute('aria-current','true')}
+  b.addEventListener('click',faire);return b};
+const balise=(nom,texte)=>{const e=document.createElement(nom);e.textContent=texte;return e};
+const grille=(classe,boutons)=>{const g=document.createElement('div');g.className=classe;g.append(...boutons);return g};
+// Change ce que montre la fenêtre. retour : [ce que dit la flèche, où elle mène].
+const montrer=(titre,sous,retour,contenu)=>{
+  const lit=!contenu;
+  $('lecteur-titre').replaceChildren(balise('b',titre),sous);
+  remonter=retour?.[1];$('remonter').hidden=!retour;if(retour)$('remonter').setAttribute('aria-label',retour[0]);
+  lecteur.classList.toggle('lit',lit);
+  choix.hidden=lit;$('chapitre').hidden=$('voisins').hidden=!lit;
+  if(contenu)choix.replaceChildren(...contenu);
+  const vise=page.querySelector(lit?'mark':'.ici');
+  page.scrollTop=0;
+  if(vise){const r=vise.getBoundingClientRect(),z=page.getBoundingClientRect();
+    if(lit||r.bottom>z.bottom-40)page.scrollTop=r.top-z.top-z.height*(lit?.12:.4)}
+  if(lecteur.open){page.focus({preventScroll:true});
+    jouer(lit?$('chapitre'):choix,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],380)}};
+const lesOeuvres=(mot='')=>{demande++;
+  const contenu=[grille('livres entree',OEUVRES.map(([nom],o)=>{
+    const s=document.createElement('span');s.append(nom,balise('em',traduction(o)));
+    return bouton(s,()=>lesChants(o),o===lieu.o)}))];
+  // Le passage tiré, s'il y en a un, s'ouvre d'ici dans son chant.
+  if(actuel&&(actuel.o!==ILIADE||actuel.source===mien)){const {o,c,debut,fin}=actuel;
+    contenu.unshift(balise('h2','Le passage tiré, dans son chant'),grille('livres',[bouton(`${OEUVRES[o][0]}, chant ${romain(c+1)}`,()=>lire(o,c,[debut,fin]))]),balise('h2','Les deux œuvres'))}
+  contenu.push(...monLivre(mot));
+  montrer('Homère','Choisissez une œuvre',null,contenu)};
+const lesChants=o=>{demande++;
+  montrer(OEUVRES[o][0],'Choisissez un chant',['Les deux œuvres',()=>lesOeuvres()],
+    [grille('livres',OEUVRES[o][3].map(([titre],c)=>bouton([balise('b',romain(c+1)),titre],()=>lire(o,c),o===lieu.o&&c===lieu.c)))])};
+// Le chant entier ; le passage tiré y est surligné. Un chant peut tarder à venir : seule la dernière demande compte.
+const lire=async(o,c,passage)=>{
+  const moi=++demande;let ps;
+  try{ps=await charger(o,c)}
+  catch{if(moi===demande){const p=balise('p','Ce chant n’a pas pu être chargé. Choisissez-le de nouveau.');p.setAttribute('role','status');montrer(OEUVRES[o][0],'',['Les chants',()=>lesChants(o)],[p])}return}
+  if(moi!==demande)return;
+  lieu={o,c};
+  const morceaux=morceler(ps);let rang=0; // rang du morceau : le passage tiré se compte en morceaux
+  $('chapitre').replaceChildren(...ps.map((t,k)=>{
+    const p=para(t),la=t=>{const oui=passage&&rang>=passage[0]&&rang<passage[1];rang++;return oui};
+    if(p.className){if(la())for(const s of p.children)s.replaceChildren(balise('mark',s.textContent))}
+    else p.replaceChildren(...morceaux[k].flatMap((m,j)=>[j?' ':'',la()?balise('mark',m):m]));
+    return p}));
+  const voisins=[];
+  if(c)voisins.push(bouton('← Chant '+romain(c),()=>lire(o,c-1)));
+  if(c<23)voisins.push(bouton(`Chant ${romain(c+2)} →`,()=>lire(o,c+1)));
+  $('voisins').replaceChildren(...voisins);
+  montrer(`${OEUVRES[o][0]}, chant ${romain(c+1)}`,OEUVRES[o][3][c][0],['Les chants',()=>lesChants(o)])};
+$('remonter').addEventListener('click',()=>remonter?.());
+// --- L'Iliade d'un EPUB, gardé sur l'appareil seulement ---
+const fichier=document.createElement('input');fichier.type='file';fichier.accept='.epub,application/epub+zip';fichier.hidden=true;document.body.append(fichier);
+const changer=oui=>{mien=oui;livres.choisir(oui);if(lieu.o===ILIADE)lieu={};preparer(ILIADE)};
+const monLivre=mot=>{
+  const dit=balise('p',mot);dit.setAttribute('role','status');dit.hidden=!mot;
+  if(!livre)return[balise('h2','L’Iliade de votre livre'),
+    balise('p','Si vous avez l’Iliade en EPUB, elle peut remplacer ici celle de Leconte de Lisle. Le fichier est lu et gardé sur cet appareil ; il n’est jamais envoyé.'),dit,
+    grille('livres',[bouton('Choisir un EPUB',()=>fichier.click())])];
+  return[balise('h2','L’Iliade à lire'),dit,grille('livres',[
+    bouton('Leconte de Lisle',()=>{changer(false);lesOeuvres()},!mien),
+    bouton('Votre livre, '+livre.titre,()=>{changer(true);lesOeuvres()},mien),
+    bouton('Retirer votre livre de cet appareil',async()=>{
+      try{await livres.retirer()}catch{lesOeuvres('Le livre n’a pas pu être retiré. Essayez de nouveau.');return}
+      livre=null;changer(false);lesOeuvres('Votre livre a été retiré de cet appareil.')})])]};
+fichier.addEventListener('change',async()=>{
+  const f=fichier.files[0];fichier.value='';if(!f)return;
+  lesOeuvres('Lecture du livre…');
+  let l,mot='Votre livre est prêt.';
+  try{l=await livres.lire(f)}
+  catch(e){lesOeuvres(e.pourLire??'Ce fichier n’a pas pu être lu.');return}
+  try{await livres.garder(l)}catch{mot='Votre livre est prêt, mais cet appareil n’a pas pu le garder : il faudra le choisir de nouveau à la prochaine visite.'}
+  livre=l;for(const cle of vus.keys())if(cle.startsWith('true'))vus.delete(cle);
+  changer(true);lesOeuvres(mot)});
+// Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
+let dernier=null;
+$('codex').addEventListener('click',async()=>{
+  if(lecteur.open)return;await alors;
+  const neuf=actuel!==dernier,garde=!neuf&&lecteur.classList.contains('lit')&&lieu.o!==undefined,y=garde?+page.dataset.y||0:0;
+  if(!garde)lesOeuvres();
+  lecteur.showModal();lecteur.focus();
+  dernier=actuel;page.scrollTop=y;
+  $('ombre').classList.add('la');
+  jouer(lecteur,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],500)});
+const refermer=async()=>{
+  if(!lecteur.open||!$('ombre').classList.contains('la'))return;
+  $('ombre').classList.remove('la');page.dataset.y=page.scrollTop;
+  const a=calme.matches?null:lecteur.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(10px)'}],{duration:260,easing:'ease-out',fill:'forwards'});
+  if(a)await a.finished.catch(()=>{});
+  lecteur.close();a?.cancel();$('codex').focus({preventScroll:true})};
+$('refermer').addEventListener('click',refermer);
+lecteur.addEventListener('cancel',e=>{e.preventDefault();refermer()});
+lecteur.addEventListener('close',()=>{$('ombre').classList.remove('la')});
+lecteur.addEventListener('click',e=>{if(e.target!==lecteur)return;
+  const r=lecteur.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)refermer()});
+// Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
+passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;
+  entrer($('aide'),120);entrer($('oeuvres'),320);jouer($('tirer'),[{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'scale(.95)',offset:.7},{opacity:1,transform:'none'}],700,200)});
+}
+</script>
+<i id="pret" hidden></i>
+</body>
+</html>
