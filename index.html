@@ -69,7 +69,8 @@ a.chouette{--k:1.06}
 a.chouette .tete{transform-origin:774px 305px;transition:transform .7s var(--doux)}
 a.chene{--k:1.04}
 a.abeille{--k:1.04}
-@media(hover:hover){a.croix:hover svg{transform:rotate(45deg)}a.agneau:hover svg{transform:rotate(-8deg)}a.homme:hover svg{transform:rotate(-14deg)}a.piece:hover svg{transform:rotateY(360deg)}a.chouette:hover .tete{transform:rotate(-16deg)}a.chene:hover svg{transform:rotate(-14deg)}a.abeille:hover svg{transform:translateY(-5px) rotate(12deg)}}
+a.abeille svg{overflow:visible}.aile{transform-origin:560px 420px}.aile:first-child{transform-origin:440px 420px} /* battement au survol : voir le script */
+@media(hover:hover){a.croix:hover svg{transform:rotate(45deg)}a.agneau:hover svg{transform:rotate(-8deg)}a.homme:hover svg{transform:rotate(-14deg)}a.piece:hover svg{transform:rotateY(360deg)}a.chouette:hover .tete{transform:rotate(-16deg)}a.chene:hover svg{transform:rotate(-14deg)}}
 @media(max-height:480px){:root{--rayon:min(37vw,33vh)}}
 @media(prefers-reduced-motion:reduce){#tableau,#invite,li,a svg,a.chouette .tete{transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
@@ -136,6 +137,18 @@ const accueil=(()=>{
     const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;
     const li=a.closest('li');
     if(li.classList.contains('choisi'))e.preventDefault();else aller('module',li)});
+  // Quand le curseur passe sur l'abeille, elle bat des ailes comme sur sa page (tamponner, dans outils/latine/assembler.py), jusqu'au bout.
+  const abeille=nav.querySelector('.abeille svg');let vol=null;
+  abeille.closest('a').addEventListener('pointerenter',e=>{
+    if(e.pointerType==='touch'||vol||scene.dataset.temps!=='cercle'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    abeille.querySelectorAll('.aile').forEach((aile,i)=>{
+      const sens=i?1:-1,coups=11,etapes=[{transform:'none'}];
+      for(let k=0;k<coups;k++){const f=Math.min(1,(coups-k)/4);
+        etapes.push({transform:`rotate(${-14*f*sens}deg) scaleX(${1-.1*f})`},{transform:`rotate(${7*f*sens}deg)`})}
+      etapes.push({transform:'none'});
+      aile.animate(etapes.map(e=>({...e,easing:'ease-in-out'})),1150)});
+    vol=abeille.animate([{transform:'none'},{transform:'translateY(-9px) rotate(-3deg)',offset:.3},{transform:'translateY(-7px) rotate(3deg)',offset:.62},{transform:'none'}],{duration:1250,easing:'cubic-bezier(.22,.8,.3,1)'});
+    vol.finished.catch(()=>{}).finally(()=>{vol=null})});
   addEventListener('pageshow',e=>{if(e.persisted&&scene.dataset.temps==='module')aller('cercle')}); // retour par le geste du téléphone
   scene.addEventListener('click',e=>{if(!e.target.closest('a,button')&&performance.now()-depuis>350)reculer()});
   addEventListener('keydown',e=>{if(e.key==='Escape')reculer()?.focus()});
