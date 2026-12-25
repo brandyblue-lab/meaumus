@@ -50,7 +50,7 @@ ul{position:relative;margin:0;padding:0;list-style:none;width:0;height:0}
    --a : sa place sur le cercle ; --r : sa distance au centre ; --e : son échelle.
    Le cercle se déplie depuis le centre : toutes partent ensemble et rejoignent leur place en ligne droite, sans tourner. */
 li{position:absolute;left:-64px;top:-64px;width:128px;height:128px;transition:transform .95s var(--ample),translate .95s var(--ample),opacity .6s ease}
-#cercle li{--a:calc(var(--i)*360deg/var(--n));--r:var(--rayon);--e:.55;
+#cercle li{--a:calc(var(--i)*360deg/var(--n));--r:var(--rayon);--e:min(.55,4.7/var(--n)); /* au-delà de huit, les dessins rapetissent un peu */
   transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(calc(var(--a)*-1)) scale(var(--e))}
 main:not(.rond) #cercle li{--r:0px;--e:.12;opacity:0;visibility:hidden;transition:transform .7s var(--ample),opacity .24s ease,visibility 0s .7s}
 [data-temps=module] #cercle li:not(.choisi),.rond[data-temps=module] #menu li{opacity:.5;transition:opacity .3s ease}
