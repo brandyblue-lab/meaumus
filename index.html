@@ -45,12 +45,12 @@ main>*{grid-area:1/1}
 .invite[data-temps=tableau] #invite{opacity:.72;transition:opacity 1.2s ease}
 ul{position:relative;margin:0;padding:0;list-style:none;width:0;height:0}
 /* Chaque icône est dessinée à sa grande taille puis réduite dans le cercle : elle reste nette quand elle grandit.
-   --a : sa place sur le cercle ; --r : sa distance au centre ; --e : son échelle ; --v : le retard de départ, qui la fait venir en spirale. */
-li{position:absolute;left:-64px;top:-64px;width:128px;height:128px;--a:calc(var(--i)*360deg/var(--n));--r:var(--rayon);--e:.55;--v:0deg;
-  transform:rotate(calc(var(--a) - var(--v))) translateY(calc(var(--r)*-1)) rotate(calc(var(--v) - var(--a))) scale(var(--e));
+   --a : sa place sur le cercle ; --r : sa distance au centre ; --e : son échelle.
+   Le cercle se déplie depuis le centre : toutes partent ensemble et rejoignent leur place en ligne droite, sans tourner. */
+li{position:absolute;left:-64px;top:-64px;width:128px;height:128px;--a:calc(var(--i)*360deg/var(--n));--r:var(--rayon);--e:.55;
+  transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(calc(var(--a)*-1)) scale(var(--e));
   transition:transform .95s var(--ample),opacity .6s ease}
-[data-temps=tableau] li{--r:0px;--e:.12;--v:75deg;opacity:0;visibility:hidden;transition:transform .7s var(--ample),opacity .45s ease .1s,visibility 0s .7s}
-[data-temps=cercle] li{transition-delay:calc(var(--d)*55ms)}
+[data-temps=tableau] li{--r:0px;--e:.12;opacity:0;visibility:hidden;transition:transform .7s var(--ample),opacity .45s ease .1s,visibility 0s .7s}
 [data-temps=module] li:not(.choisi){opacity:.5;transition:opacity .3s ease}
 /* « choix » : l'agneau vient au centre, les autres s'effacent, et ses deux pages paraissent dessous. La classe reste pendant le départ vers l'une d'elles. */
 .choix li.choisi{--r:0px;--e:.95;translate:0 -60px;transition:transform .95s var(--ample),translate .95s var(--ample)}
@@ -64,8 +64,6 @@ nav{display:grid;place-items:center;pointer-events:none}li,#choix{pointer-events
 #choix span{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;margin-top:4px;font-size:16px;line-height:1.35;font-style:italic;color:var(--soft);text-wrap:balance}
 .choix[data-temps=module] #choix a:not(.pris){opacity:.5;transition:opacity .3s ease}
 @media(hover:hover){#choix a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:rgb(var(--trait)/.5)}}
-/* Au départ comme au retour, tout bouge ensemble. */
-[data-temps=cercle].revient li{transition-delay:0s}
 .net *,.net{transition:none!important}
 a{display:grid;place-items:center;width:100%;height:100%;color:inherit;text-decoration:none;border-radius:50%;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 a svg{display:block;width:calc(116px*var(--k,1));height:calc(116px*var(--k,1));transition:transform .7s var(--doux)}
@@ -140,11 +138,10 @@ a.abeille svg{overflow:visible}.aile{transform-origin:560px 420px}.aile:first-ch
 // Les temps de l'accueil. Un clic avance ; un clic à côté, ou Échap, revient en arrière.
 const accueil=(()=>{
   const scene=document.querySelector('main'),nav=scene.querySelector('nav'),tableau=document.getElementById('tableau'),places=[...nav.querySelectorAll('li')],choix=document.getElementById('choix'),agneau=nav.querySelector('.agneau');
-  places.forEach((li,i)=>{li.style.setProperty('--i',i);li.style.setProperty('--d',i);li.style.setProperty('--n',places.length)});
+  places.forEach((li,i)=>{li.style.setProperty('--i',i);li.style.setProperty('--n',places.length)});
   setTimeout(()=>scene.classList.add('invite'),1000); // la phrase ne paraît qu'après une seconde, et seulement sur le tableau
   let depuis=0; // heure du dernier changement : un double appui ne saute pas une étape
   const aller=(temps,choisi)=>{
-    scene.classList.toggle('revient',scene.dataset.temps==='module');
     scene.dataset.temps=temps;depuis=performance.now();
     nav.inert=temps==='tableau';tableau.inert=temps!=='tableau';
     if(temps!=='module')scene.classList.toggle('choix',temps==='choix');
