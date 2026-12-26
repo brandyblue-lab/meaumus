@@ -250,7 +250,8 @@ const lire=async(partie,marques)=>{
   $('voisins').hidden=!voisins.length};
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, et l'œuvre demandée par la bibliothèque (son rang dans OEUVRES, ou [fichier, rang] pour un poème).
-pleine.brancher({oeuvre:o=>o.length?lire(PARTIES.find(p=>p.f===o[0]&&p.r===o[1])):ouvrir(o),async tirer(){const {partie,k}=piocher();return lire(partie,(await charger(partie.f))[partie.r][1][k])}});
+// {debut: rang} : le dé de la bibliothèque a tiré cette œuvre, qui s'ouvre à sa première page.
+pleine.brancher({oeuvre:o=>o.debut>=0?lire(DE[o.debut][0]):o.length?lire(PARTIES.find(p=>p.f===o[0]&&p.r===o[1])):ouvrir(o),async tirer(){const {partie,k}=piocher();return lire(partie,(await charger(partie.f))[partie.r][1][k])}});
 // Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
 let dernier=null;
 $('codex').addEventListener('click',()=>{

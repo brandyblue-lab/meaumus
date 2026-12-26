@@ -223,7 +223,8 @@ const lire=(n,c,v)=>ouvrirLivre(n,l=>{
   montrer(LIVRES[n][0],nommer(n,chapitre),['Les versets',()=>lesVersets(n,c)])});
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, et l'œuvre demandée par la bibliothèque (son rang dans LIVRES).
-pleine.brancher({oeuvre:n=>lesChapitres(n),tirer(){const {n,k}=piocher();return ouvrirLivre(n,l=>{const t=trouver(l,k);return lire(n,l.findIndex(c=>c[0]===t.chapitre),t.versets[t.i][0])})}});
+// {debut: rang} : le dé de la bibliothèque a tiré cette œuvre, qui s'ouvre à sa première page.
+pleine.brancher({oeuvre:n=>n.debut>=0?lire(n.debut,0):lesChapitres(n),tirer(){const {n,k}=piocher();return ouvrirLivre(n,l=>{const t=trouver(l,k);return lire(n,l.findIndex(c=>c[0]===t.chapitre),t.versets[t.i][0])})}});
 // Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le verset tiré en tête.
 let dernier=null;
 $('codex').addEventListener('click',()=>{

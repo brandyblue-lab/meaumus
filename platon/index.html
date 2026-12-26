@@ -254,7 +254,8 @@ const marquer=(p,t,a,b)=>{
     if(u<v){const r=document.createRange();r.setStart(x,u);r.setEnd(x,v);r.surroundContents(document.createElement('mark'))}}};
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, et l'œuvre demandée par la bibliothèque (son rang dans OEUVRES).
-pleine.brancher({oeuvre:o=>lesParties(o),tirer(){const p=piocher(),[n,i]=p,o=OEUVRES.findIndex(x=>x[1].some(q=>q[3]===n));
+// {debut: rang} : le dé de la bibliothèque a tiré cette œuvre, qui s'ouvre à sa première page.
+pleine.brancher({oeuvre:o=>o.debut>=0?lire(o.debut,0):lesParties(o),tirer(){const p=piocher(),[n,i]=p,o=OEUVRES.findIndex(x=>x[1].some(q=>q[3]===n));
   return lire(o,OEUVRES[o][1].findIndex(q=>q[3]===n&&i>=q[4]&&i<=q[5]),p)}});
 // Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
 let dernier=null;

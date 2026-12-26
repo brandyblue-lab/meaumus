@@ -177,8 +177,10 @@ const demander=(mot='')=>{
       else r.textContent='Le livre n’a pas pu être chargé. Réessayez.'}
     b.disabled=false;b.textContent='Entrer'});
   montrer(TITRE,'Pascal Quignard',null,[f])};
-let voulu=null,pret=false; // voulu : le tome demandé par la recherche
-const suite=()=>{if(!pret){pret=true;pleine.brancher({tirer})}const g=voulu;voulu=null;if(g!==null)lesParties(g);else lesTomes()};
+let voulu=null,pret=false; // voulu : le tome demandé par la recherche, ou {debut: rang}, tiré par le dé de la bibliothèque et lu depuis sa première page
+// Un tome de Dernier Royaume, ou l'un des traités, comptés d'un tome à l'autre.
+const commencer=n=>{let g=0;if(DR)g=n;else while(n>=groupes[g].parties.length)n-=groupes[g++].parties.length;lire(g,DR?0:n)};
+const suite=()=>{if(!pret){pret=true;pleine.brancher({tirer})}const g=voulu;voulu=null;if(g?.debut>=0)commencer(g.debut);else if(g!==null)lesParties(g);else lesTomes()};
 const entrer=async()=>{
   if(pret)return suite();
   if(!motDePasse)return demander();
@@ -193,7 +195,7 @@ const tirer=()=>{
   let l=tous.filter(x=>!vus.has(x.join()));if(!l.length){for(const x of tous)vus.delete(x.join());l=tous}
   const x=l[hasard(l.length)];vus.add(x.join());lire(...x)};
 // Le dé ne paraît qu'une fois le livre lisible (suite).
-pleine.brancher({oeuvre(g){voulu=DR?g:null;entrer()}});
+pleine.brancher({oeuvre(g){voulu=DR||g.debut>=0?g:null;entrer()}});
 // Rouvert, le codex est resté où on l'avait laissé.
 $('codex').addEventListener('click',()=>{
   const garde=pret&&lecteur.classList.contains('lit'),y=garde?+page.dataset.y||0:0;

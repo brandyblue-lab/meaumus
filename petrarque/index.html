@@ -196,7 +196,8 @@ const lire=(nom,k)=>ouvrirLivre(nom,l=>{
   else montrer(p[0],p[1]?'Chapitre '+p[1]:'',['Tout le livre',lesParties])});
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, et l'œuvre demandée par la bibliothèque : 0, le Canzoniere ; 1, les Triomphes.
-pleine.brancher({oeuvre:n=>n?lire('triomphes',0):lesParties(),tirer:()=>ouvrirLivre('poemes',l=>lire('poemes',piocher(l.length)))});
+// {debut: rang} : le dé de la bibliothèque a tiré cette œuvre, qui s'ouvre à sa première page.
+pleine.brancher({oeuvre:n=>n.debut>=0?lire(n.debut?'triomphes':'poemes',0):n?lire('triomphes',0):lesParties(),tirer:()=>ouvrirLivre('poemes',l=>lire('poemes',piocher(l.length)))});
 // Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le poème tiré en tête.
 let dernier=null;
 $('codex').addEventListener('click',()=>{

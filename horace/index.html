@@ -239,7 +239,8 @@ const lire=(n,k,passage)=>ouvrirLivre(n,l=>{
   montrer(titre||nommer(n,num),titre?situation(n,num):'',LIVRES[n][3]>1?['Les poèmes',()=>lesPoemes(n)]:['Tous les livres',lesLivres])});
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, et l'œuvre demandée par la bibliothèque (le rang de son premier livre dans LIVRES).
-pleine.brancher({oeuvre:n=>LIVRES[n+1]?.[0]===LIVRES[n][0]?lesLivres():lesPoemes(n),tirer(){const {n,k}=piocher();return ouvrirLivre(n,l=>{const q=l[k],i=hasard(q[4].length);return lire(n,k,q[4].length>1?[q[4][i],borne(q,i+1)]:null)})}});
+// {debut: rang} : le dé de la bibliothèque a tiré cette œuvre, qui s'ouvre à sa première page.
+pleine.brancher({oeuvre:n=>n.debut>=0?lire(n.debut,0):LIVRES[n+1]?.[0]===LIVRES[n][0]?lesLivres():lesPoemes(n),tirer(){const {n,k}=piocher();return ouvrirLivre(n,l=>{const q=l[k],i=hasard(q[4].length);return lire(n,k,q[4].length>1?[q[4][i],borne(q,i+1)]:null)})}});
 // Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le poème tiré en tête.
 let dernier=null;
 $('codex').addEventListener('click',()=>{

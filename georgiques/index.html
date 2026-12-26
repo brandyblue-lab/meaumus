@@ -217,8 +217,8 @@ const lire=(n,i,v)=>{
   $('voisins').replaceChildren(...voisins);
   montrer('Géorgiques',LIVRES[n],['Les passages',()=>lesPassages(n)])};
 $('remonter').addEventListener('click',()=>remonter?.());
-// Le dé du codex.
-pleine.brancher({async tirer(){await charger();const p=piocher();lire(p.n,p.i)}});
+// Le dé du codex, et le poème pris à son début par le dé de la bibliothèque.
+pleine.brancher({async oeuvre(){await charger();lire(0)},async tirer(){await charger();const p=piocher();lire(p.n,p.i)}});
 // Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
 let dernier=null;
 $('codex').addEventListener('click',()=>{

@@ -271,7 +271,8 @@ const lire=async(o,c,passage)=>{
   montrer(`${OEUVRES[o][0]}, chant ${romain(c+1)}`,OEUVRES[o][3][c][0],['Les chants',()=>lesChants(o)])};
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, dans l'une ou l'autre œuvre, et l'œuvre demandée par la bibliothèque.
-pleine.brancher({oeuvre:o=>lesChants(o),async tirer(){const p=await piocher(hasard(2));p.marquer();return lire(p.o,p.c,[p.debut,p.fin])}});
+// {debut: rang} : le dé de la bibliothèque a tiré cette œuvre, qui s'ouvre à sa première page.
+pleine.brancher({oeuvre:o=>o.debut>=0?lire(o.debut,0):lesChants(o),async tirer(){const p=await piocher(hasard(2));p.marquer();return lire(p.o,p.c,[p.debut,p.fin])}});
 // --- L'Iliade d'un EPUB, gardé sur l'appareil seulement ---
 const fichier=document.createElement('input');fichier.type='file';fichier.accept='.epub,application/epub+zip';fichier.hidden=true;document.body.append(fichier);
 const changer=oui=>{mien=oui;livres.choisir(oui);if(lieu.o===ILIADE)lieu={};preparer(ILIADE)};
