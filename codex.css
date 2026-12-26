@@ -1,0 +1,51 @@
+/* La lecture en pleine page, commune à toutes les pages qui ont un codex. Voir codex.js.
+   À charger avant les styles de la page, qui n'écrit que ce qui lui est propre : la disposition de #choix et du texte. */
+/* Le bouton : en face de la flèche du menu. */
+#codex{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:52px;height:52px;padding:4px;border:0;background:none;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#codex svg{display:block;width:100%;height:100%;transition:transform .5s cubic-bezier(.22,.8,.3,1)}
+#codex:active svg{transform:scale(.94)}
+/* La page de lecture : tout l'écran, sur le papier du site. overflow:clip et non hidden : rien ne peut faire défiler le cadre lui-même. */
+#lecteur{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;overflow:clip;background:var(--bg);color:var(--ink)}
+#lecteur:focus,#page:focus{outline:0}
+#lecteur::backdrop{background:none}
+#lecteur .feuille{position:absolute;inset:0;display:flex;flex-direction:column}
+#lecteur header{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;min-height:68px;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(8px + env(safe-area-inset-left));border-bottom:1px solid rgb(var(--trait)/.25);touch-action:none}
+#lecteur header button{grid-row:1;display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;color:var(--soft);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#lecteur header #refermer{grid-column:3}
+#lecteur header svg{display:block;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+#lecteur-titre{grid-column:2;grid-row:1;margin:0;font-size:16px;line-height:1.3;color:var(--soft);text-align:center;text-wrap:balance}
+#lecteur-titre b{display:block;font-weight:400;font-style:italic;font-size:21px;color:var(--ink)}
+#page{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:26px max(24px,env(safe-area-inset-right)) 112px max(24px,env(safe-area-inset-left));overflow-anchor:none}
+#choix{max-width:42em;margin:0 auto}
+#lecteur:not(.lit) .molette{display:none}
+#choix button,#voisins button{font:inherit;color:inherit;border:0;border-radius:4px;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s}
+#choix .ici,#choix button:active,#voisins button:active{background:rgb(var(--trait)/.14)}
+#chapitre{max-width:34em;margin:0 auto;font-size:calc(19px*var(--taille-lecteur,1));line-height:1.55;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
+#chapitre p{margin:0}
+#chapitre mark{background:rgb(var(--trait)/.17);color:inherit;border-radius:3px;padding:.08em .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media(hover:hover){#codex:hover svg{transform:rotate(-5deg) scale(1.06)}#lecteur header button:hover,#voisins button:hover{color:var(--ink)}#choix button:hover,#voisins button:hover{background:rgb(var(--trait)/.1)}}
+/* Le grand livre, présent seulement le temps d'un mouvement (.anime). La page de droite est la page de lecture elle-même. */
+.volume{position:absolute;inset:0}
+.reliure,.fond{display:none}
+.anime.anime{background:none;pointer-events:none}
+.anime .fond{display:block;position:absolute;inset:0;background:var(--bg)}
+.anime .reliure{display:block;position:absolute;left:50%;top:50%;width:var(--l);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--l)/-2);transform:scale(var(--z));pointer-events:none}
+.reliure>*{position:absolute;inset:0}
+/* Le plat du dessous et la tranche des pages, qui dépassent un peu de la page. */
+.reliure .dessous{inset:-1.4% -2.6% -1.4% 0;border-radius:1px 5px 5px 1px;background:var(--champ);box-shadow:0 14px 34px var(--ombre)}
+.reliure .tranche{inset:0 -1.3% 0 0;background:repeating-linear-gradient(90deg,var(--bg) 0 1px,rgb(var(--trait)/.55) 1px 2px),var(--bg)}
+.reliure .papier{background:var(--bg)}
+/* La nuit, les pages du livre se détachent un peu du fond, puis rejoignent sa couleur. */
+.reliure .teinte{background:var(--panneau)}:root:not([data-nuit]) .teinte{display:none}
+.reliure .pli{right:auto;width:16%;background:linear-gradient(90deg,var(--ombre),transparent);opacity:.9}
+/* Ce qui tourne autour de la reliure : le plat et les feuillets, chacun avec sa face de gauche (.verso). */
+.plat,.garde,.feuillet{transform-origin:0 50%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.reliure .verso{left:auto;right:100%;width:100%;transform-origin:100% 50%}
+.feuillet{background:linear-gradient(90deg,var(--ombre),transparent 22%),var(--panneau);box-shadow:inset 0 0 0 .5px rgb(var(--trait)/.4)}
+.feuillet.verso{background:linear-gradient(270deg,var(--ombre),transparent 22%),var(--panneau)}
+.reliure .plat{inset:-1.4% -2.6% -1.4% 0;background:var(--bg);border-radius:4px 7px 7px 4px}
+.plat svg{display:block;width:100%;height:100%;fill:var(--champ)}
+/* L'intérieur de la couverture : le cuir replié autour de la garde. */
+.reliure .garde{inset:-1.4% 100% -1.4% auto;width:102.6%;background:var(--champ);border-radius:5px 1px 1px 5px}
+.garde::after{content:'';position:absolute;inset:1.4% 0 1.4% 2.6%;background:linear-gradient(270deg,var(--ombre),transparent 26%),var(--panneau)}
+@media(prefers-reduced-motion:reduce){#codex svg,#choix button,#voisins button{transition:none}}

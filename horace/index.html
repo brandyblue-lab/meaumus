@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="../couleurs.css?v=2">
 <link rel="stylesheet" href="../passage.css?v=7">
 <script src="../passage.js?v=7"></script>
+<link rel="stylesheet" href="../codex.css?v=1">
 <style>
 :root{--doux:cubic-bezier(.22,.8,.3,1)}
 *{box-sizing:border-box;min-width:0}
@@ -46,27 +47,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 @media(hover:hover){#suite:hover{color:var(--ink);border-color:var(--ink);background:rgb(var(--trait)/.07)}}
 .accueil main{min-height:100vh;min-height:100dvh;padding-block:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .accueil #tirer{width:156px;height:156px}
-/* Le codex, en face de la flèche du menu : il ouvre la lecture libre. */
-#codex{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:52px;height:52px;padding:4px;border:0;background:none;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#codex svg{display:block;width:100%;height:100%;transition:transform .5s var(--doux)}
-#codex:active svg{transform:scale(.94)}
-#ombre{position:fixed;inset:0;z-index:50;background:var(--ombre);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease-out,visibility 0s .3s}
-#ombre.la{opacity:1;visibility:visible;transition:opacity .45s ease-out}
-/* La fenêtre : les livres, leurs poèmes, puis le poème ouvert. */
-#lecteur{width:min(42em,calc(100vw - 24px));height:calc(100dvh - 48px);max-height:none;padding:0;overflow:hidden;border:1px solid rgb(var(--trait)/.35);border-radius:4px;background:var(--panneau);color:var(--ink)}
-#lecteur[open]{display:flex;flex-direction:column}
-#lecteur:focus,#page:focus{outline:0}
-#lecteur::backdrop{background:none}
-#lecteur header{flex:none;display:flex;align-items:center;gap:4px;min-height:70px;padding:10px 10px 10px 24px;border-bottom:1px solid rgb(var(--trait)/.25)}
-#lecteur header:has(#remonter:not([hidden])){padding-left:10px}
-#lecteur header button{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--soft);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#lecteur header svg{display:block;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-#lecteur-titre{flex:1;margin:0;font-size:16px;line-height:1.3;color:var(--soft)}
-#lecteur-titre b{display:block;font-weight:400;font-style:italic;font-size:21px;color:var(--ink)}
-#page{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px 24px 84px;overflow-anchor:none}
-#lecteur .molette.molette{position:absolute;right:14px;bottom:14px;background:var(--panneau)}
-#lecteur:not(.lit) .molette{display:none}
-#choix button,#voisins button{font:inherit;color:inherit;border:0;border-radius:4px;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s}
+/* Le codex : ce qui est commun à toutes les pages est dans ../codex.css. */
 #choix h2{margin:26px 0 6px;font-weight:400;font-size:16px;line-height:1.3;color:var(--soft)}
 #choix h2:first-child{margin-top:0}
 #choix hr{margin:20px 0 14px;border:0;border-top:1px solid rgb(var(--trait)/.2)}
@@ -76,17 +57,14 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 #choix .poemes i{flex:none;width:2.9em;font-style:normal;font-size:15px;color:var(--soft)}
 #choix .latin{font-style:italic}
 #choix .note{margin:18px 0 0;font-size:16px;line-height:1.4;font-style:italic;color:var(--soft)}
-#choix .ici,#choix button:active,#voisins button:active{background:rgb(var(--trait)/.14)}
-#chapitre{max-width:34em;margin:0 auto;font-size:calc(19px*var(--taille-lecteur,1));line-height:1.55;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
-#chapitre p{margin:0}#chapitre p+p{margin-top:.65em}
-#chapitre mark{background:rgb(var(--trait)/.17);color:inherit;border-radius:3px;padding:.08em .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#chapitre p+p{margin-top:.65em}
 #voisins{display:flex;justify-content:space-between;gap:16px;max-width:calc(34em + 20px);margin:30px auto 0;padding-top:12px;border-top:1px solid rgb(var(--trait)/.25)}
 #voisins button{min-height:44px;padding:4px 10px;margin:0 -10px;font-size:17px;line-height:1.3;font-style:italic;color:var(--soft);text-align:left}
 #voisins button:last-child{margin-left:auto;text-align:right}
-@media(hover:hover){#codex:hover svg{transform:rotate(-5deg) scale(1.06)}#lecteur header button:hover,#voisins button:hover{color:var(--ink)}#choix button:hover,#voisins button:hover{background:rgb(var(--trait)/.1)}}
-@media(prefers-reduced-motion:reduce){#suite,#codex svg,#ombre,#ombre.la,#choix button,#voisins button{transition:none}}
+@media(prefers-reduced-motion:reduce){#suite{transition:none}}
 </style>
 <script src="../molette.js?v=11"></script>
+<script src="../codex.js?v=1"></script>
 <script src="../encre.js?v=1"></script>
 <script src="amphore.js?v=1"></script>
 </head>
@@ -110,7 +88,6 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 <button id="suite" type="button">Lire la suite</button>
 </article>
 </main>
-<div id="ombre"></div>
 <dialog id="lecteur" tabindex="-1" aria-labelledby="lecteur-titre">
 <header><button id="remonter" type="button" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21.5 12H3M9.5 5.2Q7 10 2.6 12Q7 14 9.5 18.8"/></svg></button>
 <p id="lecteur-titre"></p>
@@ -207,7 +184,7 @@ $('suite').addEventListener('click',()=>{
   const bas=($('suite').hidden?neufs.at(-1):$('suite')).getBoundingClientRect().bottom+16-innerHeight;
   if(bas>0)scrollBy({top:Math.min(bas,p.getBoundingClientRect().top-24),behavior:calme.matches?'auto':'smooth'})});
 // --- Le codex : choisir un livre, un poème, puis lire librement ---
-const lecteur=$('lecteur'),page=$('page'),choix=$('choix');
+const lecteur=$('lecteur'),page=$('page'),choix=$('choix'),pleine=pleinePage(); // ../codex.js : ouvre et referme en pleine page
 let lieu={},remonter=null,demande=0; // lieu : {n, k}, livre et rang du poème
 const bouton=(texte,faire,ici)=>{const b=document.createElement('button');b.type='button';b.append(...[texte].flat());
   if(ici){b.className='ici';b.setAttribute('aria-current','true')}
@@ -267,23 +244,8 @@ $('codex').addEventListener('click',()=>{
   if(lecteur.open)return;
   const neuf=actuel!==dernier,garde=!neuf&&lecteur.classList.contains('lit'),y=garde?+page.dataset.y||0:0;
   if(!garde)lesLivres();
-  lecteur.showModal();lecteur.focus();
   dernier=actuel;
-  if(garde)page.scrollTop=y;else if(neuf)page.scrollTop=0;else{const m=page.querySelector('.ici');m?.scrollIntoView({block:'center'})}
-  $('ombre').classList.add('la');
-  jouer(lecteur,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],500)});
-const refermer=async()=>{
-  if(!lecteur.open||!$('ombre').classList.contains('la'))return;
-  $('ombre').classList.remove('la');page.dataset.y=page.scrollTop;
-  const a=calme.matches?null:lecteur.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(10px)'}],{duration:260,easing:'ease-out',fill:'forwards'});
-  if(a)await a.finished.catch(()=>{});
-  lecteur.close();a?.cancel();$('codex').focus({preventScroll:true})};
-$('refermer').addEventListener('click',refermer);
-lecteur.addEventListener('cancel',e=>{e.preventDefault();refermer()});
-lecteur.addEventListener('close',()=>{$('ombre').classList.remove('la')});
-lecteur.addEventListener('click',e=>{if(e.target!==lecteur)return;
-  const r=lecteur.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)refermer()});
+  pleine.ouvrir(()=>{if(garde)page.scrollTop=y;else if(neuf)page.scrollTop=0;else page.querySelector('.ici')?.scrollIntoView({block:'center'})})});
 $('tirer').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')verser()});
 // Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
 passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;
