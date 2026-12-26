@@ -1,0 +1,6 @@
+Dictionnaire de la langue française d'Émile Littré (1872-1877, Supplément compris), texte du domaine public.
+Version balisée : XMLittré, par François Gannaz, https://www.littre.org, licence Creative Commons BY-SA 3.0
+(https://creativecommons.org/licenses/by-sa/3.0/deed.fr). Copie utilisée : https://github.com/funkypitt/xmlittre-data
+Modifications : mise en html, espaces insécables, apostrophes et points de suspension typographiques, découpage en fichiers.
+Les fichiers de ce dossier sont sous la même licence CC BY-SA 3.0.
+Les formes fléchies (dossier f) viennent du lexique français de Dicollecte et Grammalecte (Mozilla Public License 2.0).
