@@ -66,7 +66,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../codex.js?v=1"></script>
-<script src="../encre.js?v=1"></script>
+<script src="../encre.js?v=2"></script>
 <script src="caverne.js?v=1"></script>
 </head>
 <body class="accueil">
@@ -182,8 +182,7 @@ $('suite').addEventListener('click',async()=>{
   const p=neufs[0];$('texte').append(...neufs);$('suite').hidden=!reste(l);
   encre.paraitre(neufs);
   if($('suite').hidden){p.tabIndex=-1;p.focus({preventScroll:true})}
-  const r=p.getBoundingClientRect(),bas=($('suite').hidden?$('texte'):$('suite')).getBoundingClientRect().bottom+16-innerHeight;
-  if(bas>0)scrollBy({top:Math.min(bas,r.top-24),behavior:calme.matches?'auto':'smooth'})});
+  encre.suivre(p,neufs.at(-1),$('suite'))});
 // --- Le codex : choisir une œuvre, une partie ou un livre, puis lire librement ---
 // L'ordre des manuscrits, par groupes de quatre.
 const RANGS=['Première','Deuxième','Troisième','Quatrième','Cinquième','Sixième','Septième','Huitième','Neuvième'];

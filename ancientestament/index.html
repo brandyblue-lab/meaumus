@@ -60,7 +60,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../codex.js?v=1"></script>
-<script src="../encre.js?v=1"></script>
+<script src="../encre.js?v=2"></script>
 <script src="feu.js?v=2"></script>
 </head>
 <body class="accueil">
@@ -162,8 +162,7 @@ $('suite').addEventListener('click',()=>{
   const p=para(actuel.versets[++actuel.fin][1]);$('texte').append(p);situer();
   encre.paraitre([p]);
   if($('suite').hidden){p.tabIndex=-1;p.focus({preventScroll:true})}
-  const r=p.getBoundingClientRect(),bas=($('suite').hidden?r:$('suite').getBoundingClientRect()).bottom+16-innerHeight;
-  if(bas>0)scrollBy({top:Math.min(bas,r.top-24),behavior:calme.matches?'auto':'smooth'})});
+  encre.suivre(p,p,$('suite'))});
 // --- Le codex : choisir un livre, un chapitre, un verset, puis lire librement ---
 const PARTIES=[['Le Pentateuque',0],['Les livres historiques',5],['Les livres de sagesse',19],['Les prophètes',26],['Les livres des Machabées',44]];
 const lecteur=$('lecteur'),page=$('page'),choix=$('choix'),pleine=pleinePage(); // ../codex.js : ouvre et referme en pleine page

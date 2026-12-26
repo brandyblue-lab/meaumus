@@ -67,7 +67,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../codex.js?v=1"></script>
-<script src="../encre.js?v=1"></script>
+<script src="../encre.js?v=2"></script>
 <script src="coquille.js?v=1"></script>
 </head>
 <body class="accueil">
@@ -195,8 +195,7 @@ $('suite').addEventListener('click',()=>{
   const neufs=poser($('texte'),actuel.blocs,a,actuel.vu),p=neufs.at(-1);$('suite').hidden=actuel.vu>=actuel.blocs.length;
   encre.paraitre(neufs);
   if($('suite').hidden){p.tabIndex=-1;p.focus({preventScroll:true})}
-  const r=neufs[0].getBoundingClientRect(),bas=($('suite').hidden?p:$('suite')).getBoundingClientRect().bottom+16-innerHeight;
-  if(bas>0)scrollBy({top:Math.min(bas,r.top-24),behavior:calme.matches?'auto':'smooth'})});
+  encre.suivre(neufs[0],p,$('suite'))});
 // --- Le codex : choisir une œuvre, une partie, puis lire librement ---
 const lecteur=$('lecteur'),page=$('page'),choix=$('choix'),pleine=pleinePage(); // ../codex.js : ouvre et referme en pleine page
 let lieu=null,remonter=null,demande=0; // lieu : la partie ouverte en dernier

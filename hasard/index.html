@@ -44,7 +44,8 @@ sup{font-size:.62em;line-height:0}
 #texte :is(.vers p,.phrase p,.traduction p,.lignes){text-align:left;-webkit-hyphens:manual;hyphens:manual;text-wrap:pretty}
 #texte .phrase{font-weight:500;font-size:calc(clamp(26px,5.2vw,33px)*var(--taille,1));line-height:1.28}
 #texte .traduction{font-style:italic;font-size:calc(clamp(21px,3.9vw,25px)*var(--taille,1));line-height:1.36}
-#bas{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+/* La place des boutons « flèche » et « Aa » reste libre à droite ; faute de largeur, « Ouvrir… » passe au-dessus de « Lire la suite ». */
+#bas{display:flex;flex-wrap:wrap-reverse;padding-right:112px;align-items:center;gap:12px 14px}
 #bas>*{position:relative;display:inline-flex;align-items:center;min-height:38px;padding:4px 14px;border:1px solid rgb(var(--trait)/.35);border-radius:4px;background:none;font:italic 17px/1.3 var(--police);color:var(--soft);text-decoration:none;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transition:color .25s,border-color .25s,background-color .25s,transform .25s var(--doux)}
 #bas>*::after{content:'';position:absolute;inset:-5px}
 #bas>*:active{transform:scale(.97)}
@@ -55,7 +56,7 @@ sup{font-size:.62em;line-height:0}
 @media(prefers-reduced-motion:reduce){#bas>*{transition:none}#bas>*:active{transform:none}}
 </style>
 <script src="../molette.js?v=11"></script>
-<script src="../encre.js?v=1"></script>
+<script src="../encre.js?v=2"></script>
 <script src="modules.js"></script>
 </head>
 <body>
@@ -139,9 +140,7 @@ $('suite').addEventListener('click',()=>{
   const p=bloc(actuel.blocs[actuel.lus++]);$('texte').append(p);actualiser();
   encre.paraitre([p]);
   if($('suite').hidden){p.tabIndex=-1;p.focus({preventScroll:true})}
-  // Le nouveau passage reste lisible depuis son début, même s'il est plus long que l'écran.
-  const r=p.getBoundingClientRect(),bas=$('bas').getBoundingClientRect().bottom+16-innerHeight;
-  if(bas>0)scrollBy({top:Math.min(bas,r.top-24),behavior:calme.matches?'auto':'smooth'})});
+  encre.suivre(p,$('bas'),$('suite'))});
 // Le premier fragment vient quand le dé a fini de glisser depuis l'accueil.
 passage.fin.then(tirer);
 }

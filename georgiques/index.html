@@ -69,7 +69,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../codex.js?v=1"></script>
-<script src="../encre.js?v=1"></script>
+<script src="../encre.js?v=2"></script>
 <script src="vent.js?v=1"></script>
 </head>
 <body class="accueil">
@@ -161,9 +161,7 @@ $('suite').addEventListener('click',()=>{
   const s=strophe(poeme[actuel.n][++actuel.fin]);$('texte').append(s);situer();
   encre.paraitre([s]);
   if($('suite').hidden){s.tabIndex=-1;s.focus({preventScroll:true})}
-  // Le début du nouveau passage monte vers le haut de l'écran : on lit sans avoir à chercher où l'on en est.
-  const haut=s.getBoundingClientRect().top;
-  scrollBy({top:Math.max(0,haut-innerHeight*.2),behavior:calme.matches?'auto':'smooth'})});
+  encre.suivre(s,s,$('suite'))});
 // --- Le codex : choisir un livre, puis un passage ou un vers, et lire librement ---
 const lecteur=$('lecteur'),page=$('page'),choix=$('choix'),pleine=pleinePage(); // ../codex.js : ouvre et referme en pleine page
 let lieu={},remonter=null; // lieu : {n, i, v}, rangs du livre et du passage, et vers choisi s'il y en a un

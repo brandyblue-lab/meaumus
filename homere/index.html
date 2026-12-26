@@ -73,7 +73,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../codex.js?v=1"></script>
-<script src="../encre.js?v=1"></script>
+<script src="../encre.js?v=2"></script>
 <script src="livre.js?v=9a4b3ff2"></script>
 </head>
 <body class="accueil">
@@ -214,8 +214,7 @@ $('suite').addEventListener('click',()=>{
   encre.paraitre(neufs);
   const [p]=neufs;
   if($('suite').hidden){p.tabIndex=-1;p.focus({preventScroll:true})}
-  const r=p.getBoundingClientRect(),bas=($('suite').hidden?neufs.at(-1):$('suite')).getBoundingClientRect().bottom+16-innerHeight;
-  if(bas>0)scrollBy({top:Math.min(bas,r.top-24),behavior:calme.matches?'auto':'smooth'})});
+  encre.suivre(p,neufs.at(-1),$('suite'))});
 
 // --- Le codex : choisir une œuvre, un chant, puis lire librement ---
 const lecteur=$('lecteur'),page=$('page'),choix=$('choix'),pleine=pleinePage(); // ../codex.js : ouvre et referme en pleine page
