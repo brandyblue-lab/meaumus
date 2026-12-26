@@ -54,7 +54,11 @@ const pleinePage=()=>{
     for(const a of animations)a.play();
     await Promise.all(animations.map(a=>a.finished.catch(()=>{})));
     return()=>{lecteur.classList.remove('anime');for(const a of animations)a.cancel()}};
-  let haut=0;
+  let haut=0,clavier=false;
+  // Le bouton reprend le focus à la fermeture ; son cadre n'est montré qu'à qui se sert du clavier, jamais après un appui.
+  addEventListener('keydown',()=>{clavier=true;bouton.classList.remove('sans-cadre')},true);
+  addEventListener('pointerdown',()=>{clavier=false},true);
+  bouton.addEventListener('blur',()=>bouton.classList.remove('sans-cadre'));
   const ouvrir=async placer=>{
     if(lecteur.open||mouvement)return;
     haut=scrollY;
@@ -68,7 +72,8 @@ const pleinePage=()=>{
     mouvement=true;page.dataset.y=page.scrollTop;
     if(scrollY!==haut)scrollTo({top:haut,behavior:'instant'}); // le module, tel qu'on l'avait laissé
     const finir=await jouer(true);
-    if(lecteur.open)lecteur.close();finir();mouvement=null;bouton.focus({preventScroll:true})};
+    bouton.classList.toggle('sans-cadre',!clavier);
+    if(lecteur.open)lecteur.close();finir();mouvement=null;bouton.focus({preventScroll:true});bouton.classList.toggle('sans-cadre',!clavier)};
   $('refermer').addEventListener('click',fermer);
   lecteur.addEventListener('cancel',e=>{if(e.target===lecteur){e.preventDefault();fermer()}});
   lecteur.addEventListener('close',()=>{racine.style.overflow=racine.style.scrollbarGutter=''});
