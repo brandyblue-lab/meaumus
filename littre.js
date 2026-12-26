@@ -1,6 +1,7 @@
 // Le Littré, sur tout le site : un double-clic, ou un double appui du doigt, sur un mot ouvre son entrée complète.
 // À charger dans chaque page, après molette.js ; rien d'autre à écrire. Les données sont dans littre/, faites par outils/littre/construire.py.
 // « verrait » mène à VOIR, « chevaux » à CHEVAL. Quand une forme répond à plusieurs vedettes (porte, porter), elles sont proposées en haut.
+// La page de lecture littre/ se sert des mêmes fonctions, par self.littre.
 // Les mots d'une autre langue (attribut lang), les boutons, les liens et les champs de saisie sont laissés tranquilles.
 {
 const BASE=new URL('littre/',document.currentScript.src).href,V='?v=1',CASES=512;
@@ -81,28 +82,31 @@ html{touch-action:manipulation}
 #littre button:focus{outline:0}#littre button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
 @media(hover:hover){#littre button:hover{color:var(--ink)}}
 #littre .littre-page{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 24px 26px;font-size:calc(18px*var(--taille,1));line-height:1.5;overflow-wrap:break-word;-webkit-user-select:text;user-select:text}
-#littre .littre-page *{font-family:inherit;text-indent:0;letter-spacing:normal}
-#littre h2{margin:0;padding:0;border:0;font-size:1.5em;line-height:1.2;font-weight:400;font-style:normal;color:var(--ink);text-align:left}
-#littre h2 sup{font-size:.5em;margin-left:.3em;color:var(--soft)}
-#littre .littre-gram{margin:.15em 0 1em;padding:0;color:var(--soft);font-size:.94em;text-align:left}
-#littre .littre-page div{margin:.5em 0 0}
-#littre .littre-page .sens{margin-top:1em}#littre .littre-page .sens>b:first-child{font-weight:700}
-#littre .littre-page section{display:block;margin:1.6em 0 0;padding:0;border:0}
-#littre h3{margin:0 0 .4em;padding:0;border:0;font-size:1.06em;line-height:1.3;font-weight:400;font-style:italic;color:var(--soft);text-align:left}
-#littre .littre-page .resume div{margin-top:.3em}
-#littre blockquote{margin:.35em 0 0;padding:0 0 0 .8em;border:0;border-left:1px solid rgb(var(--trait)/.35);font-size:.92em;line-height:1.45;font-style:normal;color:inherit;text-align:left}
-#littre cite{font-style:italic;color:var(--soft)}#littre cite b{font-style:normal;font-weight:400;font-size:.88em;letter-spacing:.03em}
-#littre i{all:unset;font-style:italic}
-#littre a{color:inherit;text-decoration:underline;text-decoration-color:rgb(var(--trait)/.5);text-decoration-thickness:1px;text-underline-offset:.18em;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#littre .littre-source{margin:2em 0 0;padding:.7em 0 0;border-top:1px solid rgb(var(--trait)/.22);font-size:14px;line-height:1.4;font-style:italic;color:var(--soft);text-align:left}
+/* Le texte d’une entrée, dans la fenêtre et dans la page de lecture (littre/). */
+:is(#littre,#lecteur) .littre-texte *{font-family:inherit;text-indent:0;letter-spacing:normal}
+:is(#littre,#lecteur) .littre-texte h2{margin:0;padding:0;border:0;font-size:1.5em;line-height:1.2;font-weight:400;font-style:normal;color:var(--ink);text-align:left}
+:is(#littre,#lecteur) .littre-texte h2 sup{font-size:.5em;margin-left:.3em;color:var(--soft)}
+:is(#littre,#lecteur) .littre-texte .littre-gram{margin:.15em 0 1em;padding:0;color:var(--soft);font-size:.94em;text-align:left}
+:is(#littre,#lecteur) .littre-texte div{margin:.5em 0 0}
+:is(#littre,#lecteur) .littre-texte .sens{margin-top:1em}:is(#littre,#lecteur) .littre-texte .sens>b:first-child{font-weight:700}
+:is(#littre,#lecteur) .littre-texte section{display:block;margin:1.6em 0 0;padding:0;border:0}
+:is(#littre,#lecteur) .littre-texte h3{margin:0 0 .4em;padding:0;border:0;font-size:1.06em;line-height:1.3;font-weight:400;font-style:italic;color:var(--soft);text-align:left}
+:is(#littre,#lecteur) .littre-texte .resume div{margin-top:.3em}
+:is(#littre,#lecteur) .littre-texte blockquote{margin:.35em 0 0;padding:0 0 0 .8em;border:0;border-left:1px solid rgb(var(--trait)/.35);font-size:.92em;line-height:1.45;font-style:normal;color:inherit;text-align:left}
+:is(#littre,#lecteur) .littre-texte cite{font-style:italic;color:var(--soft)}:is(#littre,#lecteur) .littre-texte cite b{font-style:normal;font-weight:400;font-size:.88em;letter-spacing:.03em}
+:is(#littre,#lecteur) .littre-texte i{all:unset;font-style:italic}
+:is(#littre,#lecteur) .littre-texte a{color:inherit;text-decoration:underline;text-decoration-color:rgb(var(--trait)/.5);text-decoration-thickness:1px;text-underline-offset:.18em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:is(#littre,#lecteur) .littre-texte .littre-source{margin:2em 0 0;padding:.7em 0 0;border-top:1px solid rgb(var(--trait)/.22);font-size:14px;line-height:1.4;font-style:italic;color:var(--soft);text-align:left}
 @media(prefers-reduced-motion:reduce){#littre[open],#littre.part,#littre::backdrop,#littre.part::backdrop{animation:none}}
 </style>`);
 const SOURCE='<p class="littre-source">Émile Littré, Dictionnaire de la langue française, 1872-1877. Texte de <a href="https://www.littre.org" target="_blank" rel="noopener">XMLittré</a>, par François Gannaz, sous licence <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr" target="_blank" rel="noopener">CC BY-SA</a>.</p>';
+const composer=x=>{const num=x[4]==='s'?'Supplément':x[4];
+  return`<h2>${x[0]}${num?`<sup>${num}</sup>`:''}</h2><p class="littre-gram">${[x[2]&&`(${x[2]})`,x[1]&&`<i>${x[1]}</i>`].filter(Boolean).join(' ')}</p>${x[3]}${SOURCE}`};
 let boite=null,tete,nom,page,retour,etat=null,passe=[],tour=0;
 const creer=()=>{
   if(boite)return;
   boite=document.createElement('dialog');boite.id='littre';boite.lang='fr';boite.tabIndex=-1;boite.setAttribute('aria-label','Dictionnaire de Littré');
-  boite.innerHTML='<div class="littre-tete"><button type="button" class="littre-icone" aria-label="Entrée précédente" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12H3M9.5 5.2Q7 10 2.6 12Q7 14 9.5 18.8"/></svg></button><p class="littre-nom">Littré</p><div class="littre-vedettes" role="group" aria-label="Entrées qui répondent à ce mot"></div><button type="button" class="littre-icone" aria-label="Fermer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 3.5l13 13M16.5 3.5l-13 13"/></svg></button></div><div class="littre-page"></div>';
+  boite.innerHTML='<div class="littre-tete"><button type="button" class="littre-icone" aria-label="Entrée précédente" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12H3M9.5 5.2Q7 10 2.6 12Q7 14 9.5 18.8"/></svg></button><p class="littre-nom">Littré</p><div class="littre-vedettes" role="group" aria-label="Entrées qui répondent à ce mot"></div><button type="button" class="littre-icone" aria-label="Fermer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 3.5l13 13M16.5 3.5l-13 13"/></svg></button></div><div class="littre-page littre-texte"></div>';
   const[t,p]=boite.children;[retour,nom,tete]=t.children;page=p;
   t.lastElementChild.addEventListener('click',fermer);
   retour.addEventListener('click',()=>{const e=passe.pop();if(e)poser(e)});
@@ -122,6 +126,7 @@ const fermer=()=>{
   setTimeout(()=>{if(boite.classList.contains('part')){boite.classList.remove('part');boite.close();etat=null;passe=[]}},calme.matches?0:170)};
 const echapper=t=>t.replace(/[&<]/g,c=>c==='&'?'&amp;':'&lt;');
 const libelle=e=>{const n=e[1].split(/[.,](?=\s|$)/).slice(0,2).join('.').trim();return e[0].toLowerCase().split(/,| ou /)[0]+(e[4]==='s'?', suppl.':n?', '+n+(/\.$/.test(n)?'':'.'):'')};
+self.littre={lire,adresses,entree,composer,libelle,cle,nu};
 // etat : {entrees, choix, haut} ou {absent}
 const poser=e=>{
   etat=e;retour.hidden=!passe.length;
@@ -130,8 +135,7 @@ const poser=e=>{
   else{
     tete.replaceChildren(...(plusieurs?e.entrees.map((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=libelle(x);b.setAttribute('aria-pressed',i===e.choix);
       b.addEventListener('click',()=>{e.choix=i;e.haut=0;poser(e)});return b}):[]));
-    const x=e.entrees[e.choix],num=x[4]==='s'?'Supplément':x[4];
-    page.innerHTML=`<h2>${x[0]}${num?`<sup>${num}</sup>`:''}</h2><p class="littre-gram">${[x[2]&&`(${x[2]})`,x[1]&&`<i>${x[1]}</i>`].filter(Boolean).join(' ')}</p>${x[3]}${SOURCE}`;
+    page.innerHTML=composer(e.entrees[e.choix]);
     const b=tete.children[e.choix];if(b)tete.scrollLeft=b.offsetLeft-tete.offsetLeft-30}
   page.scrollTop=e.haut||0};
 const aller=async faire=>{
