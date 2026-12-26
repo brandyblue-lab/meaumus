@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quignard</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eee4d2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<script src="../reglages.js?v=2"></script>
+<link rel="stylesheet" href="../polices/choix.css?v=3">
+<link rel="preload" href="../polices/pleiade-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../polices/pleiade-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../couleurs.css?v=2">
+<link rel="stylesheet" href="../codex.css?v=3">
+<style>
+/* Le lecteur des deux livres de Pascal Quignard, ouvert par la bibliothèque (../bibliotheque/) ; seule, cette page y renvoie. */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--police)}
+:focus{outline:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+[hidden]{display:none!important}
+sup{font-size:.62em;line-height:0}
+#choix h2{margin:26px 0 6px;font-weight:400;font-size:16px;line-height:1.3;color:var(--soft)}
+#choix h2:first-child{margin-top:0}
+#choix .livres{display:grid;margin:0 -10px}
+#choix .livres button{display:grid;grid-template-columns:3em 1fr;align-items:baseline;gap:0 8px;min-height:44px;padding:6px 10px;font-size:20px;line-height:1.25;text-align:left}
+#choix .livres i{font-style:normal;font-size:16px;color:var(--soft)}
+#choix .livres.simples button{display:block}
+#choix .note{margin:26px 0 0;font-size:16px;line-height:1.4;font-style:italic;color:var(--soft)}
+#choix .attente{margin:18vh 0 0;text-align:center;font-style:italic;color:var(--soft)}
+#entree{margin:12vh 0 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;text-align:center}
+#entree label{flex-basis:100%;font-size:20px;font-style:italic;color:var(--soft)}
+#entree input{font:inherit;font-size:19px;width:15em;max-width:100%;min-height:48px;padding:8px 14px;border:1px solid rgb(var(--trait)/.5);border-radius:4px;background:none;color:var(--ink);transition:border-color .25s,background-color .25s}
+#entree button{min-width:7em;min-height:48px;padding:8px 16px;border:1px solid var(--ink);font-size:18px}
+#entree button:disabled{color:var(--soft);border-color:rgb(var(--trait)/.4)}
+#entree.refus input{border-color:var(--alerte);background:rgb(var(--lueur-rouge)/.08)}
+#entree p{flex-basis:100%;margin:4px 0 0;min-height:1.55em;color:var(--alerte)}
+#chapitre p+p{margin-top:.5em}
+#chapitre p.etoile{margin:1.1em 0;text-align:center}
+#chapitre h2{margin:1.6em 0 .7em;font-weight:400;font-style:italic;font-size:1.05em;line-height:1.3;color:var(--soft);text-align:center;text-wrap:balance}
+#chapitre h2:first-child{margin-top:0}
+#chapitre p.vers{white-space:pre-line;text-align:left;margin-left:1.4em;-webkit-hyphens:manual;hyphens:manual}
+#voisins{display:flex;justify-content:space-between;gap:16px;max-width:calc(34em + 20px);margin:30px auto 0;padding-top:12px;border-top:1px solid rgb(var(--trait)/.25)}
+#voisins button{min-height:44px;padding:4px 10px;margin:0 -10px;font-size:17px;line-height:1.3;font-style:italic;color:var(--soft);text-align:left}
+#voisins button:last-child{margin-left:auto;text-align:right}
+</style>
+<script src="../molette.js?v=11"></script>
+<script src="../codex.js?v=3"></script>
+<script>if(!loge)location.replace('../bibliotheque/?livre='+(location.search==='?petitstraites'?'petitstraites':'whichdr'))</script>
+</head>
+<body>
+<button id="codex" type="button" hidden></button>
+<dialog id="lecteur" tabindex="-1" aria-labelledby="lecteur-titre">
+<header><button id="remonter" type="button" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21.5 12H3M9.5 5.2Q7 10 2.6 12Q7 14 9.5 18.8"/></svg></button>
+<p id="lecteur-titre"></p>
+<button id="refermer" type="button" aria-label="Refermer le codex"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button></header>
+<div id="page" tabindex="-1">
+<div id="choix"></div>
+<div id="chapitre" hidden></div>
+<nav id="voisins" aria-label="Parties voisines" hidden></nav>
+</div>
+<div class="molette" data-cle="taille-lecteur" data-texte="#chapitre p" data-defile="#page"></div>
+</dialog>
+<script>
+{
+// Les textes sont ceux que publient déjà Which DR ? et Petits traités, chiffrés avec le même mot de passe : ils ne sont ouverts que dans le navigateur.
+// Les deux livres sont ramenés à une même forme, groupes : [{nom, rang, parties}, …], un par tome ;
+//   partie : {nom, sous, fragments: [[section, [paragraphes], combien de paragraphes le dé surligne], …]}, chapitre ou traité, dans l'ordre du livre. Un * sépare les fragments.
+// Dans Dernier Royaume, on choisit d'abord un tome, puis un chapitre ; les Petits traités tiennent sur une seule liste.
+const $=i=>document.getElementById(i),hasard=n=>Math.floor(Math.random()*n);
+const calme=matchMedia('(prefers-reduced-motion: reduce)');
+const jouer=(e,etapes,duree)=>calme.matches?Promise.resolve():e.animate(etapes,{duration:duree,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'}).finished.catch(()=>{});
+const DR=location.search!=='?petitstraites',TITRE=DR?'Dernier Royaume':'Petits traités';
+const DROITS='Les textes de Pascal Quignard restent la propriété de leurs ayants droit.'+(DR?'':' Petits traités : © Maeght Éditeur, 1990.');
+// L'ordre du fichier, puis celui du Dernier Royaume : Vie secrète est le tome VIII (comme dans ../whichdr/).
+const NOMS=['Les Ombres errantes','Sur le jadis','Abîmes','Les Paradisiaques','Sordidissimes','La Barque silencieuse','Les Désarçonnés','Mourir de penser','L’Enfant d’Ingolstadt','L’Homme aux trois lettres','Les Heures heureuses','Vie secrète'],ORDRE=[0,1,2,3,4,5,6,11,7,8,9,10];
+const romain=n=>[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s,[v,c])=>{while(n>=v){s+=c;n-=v}return s},'');
+const lecteur=$('lecteur'),page=$('page'),choix=$('choix'),pleine=pleinePage(); // ../codex.js : ouvre et referme en pleine page
+
+// --- Le mot de passe et le livre ---
+const memoire={lire(){try{return localStorage.getItem('whichdr')}catch{return null}},ecrire(m){try{m?localStorage.setItem('whichdr',m):localStorage.removeItem('whichdr')}catch{}}};
+let fichier=null,motDePasse=memoire.lire(),ouverture=null,groupes=null;
+const telecharger=()=>fichier??=fetch(DR?'../whichdr/livres.bin':'../petitstraites/livre.bin',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{fichier=null;throw e});
+telecharger().catch(()=>{});
+const dechiffrer=async mdp=>{
+  const b=await telecharger(),brut=await crypto.subtle.importKey('raw',new TextEncoder().encode(mdp),'PBKDF2',false,['deriveKey']);
+  const cle=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:600000},brut,{name:'AES-GCM',length:256},false,['decrypt']);
+  const clair=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},cle,b.slice(28));
+  await pleine.ouverte; // lire un livre entier ferait saccader la couverture qui tourne
+  ranger(await new Response(new Blob([clair]).stream().pipeThrough(new DecompressionStream('gzip'))).json())};
+const ouvert=()=>ouverture??=dechiffrer(motDePasse).catch(e=>{ouverture=null;throw e});
+if(motDePasse)ouvert().catch(()=>{});
+// Combien de paragraphes surligner : le début du fragment, jusqu'à quelques phrases.
+const debut=ps=>{let n=0,long=0;while(n<ps.length&&(n===0||long+ps[n].length<=900))long+=ps[n++].length;return n};
+const ranger=l=>{
+  if(DR)groupes=ORDRE.map((n,t)=>{
+    const chapitres=new Map();
+    for(const [ch,titre,blocs] of [...l[n]].sort((a,b)=>a[3]-b[3])){
+      if(!chapitres.has(ch))chapitres.set(ch,{nom:ch,sous:titre,fragments:[]});
+      const ps=blocs.flat();chapitres.get(ch).fragments.push(['',ps,Math.max(blocs[0].length,debut(ps))])}
+    return{nom:NOMS[n],rang:'Tome '+romain(t+1),parties:[...chapitres.values()]}});
+  else{
+    groupes=l.tomes.map(t=>({nom:'Tome '+t,rang:'',parties:[]}));
+    const traites=l.traites.map(([tome,num,titre])=>{const p={nom:titre,num,sous:`${groupes[tome].nom}, ${num==='I'?'premier traité':num+'ᵉ traité'}`,fragments:[]};groupes[tome].parties.push(p);return p});
+    for(const [n,section,ps] of l.fragments)traites[n].fragments.push([section,ps,debut(ps)])}};
+
+// --- Ce que montre le lecteur ---
+let lieu={},remonter=null; // lieu : {g, k}, rangs du tome et de la partie qu'on y lit
+const el=(nom,texte,classe)=>{const e=document.createElement(nom);e.textContent=texte;if(classe)e.className=classe;return e};
+// Le texte est inséré comme du texte ; seules les balises <i> deviennent des italiques. ₰, le signe deleatur, est dessiné : les polices ne l'ont pas toutes.
+const deleatur=()=>{const m=document.createElement('template');
+  m.innerHTML='<svg role="img" aria-label="signe deleatur" viewBox="0 0 20 24" style="height:1.05em;vertical-align:-.25em"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M3 9C6 9 8 6 9 4M9 4C15 1 18 5 16 9 14 13 8 12 8 8 8 5 12 5 13 9 15 15 14 21 9 22 5 22 4 18 7 16 9 15 11 16 13 17"/></svg>';
+  return m.content};
+const para=(t,marque)=>{
+  const p=el('p','',t.includes('\n')?'vers':''),ou=marque?p.appendChild(document.createElement('mark')):p;
+  t.split(/<i>([\s\S]*?)<\/i>/).forEach((m,k)=>{if(k%2)ou.append(el('i',m));else m.split(/(₰)/).forEach(x=>ou.append(x==='₰'?deleatur():x))});
+  return p};
+const bouton=(texte,faire,ici)=>{const b=document.createElement('button');b.type='button';b.append(...[texte].flat());
+  if(ici){b.className='ici';b.setAttribute('aria-current','true')}
+  b.addEventListener('click',faire);return b};
+const grille=(classe,boutons)=>{const g=document.createElement('div');g.className=classe;g.append(...boutons);return g};
+// Change ce que montre la fenêtre. retour : [ce que dit la flèche, où elle mène].
+const montrer=(titre,sous,retour,contenu)=>{
+  const lit=!contenu;
+  $('lecteur-titre').replaceChildren(el('b',titre),sous);
+  remonter=retour?.[1];$('remonter').hidden=!retour;if(retour)$('remonter').setAttribute('aria-label',retour[0]);
+  lecteur.classList.toggle('lit',lit);
+  choix.hidden=lit;$('chapitre').hidden=$('voisins').hidden=!lit;
+  if(contenu)choix.replaceChildren(...contenu);
+  const vise=page.querySelector(lit?'mark':'.ici');
+  page.scrollTop=0;
+  if(vise){const r=vise.getBoundingClientRect(),z=page.getBoundingClientRect();
+    if(lit||r.bottom>z.bottom-40)page.scrollTop=r.top-z.top-z.height*(lit?.22:.4)}
+  if(lecteur.open){page.focus({preventScroll:true});
+    jouer(lit?$('chapitre'):choix,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],380)}};
+const lesTomes=()=>{
+  const contenu=DR?[grille('livres',groupes.map(({nom,rang},g)=>bouton([el('i',rang.slice(5)),nom],()=>lesParties(g),g===lieu.g)))]:
+    groupes.flatMap(({nom,parties},g)=>[el('h2',nom),grille('livres',parties.map((p,k)=>bouton([el('i',p.num),p.nom],()=>lire(g,k),g===lieu.g&&k===lieu.k)))]);
+  montrer(TITRE,DR?'Choisissez un tome':'Choisissez un traité',null,[...contenu,el('p',DROITS,'note')])};
+const lesParties=g=>{
+  const {nom,rang,parties}=groupes[g];
+  montrer(nom,rang+', choisissez un chapitre',['Tous les tomes',lesTomes],[grille('livres simples',parties.map((p,k)=>bouton(p.nom+(p.sous?' : '+p.sous:''),()=>lire(g,k),g===lieu.g&&k===lieu.k)))])};
+// La partie entière ; tire : le rang du fragment tiré, surligné, à la hauteur duquel elle s'ouvre.
+const lire=(g,k,tire)=>{
+  const {nom,parties}=groupes[g],p=parties[k];lieu={g,k};
+  let avant='';
+  $('chapitre').replaceChildren(...p.fragments.flatMap(([section,ps,n],i)=>{
+    const l=ps.map((t,j)=>para(t,i===tire&&j<n));
+    if(section!==avant)l.unshift(el('h2',section));else if(i)l.unshift(el('p','*','etoile'));
+    avant=section;return l}));
+  const court=p=>DR?p.nom:p.nom.length>34?'Traité '+p.num:p.nom,voisins=[];
+  if(k)voisins.push(bouton('← '+court(parties[k-1]),()=>lire(g,k-1)));else if(g)voisins.push(bouton('← '+groupes[g-1].nom,()=>lire(g-1,groupes[g-1].parties.length-1)));
+  if(k<parties.length-1)voisins.push(bouton(court(parties[k+1])+' →',()=>lire(g,k+1)));else if(g<groupes.length-1)voisins.push(bouton(groupes[g+1].nom+' →',()=>lire(g+1,0)));
+  $('voisins').replaceChildren(...voisins);
+  montrer(DR?nom:p.nom,DR?p.nom+(p.sous?' : '+p.sous:''):p.sous,DR?['Les chapitres',()=>lesParties(g)]:['Tous les traités',lesTomes])};
+$('remonter').addEventListener('click',()=>remonter?.());
+
+// --- Ouvrir : le livre s'il est lisible, sinon le mot de passe ---
+const demander=(mot='')=>{
+  const f=document.createElement('form'),l=el('label','Ce codex est protégé par un mot de passe.'),c=document.createElement('input'),b=el('button','Entrer'),r=el('p',mot);
+  f.id='entree';l.htmlFor=c.id='mdp';r.setAttribute('role','status');b.type='submit';
+  Object.assign(c,{type:'password',autocomplete:'current-password',autocapitalize:'none',spellcheck:false,required:true});c.setAttribute('autocorrect','off');
+  f.append(l,c,b,r);
+  c.addEventListener('input',()=>{f.classList.remove('refus');r.textContent=''});
+  f.addEventListener('submit',async e=>{e.preventDefault();
+    b.disabled=true;b.textContent='Ouverture…';motDePasse=c.value.trim().toLowerCase();
+    try{await ouvert();memoire.ecrire(motDePasse);suite();return}
+    catch(x){
+      if(!self.crypto?.subtle)r.textContent='Ouvrez cette page avec une adresse en https.';
+      else if(x.name==='OperationError'){motDePasse=null;r.textContent='Ce n’est pas le bon mot de passe.';f.classList.add('refus');c.select()}
+      else r.textContent='Le livre n’a pas pu être chargé. Réessayez.'}
+    b.disabled=false;b.textContent='Entrer'});
+  montrer(TITRE,'Pascal Quignard',null,[f])};
+let voulu=null,pret=false; // voulu : le tome demandé par la recherche
+const suite=()=>{if(!pret){pret=true;pleine.brancher({tirer})}const g=voulu;voulu=null;if(g!==null)lesParties(g);else lesTomes()};
+const entrer=async()=>{
+  if(pret)return suite();
+  if(!motDePasse)return demander();
+  montrer(TITRE,'Pascal Quignard',null,[el('p','Le livre s’ouvre…','attente')]);
+  try{await ouvert();suite()}
+  catch(e){if(e.name==='OperationError'){motDePasse=null;memoire.ecrire(null);demander()}
+    else montrer(TITRE,'Pascal Quignard',null,[el('p','Le livre n’a pas pu être chargé.','attente'),grille('livres simples',[bouton('Réessayer',entrer)])])}};
+// Tous les tomes ont la même chance, puis tous leurs fragments ; dans les Petits traités, tous les fragments. Aucun ne revient pendant la visite.
+const vus=new Set();
+const tirer=()=>{
+  const tous=(DR?[hasard(groupes.length)]:[...groupes.keys()]).flatMap(g=>groupes[g].parties.flatMap((p,k)=>p.fragments.map((_,i)=>[g,k,i])));
+  let l=tous.filter(x=>!vus.has(x.join()));if(!l.length){for(const x of tous)vus.delete(x.join());l=tous}
+  const x=l[hasard(l.length)];vus.add(x.join());lire(...x)};
+// Le dé ne paraît qu'une fois le livre lisible (suite).
+pleine.brancher({oeuvre(g){voulu=DR?g:null;entrer()}});
+// Rouvert, le codex est resté où on l'avait laissé.
+$('codex').addEventListener('click',()=>{
+  const garde=pret&&lecteur.classList.contains('lit'),y=garde?+page.dataset.y||0:0;
+  if(!garde)entrer();
+  pleine.ouvrir(()=>{page.scrollTop=y})});
+}
+</script>
+</body>
+</html>

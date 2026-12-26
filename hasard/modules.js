@@ -37,7 +37,7 @@ const MODULES=(()=>{
   const prose=l=>l.map(t=>({t}));
 
   return[
-  {nom:'Which DR ?',adresse:'../whichdr/',secret:true,async tirer(){
+  {nom:'Dernier Royaume',adresse:'../whichdr/',secret:true,async tirer(){
     // L'ordre est celui des livres chiffrés ; Vie secrète est le tome VIII. Le tome d'abord, à chances égales, puis le fragment, comme dans le jeu.
     const TOMES=['Les Ombres errantes','Sur le jadis','Abîmes','Les Paradisiaques','Sordidissimes','La Barque silencieuse','Les Désarçonnés','Mourir de penser','L’Enfant d’Ingolstadt','L’Homme aux trois lettres','Les Heures heureuses','Vie secrète'];
     const livres=await dechiffrer('../whichdr/livres.bin'),n=hasard(TOMES.length),[chapitre,titre,blocs]=livres[n][piocher('dr'+n,livres[n].length)];

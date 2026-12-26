@@ -18,7 +18,7 @@
 #lecteur-titre b{display:block;font-weight:400;font-style:italic;font-size:21px;color:var(--ink)}
 #page{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:26px max(24px,env(safe-area-inset-right)) 112px max(24px,env(safe-area-inset-left));overflow-anchor:none}
 #choix{max-width:42em;margin:0 auto}
-#lecteur:not(.lit) .molette{display:none}
+#lecteur:not(.lit) .molette{display:none}#lecteur.lit .molette{display:block}
 #choix button,#voisins button{font:inherit;color:inherit;border:0;border-radius:4px;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .25s}
 #choix .ici,#choix button:active,#voisins button:active{background:rgb(var(--trait)/.14)}
 #chapitre{max-width:34em;margin:0 auto;font-size:calc(19px*var(--taille-lecteur,1));line-height:1.55;overflow-wrap:break-word;text-align:var(--aligne);-webkit-hyphens:var(--cesure);hyphens:var(--cesure)}
@@ -50,3 +50,18 @@
 .reliure .garde{inset:-1.4% 100% -1.4% auto;width:102.6%;background:var(--champ);border-radius:5px 1px 1px 5px}
 .garde::after{content:'';position:absolute;inset:1.4% 0 1.4% 2.6%;background:linear-gradient(270deg,var(--ombre),transparent 26%),var(--panneau)}
 @media(prefers-reduced-motion:reduce){#codex svg,#choix button,#voisins button{transition:none}}
+/* Le dé, en bas à gauche : dans un codex, un fragment de ce codex ; sur l'étalage de la bibliothèque, un fragment de tous. */
+.de-lecture{position:fixed;z-index:1;left:calc(18px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;margin:0;padding:0;border:1px solid rgb(var(--trait)/.4);border-radius:10px;background:var(--bg);color:var(--soft);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:border-color .3s}
+.de-lecture[hidden]{display:none}
+.de-lecture svg{display:block;width:32px;height:32px;overflow:visible}
+@media(hover:hover){.de-lecture:hover{border-color:rgb(var(--trait)/.8)}}
+/* La couverture d'un codex de la bibliothèque : cuir et filets, une pièce de papier où sont estampés l'icône et l'auteur. Tout suit sa largeur (cqw) :
+   la petite, sur l'étalage, et la grande, qui s'ouvre, sont le même dessin. */
+.couv{position:absolute;inset:0;container-type:inline-size;background:var(--bg);border-radius:inherit;overflow:hidden;color:var(--ink);text-align:center}
+.couv>.cuir{position:absolute;inset:0;width:100%;height:100%}.couv>.cuir path{fill:var(--champ)}
+.couv>.piece{position:absolute;left:21.5%;right:8.5%;top:17%;bottom:17%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqw}
+.couv .piece svg{display:block;width:calc(55cqw*var(--k,1));height:calc(55cqw*var(--k,1));overflow:visible;margin:calc((1 - var(--k,1))*27.5cqw) 0}
+.couv .piece b{font:400 14.5cqw/1.1 var(--police);letter-spacing:.01em;white-space:nowrap}
+/* La page chargée dans la bibliothèque : rien d'elle que le lecteur, sur fond transparent. */
+.dans-loge,.dans-loge body{background:none!important;overflow:hidden}
+.dans-loge body>:not(dialog){display:none!important}

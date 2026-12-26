@@ -6,11 +6,30 @@
 //   const pleine=pleinePage();
 //   pleine.ouvrir(placer)   ouvre ; placer() règle le défilement de #page, avant que rien ne bouge
 //   pleine.fermer()         referme (bouton #refermer et touche Échap s'en chargent) ; #page.dataset.y garde le défilement
+//   pleine.brancher({tirer, oeuvre, ferme})   tirer() montre dans le codex un fragment pris au hasard : le dé paraît alors en bas à gauche
+//                                             oeuvre(rang) montre l'œuvre de ce rang, pour la recherche de la bibliothèque (bibliotheque/)
+//   pleine.ouverte          promesse, tenue quand le livre s'est ouvert une première fois
+// Dans la bibliothèque, la page est chargée dans un <iframe class="loge"> transparent, qui ne montre que le lecteur : self.livre.ouvrir(couverture, rang)
+// fait partir le mouvement de la couverture touchée, dans la page du dessous, et le plat du grand livre en est la copie.
+const loge=(()=>{try{return self!==top&&!!self.frameElement?.classList.contains('loge')}catch{return false}})();
+if(loge)document.documentElement.classList.add('dans-loge');
 const pleinePage=()=>{
-  const $=i=>document.getElementById(i),bouton=$('codex'),lecteur=$('lecteur'),page=$('page'),racine=document.documentElement;
+  const $=i=>document.getElementById(i);
+  let bouton=$('codex'),prises={};
+  const lecteur=$('lecteur'),page=$('page'),racine=document.documentElement;
   const calme=matchMedia('(prefers-reduced-motion: reduce)');
   const boite=(classe,...dedans)=>{const e=document.createElement('div');e.className=classe;e.append(...dedans);return e};
   const RATIO=.68,FEUILLETS=3,OUVRIR=1700,FERMER=1350,PAS=48; // proportions de la page, durées en ms, nombre d'étapes calculées
+  // Le dé, en bas à gauche, en face de « Aa » : un fragment au hasard dans l'œuvre. Il ne paraît que si la page sait tirer (brancher).
+  const de=document.createElement('button');
+  Object.assign(de,{type:'button',className:'de-lecture',hidden:true,title:'Un fragment au hasard',ariaLabel:'Tirer un fragment au hasard dans ce codex',innerHTML:'<svg viewBox="0 0 1000 1000" aria-hidden="true"><path fill="#0d0c0a" fill-rule="evenodd" d="M521 840l-6 1-16-5-13-2-12-7-15-6-20-2-20-6-23-10-12 1-19-8-13-7-12-2-14-6-21-5-9-1-7-4-11-4-12-2-28-8-9-6-15-6-9-7-15-19-6-6-2-12-10-33-1-9 2-14-6-21-4-9 0-4 3-6 0-10-2-7-4-8-6-22 0-20-3-12 0-17-5-11 1-10-3-10 1-9-6-21 0-17-5-15-1-10-3-8 2-10 6-14 7-8 13-3 10-1 27 7 10 6 14 2 10 4 7 4 6 1 9 3 7 1 27 8 9 1 8 2 22 11 6 2 8 1 4 2 7 4-1 4 2 3 2-1 3-4 31 8 10 0 4-1 0-1-3-3-36-17-19-1-6-4-25-9-7 1-19-7-17-3-13-7-25-6-8-5-8-2-6-3-22-3-12-7-12-4-6-3-8-12-1-4 1-5 4-8 4-4 19-14 6-6 11-8 9-1 7-3 4-6 4-4 22-13 12-9 5-6 4-1 0-3 8-8 15-10 22-9 6-7 15-11 6-7 16-11 7-6 12-4 6-7 14-8 6-5 2 3 2 1 2-2-3-4 9-2 6-6 14-7 14 0 8-3 13 0 11-3 10 1 15 7 11 3 14 5 11 1 17 5 4 2 8 6 11 4 23 4 17 4 8 5 9 1 8 4 20 7 13 2 13 6 9 2 8 4 10 0 23 9 9 1 10 4 8 1 15 10 8 5 3 5-1 5-5 10-3 14 0 2 5 2 13 0 9 4 16 11 4 9 2 36-1 7-4 1-1 2 3 4 7 1 2 5 2 14-1 10 3 10 1 18 3 9 3 27 7 23-1 17 2 8 1 11 2 10 5 10-2 11 2 9 3 19-4 4 0 4 4 9 7 3 3 6-3 32-8 22-4 6-1 6-3 4-7 3-16 15-8 3-4 1-2 3-9 5-10 12-10 3-5 3-10 6-7 8-29 17-9 11-8 5-12 11-7 3-7 5-8 4-6 5-9 5-6 6-9 5-4-2-1 2 0 4-7 5-8 4-15 15-18 10-9 1-8 4-5 0-8-5-8-9-8-15-6-9 0-12-1-9 4-7 1-3-5-8-2-10-1-7-4-10 2-10-2-13 1-7-4-6-1-4 0-9-2-7 1-14-2-4-5-5-2-4-2-21-3-12 1-12-1-6-3-12 0-9-4-10 0-11-3-9 2-8 1-10-4-7-4-5-1-4 1-11 3-15 7-18 7-13 15-11 12-15 10-4 28-19 6-3 11-16 0-1-4-1-3 1-7 4-6 7-8 4-19 14-14 7-9 6-6 5-10 6-24 6-15 6-7 1-25-5-17-7-10-2-3 0-3 3 3 4 5 3 11 4 11 7 10 3 9 4 11 11 5 11 12 13 6 15 0 6-2 11 3 9 1 14 6 20 1 5-2 8 2 13 4 17 3 6 1 8 4 16 1 6-3 7 1 13 3 17 4 7 4 20 0 12 2 11-1 9 6 11 2 15-1 12 5 9 1 21-1 8-8 12zM429 810l2-2-1-4-5-3-4 1-4 3 1 4 4 2zM601 779l13-7 4-4 7-4 10-10 11-6 13-3 7-4 6-2 7-10 10-6 2 1 3-1 4-5 8-5 4 3 5 0 2-2 0-4-4-2 11-8 7-10 20-15 10-5 28-21 8-4 11-15 7-6 17-8 3 2 1-4 6-5 2-4-2-3-2 1-9 7-9 5-11 8-5 5-14 4-11 9-23 14-8 8-19 13-6 3-17 15-22 12-10 10-27 18-14 15-20 10-18 17-1 3zM575 756l10-7 10-3 15-14 14-8 7-6 9-5 8-7 38-21 8-7 14-10 8-9 8-3 10-8 7-9 14-7 13-10 6-4 4 1 2-1 1-3 1-4 12-7 14-13 1 3-2 5 0 3-4 7 0 6 2 3 4 0 8-7 1-2 0-3-7-4 0-4 0-6 8-9 19-11 2-2 0-5 3-4-1-2-2-1-12 3-19 11-13-1-2-2 1-10 4-9-1 0-7 1-5-1-4 2-1 6-12 7-8 9-11 4-10 6-4 5-7 1-17 15-30 20-13 7-8 8-12 10-17 11-12 12-7-14-2-2-2 1-2 2-2 9-4 6 1 3 7 3-6 5-2 4 1 1 8-1 12-10 22-10 17-12 11 8 6 1 1-1-2-2-7-6-3-7 21-13 7-3 10-8 7-3 9-11 10-4 14-14 5-2 6 2 4-1 2-3-3-5 1-1 21-16 1 3 1 8 5 8-8 9-8 2-4 7 0 3-7 5-12 5-8 8-12 6-11 7-8 10-19 11-7 6-3 1 0 2-3 2-7 3-6 6-11 6-11 11-11 5-26 22-22 13-14 12 1 5 1 1zM570 716l16-8 10-12 0-1-1-1-3 1-10 2-7 5-7 10 0 3zM271 716l18-2 2-1 3-3 3-10-4-26-7-18-5-6-9-8-8-6-16-5-6-1-6 0-12 9-4 9-2 7 1 11 10 18 13 17 13 9 6 2 7 4zM565 675l6-3 9-6 9-5 1 5 2 0 3 0 2-2 0-4-2-2-2 0 6-6 7-2 6-8 4-3 13-4 13-8 7-2 5-6-2-4-4-3-3-1-10 7-6 7-8 5-9 9-10 5-4 6-8 2-9 5-7 6-5 6-6 5 0 1zM361 647l10-11 4-12 0-4-5-15 0-9-1-4-8-9-5-9-5-4-13-7-9-3-10-1-8 1-6 2-4 6-5 13 0 10 2 4 8 5 15 22 8 9 12 8 14 7 4 1zM558 644l10-10 7-4 9-3 5-3 3-3 3-7 4-3 19-9 13-10 2-2 0-4-2-3-2-1-5 2-10 9-9 6-6 6-8 2-3 3-8 3-5 5-7 8-13 10-1 8 1 1zM552 605l4-2 8-8 12-8 6-7 9-2 10-7 8-7 16-6 3-4 4 1 4-1 3-5-3-7 1-7 0-3-2 0-3 1-12 10-12 8-6 5-13 10-8 10-9 3-11 10-10 5-2 4 0 3 1 4zM825 603l4-3 2-4 0-4-2-2-4 1-2 4-1 6 1 1zM681 603l23-13 3-5 4-12 14-13 2-6 0-13 3-15-5-15-2-11-13-10-6-1-24 5-12 10-6 10-2-5-2-2-6-1-2 2 0 3 2 3 9 4-12 23-5 21 3 12 4 7 7 17 7 4 13 2zM432 574l14-4 7-6 1-4 2-14-1-7-8-18-2-7-8-9-21-16-8-4-7 0-13 4-4 3-5 9-1 18 5 9 4 14 9 10 15 13 7 2 8 5zM544 565l11-5 7-5 16-14 8-6 6-2 23-14 8-5 11-13 8-4 9-6 13-5 3-4 4-6 7-5 4-2 5-4 7-3 20-11 16-16 10-4 15-9 5-6 19-17 11-5 17-14 2-2 0-3-1-3-2 0-18 12-9 10-8 2-10 5-12 12-14 4-13 10-10 5-6 6-7 4-5 6-8 6-7 8-8 5-5 5-8 3-6 3-8 9-9 7-19 11-7 7-8 3-9 5-10 14-12 6-10 8-11 4-8 8 0 4zM736 561l33-25 3-1 17 2 5-2 1-1-1-3-3-4-3 0-9 3-1-1 3-6 3-1 8-2 28-21 6-5 2-3-2-4-4 1-29 21-7 4-5 7-7 1-12 4-3 4 2 3-1 2-18 11-6 11-1 4zM812 545l6-3 13-10 2-2 0-4-2-1-3 1-7 7-9 2-2 3-3 6 2 1zM544 524l10-3 8-12 9-4 10-9 15-7 8-8 8-8 17-7 11-8 11-4 20-15 8-6 12-7 5-7 12-11 10-4 4-8 12-7 3-5-6-1-3 2-9 7-14 10-23 10-15 12-14 14-29 17-7 10-6 6-13 3-4 2-14 13-9 4-3 6-9 9-12 6-8 7-1 1 1 3zM748 505l6-3 6-5 10-4 11-10 8-4 4-5-1-2-2 1-6 2-24 15-6 5-9 4-2 2 0 3 2 2zM735 493l5-3 1-5-3-6-3-1-3 1-5 3-1 4 3 5zM732 474l9-8 11-5 7-5 3-6-2-1-6 1-6 4-6 9-2 2-8 3-3-1-3 1-1 2 1 3zM555 471l7-4 9-3 9-5 5-5 10-6 19-15 14-7 30-23 13-9 10-4 7-7 10-8 20-11 19-20 1-3-3 0-9 0-11 5-7 9-20 16-10 4-14 8-8 8-7 2-11 15-13 6-6 5-11 7-10 10-27 18-9 11-6 1-3 3-1 2zM804 466l14-10 2-2-1-2-3 0-4 1-8 6-4 7zM772 445l12-5 11-9 10-4 11-6 2-2 0-4-2-6-2 0-6 3-14 13-22 10-2 4-2 5 1 2zM471 423l8-2 10-6 17-2 9-3 15-7 7-7 7-5 7-8 14-6 13-10 33-23 8-8 17-10 8-10 34-14 11-10 5-7 11-9 17-12 13-6 6-7 3-12-1-4-2-3-13-7-7-1-7-1-10-4-16-6-19-5-15-2-9-5-21-6-19-3-13-9-12 0-21-9-20-5-14-6-20-4-9-5-12-2-18-6-6-1-9 0-11 2-8 0-18 9-18 13-11 11-20 9-13 13-7 10-14 6-18 11-7 6-15 9-17 12-6 4-16 13-14 8-6 7-8 7-9 3-5 3-13 10-7 9-1 4 3 6 8 8 11 3 13 7 14 5 10 5 8 3 29 4 10 5 11 4 24 6 9 3 21 5 10 4 16 3 22 9 8 5 6 1 17 6 11 1 10 5zM470 390l-4 1-4 0-27-12-5-7 0-7 11-10 11-12 24-11 6 0 9 2 4 1 5 4 11 2 13 5 7 12-1 7-4 6-11 8-27 8-10-1zM618 375l4-1 19-10 5-5 13-11 16-8 16-14 9-5 7-10 7-2 8-4 14-13 10-5 5-6 8-4 8-8 2-4 0-1-4 0-15 6-6 8-12 8-7 4-9 8-7 4-4 6-8 3-8 2-10 6-5 6-6 3-14 12-10 6-6 6-16 10-9 12 1 2zM758 373l6-3 17-16 22-12 2-2 0-5-1-2-3 1-11 8-12 11-10 5-11 7-4 6 1 2zM303 339l-8-1-9-4-11 0-10-3-8-7-2-4-1-5 1-6 2-4 12-10 11-4 8-5 14-1 6-2 7-1 31 3 4 2 2 3 3 5 1 4-2 13-2 4-6 3-7 7-10 3-11 7zM749 338l5-3 8-9 10-4 10-7 4-6-1-2-3-1-13 6-19 16-4 3-1 4 1 2zM467 314l-5 0-22-6-9-1-11-7-3-5-1-5 5-13 14-12 10-3 9 0 6-4 9-1 15 1 31 8 5 5 1 7-2 6-4 4-15 5-9 8zM625 285l-26-3-10-3-3-1-5-7-3-9 2-11 2-4 4-3 8-3 10-1 15-7 10 0 17-1 19 6 9 6 2 2 1 4 0 8-1 4-2 4-14 11-10 1-14 5zM454 231l-13 1-13-5-18-7-5-4-2-8 1-4 2-5 10-11 10-4 10 0 13-5 7-1 8-1 10 2 8-1 10 2 11 11 2 13-1 5-10 9-10 4-12 2-6 5z"/></svg>'});
+  let jete=false;
+  de.addEventListener('click',async()=>{
+    if(jete||mouvement)return;jete=true;
+    if(!calme.matches)de.firstElementChild.animate([{transform:'none',easing:'cubic-bezier(.2,.7,.5,1)'},{transform:'translateY(-9px) rotate(190deg)',offset:.45,easing:'cubic-bezier(.5,0,.8,.4)'},{transform:'translateY(0) rotate(360deg)'}],{duration:760});
+    try{await prises.tirer()}catch{}
+    jete=false});
+  lecteur.append(de);
   const feuille=boite('feuille',...lecteur.childNodes);
   // Chaque feuillet a deux faces, l'une à droite de la reliure, l'autre à gauche, qui se relaient quand il passe à la verticale.
   // Rien n'est donc à trier en profondeur (les navigateurs s'y trompent) : l'ordre des éléments suffit.
@@ -31,8 +50,8 @@ const pleinePage=()=>{
       await a.finished.catch(()=>{});return()=>a.cancel()}
     const vw=lecteur.clientWidth,vh=lecteur.clientHeight,b=bouton.getBoundingClientRect();
     // La page de droite couvre et dépasse un peu l'écran quand le livre est grand ouvert ; fermé, le livre tient à l'aise au milieu.
-    const L=1.08*Math.max(vw,vh*RATIO),H=L/RATIO,s0=Math.min(.74*vh/H,.8*vw/L),l=L*s0,h=H*s0,s1=b.height*.8/H;
-    const x1=b.left+b.width/2-vw/2,y1=b.top+b.height/2-vh/2,cote=Math.max(0,Math.min(l/2,(vw-l)/2-14));
+    const L=1.08*Math.max(vw,vh*RATIO),H=L/RATIO,s0=Math.min(.74*vh/H,.8*vw/L),l=L*s0,h=H*s0,s1=loge?b.height/H/1.028:b.height*.8/H; // le plat déborde un peu de la page
+    const x1=b.left+b.width/2-vw/2-(loge?.013*L*s1:0),y1=b.top+b.height/2-vh/2,cote=Math.max(0,Math.min(l/2,(vw-l)/2-14));
     for(const [n,v] of [['--l',l+'px'],['--h',h+'px'],['--z',1/s0]])volume.style.setProperty(n,v);
     const animations=[],duree=retour?FERMER:OUVRIR;
     const animer=(e,etape)=>{const a=e.animate(Array.from({length:PAS+1},(_,i)=>etape(i/PAS)),{duration:duree,fill:'both',direction:retour?'reverse':'normal'});a.pause();animations.push(a)};
@@ -47,7 +66,7 @@ const pleinePage=()=>{
     animer(fond,t=>({opacity:part(t,.02,.34)}));
     animer(lecteur,t=>({opacity:Math.min(1,t/.08)}));
     animer(bouton,t=>({opacity:t<.06?1:Math.max(0,1-(t-.06)/.05)}));
-    for(const e of [feuille.querySelector('header'),feuille.querySelector('.molette')])if(e)animer(e,t=>({opacity:part(t,.74,1)}));
+    for(const e of [feuille.querySelector('header'),feuille.querySelector('.molette'),de])if(e)animer(e,t=>({opacity:part(t,.74,1)}));
     lecteur.classList.add('anime');
     // Deux images pour tout peindre avant de partir : sinon l'iPhone saute le début.
     await new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(f)));
@@ -56,9 +75,9 @@ const pleinePage=()=>{
     return()=>{lecteur.classList.remove('anime');for(const a of animations)a.cancel()}};
   let haut=0,clavier=false;
   // Le bouton reprend le focus à la fermeture ; son cadre n'est montré qu'à qui se sert du clavier, jamais après un appui.
-  addEventListener('keydown',()=>{clavier=true;bouton.classList.remove('sans-cadre')},true);
+  addEventListener('keydown',()=>{clavier=true;bouton?.closest('button').classList.remove('sans-cadre')},true);
   addEventListener('pointerdown',()=>{clavier=false},true);
-  bouton.addEventListener('blur',()=>bouton.classList.remove('sans-cadre'));
+  let premiere;const ouverte=new Promise(f=>{premiere=f});
   const ouvrir=async placer=>{
     if(lecteur.open||mouvement)return;
     haut=scrollY;
@@ -66,15 +85,27 @@ const pleinePage=()=>{
     if(innerWidth>racine.clientWidth)Object.assign(racine.style,{overflow:'hidden',scrollbarGutter:'stable'});
     mouvement=true;
     lecteur.showModal();lecteur.focus({preventScroll:true});placer?.();
-    (await jouer(false))();mouvement=null};
+    (await jouer(false))();mouvement=null;premiere()};
   const fermer=async()=>{
     if(!lecteur.open||mouvement)return;
     mouvement=true;page.dataset.y=page.scrollTop;
     if(scrollY!==haut)scrollTo({top:haut,behavior:'instant'}); // le module, tel qu'on l'avait laissé
     const finir=await jouer(true);
-    bouton.classList.toggle('sans-cadre',!clavier);
-    if(lecteur.open)lecteur.close();finir();mouvement=null;bouton.focus({preventScroll:true});bouton.classList.toggle('sans-cadre',!clavier)};
+    const vise=bouton.closest('button'); // dans la bibliothèque, « bouton » est la couverture, à l'intérieur du vrai bouton
+    vise.classList.toggle('sans-cadre',!clavier);
+    if(lecteur.open)lecteur.close();finir();mouvement=null;vise.focus({preventScroll:true});vise.classList.toggle('sans-cadre',!clavier);
+    vise.addEventListener('blur',e=>e.currentTarget.classList.remove('sans-cadre'),{once:true});
+    prises.ferme?.()};
   $('refermer').addEventListener('click',fermer);
   lecteur.addEventListener('cancel',e=>{if(e.target===lecteur){e.preventDefault();fermer()}});
   lecteur.addEventListener('close',()=>{racine.style.overflow=racine.style.scrollbarGutter=''});
-  return{ouvrir,fermer}};
+  const brancher=p=>{Object.assign(prises,p);de.hidden=!prises.tirer};
+  if(loge)self.livre={brancher,fermer,async ouvrir(couverture,rang){
+    if(lecteur.open||mouvement)return;
+    bouton=couverture;
+    plat.replaceChildren(document.importNode(couverture.querySelector('.couv'),true));
+    if(rang==null||!prises.oeuvre){$('codex').click();return}
+    // L'œuvre cherchée est déjà là quand le livre s'ouvre ; si elle tarde, elle paraîtra dans la page.
+    await Promise.race([prises.oeuvre(rang),new Promise(f=>setTimeout(f,700))]);
+    ouvrir(()=>{page.scrollTop=0})}};
+  return{ouvrir,fermer,brancher,ouverte}};
