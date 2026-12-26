@@ -1,5 +1,5 @@
 // Le mode (clair, sombre, auto), la police et l'alignement du texte (justifié ou non), pour tout le site. À charger tout en haut du <head>, avant les styles : la page paraît d'emblée comme il faut.
-// Les choix se font dans le bouton « Aa » (molette.js) et sont gardés dans le navigateur, pour toutes les pages et les visites suivantes.
+// Les choix se font dans le bouton de réglages, un engrenage (molette.js) et sont gardés dans le navigateur, pour toutes les pages et les visites suivantes.
 // <html data-nuit> : les couleurs de nuit de couleurs.css ; <html data-police> et <html data-aligne> : la police et l'alignement de polices/choix.css.
 // L'événement « reglages » est envoyé à la fenêtre quand l'un d'eux change : une page qui mesure son texte doit alors recommencer.
 self.reglages=(()=>{
