@@ -46,6 +46,10 @@
 .feuillet.verso{background:linear-gradient(270deg,var(--ombre),transparent 22%),var(--panneau)}
 .reliure .plat{inset:-1.4% -2.6% -1.4% 0;background:var(--bg);border-radius:4px 7px 7px 4px}
 .plat svg{display:block;width:100%;height:100%;fill:var(--champ)}
+/* Le plat de l'icône, sur le grand, le temps du fondu ; et ce qui en dépasse : fermoirs, ou tranche à encoches (.sous-plat, derrière tout). */
+.plat .calque{position:absolute;inset:0;background:var(--bg)}
+.reliure .sous-plat{inset:-1.4% -2.6% -1.4% 0}
+.volume .depasse{position:absolute;top:0;height:100%;fill:var(--champ)}
 /* L'intérieur de la couverture : le cuir replié autour de la garde. */
 .reliure .garde{inset:-1.4% 100% -1.4% auto;width:102.6%;background:var(--champ);border-radius:5px 1px 1px 5px}
 .garde::after{content:'';position:absolute;inset:1.4% 0 1.4% 2.6%;background:linear-gradient(270deg,var(--ombre),transparent 26%),var(--panneau)}

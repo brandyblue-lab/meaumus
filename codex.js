@@ -8,7 +8,11 @@
 //   pleine.fermer()         referme (bouton #refermer et touche Échap s'en chargent) ; #page.dataset.y garde le défilement
 //   pleine.brancher({tirer, oeuvre, ferme})   tirer() montre dans le codex un fragment pris au hasard : le dé paraît alors en bas à gauche
 //                                             oeuvre(rang) montre l'œuvre de ce rang, pour la recherche de la bibliothèque (bibliotheque/)
+//                                             depart() est appelé quand le livre commence à se refermer, ferme() quand il l'est
 //   pleine.ouverte          promesse, tenue quand le livre s'est ouvert une première fois
+// Au départ et au retour, le plat du grand livre recouvre exactement celui de l'icône, et ce qui en dépasse (fermoirs, tranche) reste au grand livre.
+// data-plat sur le bouton : la place du plat dans le dessin de l'icône, « gauche haut droite bas », si ce n'est pas l'icône commune ;
+// data-tranche : ce qui dépasse à droite est la tranche des pages ; elle ne tourne pas avec le plat, et rentre un peu quand le livre grandit.
 // Dans la bibliothèque, la page est chargée dans un <iframe class="loge"> transparent, qui ne montre que le lecteur : self.livre.ouvrir(couverture, rang)
 // fait partir le mouvement de la couverture touchée, dans la page du dessous, et le plat du grand livre en est la copie.
 const loge=(()=>{try{return self!==top&&!!self.frameElement?.classList.contains('loge')}catch{return false}})();
@@ -44,28 +48,44 @@ const pleinePage=()=>{
   // Adoucit la part [a, b] du mouvement : départ et arrivée sans à-coup.
   const part=(t,a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*x*(x*(6*x-15)+10)};
   let mouvement=null;
+  // Ce que le grand livre prend à l'icône : son plat, d'où l'on passe en fondu à la grande couverture, et ce qui dépasse à droite.
+  const PLAT=(bouton?.dataset.plat||'170 50 790 950').split(' ').map(Number);
+  let calque=null,depasse=null;
+  const reprendre=()=>{
+    const icone=!loge&&!calque&&bouton.querySelector('svg');if(!icone)return;
+    const [g,h,d,b]=PLAT,morceau=(classe,x,l)=>{const s=icone.cloneNode(true);s.setAttribute('class',classe);s.setAttribute('viewBox',`${x} ${h} ${l} ${b-h}`);s.setAttribute('preserveAspectRatio','none');s.removeAttribute('style');for(const p of s.querySelectorAll('[fill]'))p.removeAttribute('fill');return s};
+    const tranche='tranche' in bouton.dataset,x=tranche?d-60:d; // la tranche passe un peu sous le plat, d'où elle sort
+    calque=morceau('calque',g,d-g);depasse=morceau('depasse',x,1000-x);
+    Object.assign(depasse.style,{left:(x-g)/(d-g)*100+'%',width:(1000-x)/(d-g)*100+'%'});
+    plat.append(calque);
+    if(tranche)arriere.prepend(boite('sous-plat',depasse));else plat.append(depasse)};
   const jouer=async retour=>{
     if(calme.matches){
       const a=lecteur.animate([{opacity:0},{opacity:1}],{duration:200,direction:retour?'reverse':'normal',fill:'both'});
       await a.finished.catch(()=>{});return()=>a.cancel()}
-    const vw=lecteur.clientWidth,vh=lecteur.clientHeight,b=bouton.getBoundingClientRect();
+    reprendre();
+    const vw=lecteur.clientWidth,vh=lecteur.clientHeight,r=(!loge&&bouton.querySelector('svg')||bouton).getBoundingClientRect();
+    // La place du plat de l'icône sur l'écran.
+    const [g,ht,d,bs]=loge?[0,0,1000,1000]:PLAT,b={left:r.left+r.width*g/1000,top:r.top+r.height*ht/1000,width:r.width*(d-g)/1000,height:r.height*(bs-ht)/1000};
     // La page de droite couvre et dépasse un peu l'écran quand le livre est grand ouvert ; fermé, le livre tient à l'aise au milieu.
-    const L=1.08*Math.max(vw,vh*RATIO),H=L/RATIO,s0=Math.min(.74*vh/H,.8*vw/L),l=L*s0,h=H*s0,s1=loge?b.height/H/1.028:b.height*.8/H; // le plat déborde un peu de la page
-    const x1=b.left+b.width/2-vw/2-(loge?.013*L*s1:0),y1=b.top+b.height/2-vh/2,cote=Math.max(0,Math.min(l/2,(vw-l)/2-14));
+    const L=1.08*Math.max(vw,vh*RATIO),H=L/RATIO,s0=Math.min(.74*vh/H,.8*vw/L),l=L*s0,h=H*s0,sx=b.width/L/1.026,sy=b.height/H/1.028; // le plat déborde un peu de la page
+    const x1=b.left+b.width/2-vw/2-.013*L*sx,y1=b.top+b.height/2-vh/2,cote=Math.max(0,Math.min(l/2,(vw-l)/2-14));
     for(const [n,v] of [['--l',l+'px'],['--h',h+'px'],['--z',1/s0]])volume.style.setProperty(n,v);
     const animations=[],duree=retour?FERMER:OUVRIR;
     const animer=(e,etape)=>{const a=e.animate(Array.from({length:PAS+1},(_,i)=>etape(i/PAS)),{duration:duree,fill:'both',direction:retour?'reverse':'normal'});a.pause();animations.push(a)};
     // Les trois temps se chevauchent : le livre vient (leve), s'ouvre (ouvre), et l'on y entre (entre).
-    const leve=t=>part(t,-.04,.4),ouvre=t=>part(t,.24,.8),entre=t=>part(t,.46,1);
-    animer(volume,t=>{const a=leve(t),e=entre(t),s=(Math.sqrt(s1)*(1-a)+Math.sqrt(s0)*a)**2*s0**-e;
-      return{transform:`translate3d(${x1*(1-a)+cote*ouvre(t)*(1-e)}px,${y1*(1-a)}px,0) scale(${s})`}});
+    const leve=t=>part(t,.05,.43),ouvre=t=>part(t,.24,.8),entre=t=>part(t,.46,1);
+    animer(volume,t=>{const a=leve(t),e=entre(t),s=s1=>(Math.sqrt(s1)*(1-a)+Math.sqrt(s0)*a)**2*s0**-e;
+      return{transform:`translate3d(${x1*(1-a)+cote*ouvre(t)*(1-e)}px,${y1*(1-a)}px,0) scale(${s(sx)},${s(sy)})`}});
+    if(calque)animer(calque,t=>({opacity:1-part(t,.06,.24)}));
+    if(depasse&&'tranche' in bouton.dataset)animer(depasse,t=>({transform:`translateX(${-27*leve(t)}%)`}));
     const tourner=([recto,verso],avance)=>[[recto,0],[verso,180]].forEach(([e,d])=>animer(e,t=>({transform:`translateX(${l/2}px) perspective(${5*l}px) translateX(${-l/2}px) rotateY(${d-180*avance(t)}deg)`})));
     tourner([plat,garde],ouvre);
     feuillets.forEach((f,i)=>{const r=FEUILLETS-1-i;tourner(f,t=>part(t,.32+.055*r,.86+.04*r))});
     for(const e of [pli,teinte])animer(e,t=>({opacity:1-entre(t)}));
     animer(fond,t=>({opacity:part(t,.02,.34)}));
-    animer(lecteur,t=>({opacity:Math.min(1,t/.08)}));
-    animer(bouton,t=>({opacity:t<.06?1:Math.max(0,1-(t-.06)/.05)}));
+    animer(lecteur,t=>({opacity:Math.min(1,t/.06)}));
+    animer(bouton,t=>({opacity:t<.06?1:Math.max(0,1-(t-.06)/.03)}));
     for(const e of [feuille.querySelector('header'),feuille.querySelector('.molette'),de])if(e)animer(e,t=>({opacity:part(t,.74,1)}));
     lecteur.classList.add('anime');
     // Deux images pour tout peindre avant de partir : sinon l'iPhone saute le début.
@@ -88,7 +108,7 @@ const pleinePage=()=>{
     (await jouer(false))();mouvement=null;premiere()};
   const fermer=async()=>{
     if(!lecteur.open||mouvement)return;
-    mouvement=true;page.dataset.y=page.scrollTop;
+    mouvement=true;page.dataset.y=page.scrollTop;prises.depart?.();
     if(scrollY!==haut)scrollTo({top:haut,behavior:'instant'}); // le module, tel qu'on l'avait laissé
     const finir=await jouer(true);
     const vise=bouton.closest('button'); // dans la bibliothèque, « bouton » est la couverture, à l'intérieur du vrai bouton
