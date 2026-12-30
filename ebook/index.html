@@ -136,8 +136,8 @@ const sommaire=()=>{
   const liste=livre.table.map((e,i)=>{const b=bouton(e.nom,()=>i===la?reprendre():lire(e.k),i===la);
     if(e.niveau){b.classList.add('sous');b.style.setProperty('--niveau',Math.min(4,e.niveau))}return b});
   const retrait=document.createElement('div');retrait.className='retrait';
-  const proposer=()=>retrait.replaceChildren(bouton('Retirer ce livre de la bibliothèque',()=>{
-    retrait.replaceChildren(el('p','Le retirer, avec votre place de lecture ?'),bouton('Retirer',retirer),bouton('Garder',proposer));retrait.querySelector('button').focus({preventScroll:true})}));
+  const proposer=()=>retrait.replaceChildren(bouton('Supprimer ce livre de la bibliothèque',()=>{
+    retrait.replaceChildren(el('p','Le supprimer, avec votre place de lecture ?'),bouton('Supprimer',retirer),bouton('Garder',proposer));retrait.querySelector('button').focus({preventScroll:true})}));
   proposer();
   montrer(livre.titre,livre.auteur||'Sommaire',null,[grille('livres',liste),el('p','Ce livre est gardé sur votre appareil seulement. Il n’est ni envoyé, ni mis en ligne.','note'),retrait],()=>{
     const r=choix.querySelector('.ici')?.getBoundingClientRect(),z=page.getBoundingClientRect();
