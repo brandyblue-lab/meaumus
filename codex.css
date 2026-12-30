@@ -13,6 +13,9 @@
 #lecteur header{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;min-height:68px;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(8px + env(safe-area-inset-left));border-bottom:1px solid rgb(var(--trait)/.25);touch-action:none}
 #lecteur header button{grid-row:1;display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;color:var(--soft);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #lecteur header #refermer{grid-column:3}
+#lecteur header:has(#maison){grid-template-columns:44px 1fr 44px 44px;column-gap:0}
+#lecteur header:has(#maison) #refermer{grid-column:4}
+#lecteur header #maison{grid-column:3}
 #lecteur header svg{display:block;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 #lecteur-titre{grid-column:2;grid-row:1;margin:0;font-size:16px;line-height:1.3;color:var(--soft);text-align:center;text-wrap:balance}
 #lecteur-titre b{display:block;font-weight:400;font-style:italic;font-size:21px;color:var(--ink)}
