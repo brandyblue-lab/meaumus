@@ -60,7 +60,7 @@ sup,sub{font-size:.68em;line-height:0}
 <script src="epub.js?v=1"></script>
 <script src="../molette.js?v=11"></script>
 <script src="../littre.js?v=3" defer></script>
-<script src="../codex.js?v=4"></script>
+<script src="../codex.js?v=5"></script>
 <script>if(!loge)location.replace('../bibliotheque/?livre=e-'+location.search.slice(1))</script>
 </head>
 <body>
@@ -103,7 +103,10 @@ const noter=()=>{
   const r=l[i]?.getBoundingClientRect();if(!r)return;
   place={k:ici,b:i,y:page.scrollTop<30?0:+Math.min(1,Math.max(0,(haut-r.top)/(r.height||1))).toFixed(3)};
   try{localStorage.setItem(CLE,JSON.stringify(place))}catch{}};
-page.addEventListener('scroll',()=>{if(suivre)minuterie||=setTimeout(noter,400)},{passive:true});
+// Un passage tiré au dé ne déplace la place que si l'on y lit plus de deux écrans, comme dans les autres codex.
+let tireA=null;
+page.addEventListener('scroll',()=>{if(tireA!==null&&!lecteur.classList.contains('anime')&&Math.abs(page.scrollTop-tireA)>2*page.clientHeight){suivre=true;tireA=null}
+  if(suivre)minuterie||=setTimeout(noter,400)},{passive:true});
 addEventListener('pagehide',noter);document.addEventListener('visibilitychange',()=>{if(document.hidden)noter()});
 const rejoindre=(b,y)=>{const e=chapitre.children[b];if(!e||!b&&!y){page.scrollTop=0;return}
   const r=e.getBoundingClientRect();page.scrollTop+=r.top+r.height*y-page.getBoundingClientRect().top-20};
@@ -127,7 +130,7 @@ const montrer=(titre,sous,retour,contenu,viser)=>{
   if(lecteur.open){page.focus({preventScroll:true});
     jouer(lit?chapitre:choix,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],380)}};
 const sommaire=()=>{
-  noter();suivre=false;
+  noter();suivre=false;tireA=null;
   // L'entrée où l'on en est : la dernière qui précède la partie lue.
   const lu=place?.k??-1,la=livre.table.findLastIndex(e=>e.k<=lu);
   const liste=livre.table.map((e,i)=>{const b=bouton(e.nom,()=>i===la?reprendre():lire(e.k),i===la);
@@ -153,8 +156,8 @@ const illustrer=async()=>{
     const a=URL.createObjectURL(new Blob([x.octets],{type:x.type}));adresses.push(a);
     for(const e of l)if(+e.dataset.i===i)e.src=a})};
 // Une partie du livre. marque : [bloc, combien], le passage à surligner ; viser() règle le défilement ; retour : où mène la flèche, le sommaire si l'on ne dit rien.
-const lire=(k,{marque,viser,retour}={})=>{
-  noter();ici=k;suivre=!marque;
+const lire=(k,{marque,viser,retour,tire}={})=>{
+  noter();ici=k;suivre=!marque||!!tire&&!place;tireA=null;
   const p=livre.parties[k];
   chapitre.innerHTML=p.blocs.join('');
   // Avant de paraître, chaque image est tenue par une vide de même taille : le texte ne bouge plus quand elle arrive.
@@ -168,6 +171,7 @@ const lire=(k,{marque,viser,retour}={})=>{
   $('voisins').replaceChildren(...voisins);
   montrer(livre.titre,p.sous&&(p.nom+p.sous).length<42?p.sous+' · '+p.nom:p.nom,retour??['Sommaire',sommaire],null,viser??(marque&&(()=>{
     const r=chapitre.children[marque[0]].getBoundingClientRect(),z=page.getBoundingClientRect();page.scrollTop=r.top-z.top-z.height*.22})));
+  if(tire&&!suivre)tireA=page.scrollTop;
   if(suivre)noter()};
 const reprendre=()=>{const {k,b,y}=place??{k:0,b:0,y:0};livre.parties[k]?lire(k,{viser:()=>rejoindre(b,y)}):sommaire()};
 const retourALaLecture=()=>place?['Revenir où j’en étais',reprendre]:undefined;
@@ -189,7 +193,7 @@ const tirer=()=>{
     const l=livre.parties[k].blocs,b=hasard(l.length),t=i=>l[i]?.startsWith('<p')&&!/^<p class="[^"]*(etoile|image)/.test(l[i])?ebooks.nu(l[i]).length:0;
     if(t(b)<(essai<40?90:1))continue;
     let n=1,long=t(b);while(t(b+n)&&long+t(b+n)<=700)long+=t(b+n++);
-    lire(k,{marque:[b,n],retour:retourALaLecture()});return}
+    lire(k,{marque:[b,n],retour:retourALaLecture(),tire:true});return}
   lire(0)};
 // Le début : la première partie qui soit vraiment du texte, passé la couverture et les mentions de l'éditeur.
 const commencer=()=>{const k=livre.parties.findIndex((p,i)=>p.nom!=='Premières pages'&&ebooks.nu(p.blocs.join('')).length>1500);lire(Math.max(0,k))};
