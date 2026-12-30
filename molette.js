@@ -1,5 +1,5 @@
 // Les réglages de lecture, communs à tous les modules : un petit bouton carré, un engrenage, qui s'étend, et se referme dès que l'on touche ailleurs.
-// Ouvert, il montre de haut en bas le mode (clair, sombre, auto), la police, le texte justifié ou non, dans un lecteur le défilement automatique et sa vitesse, et la molette de taille.
+// Ouvert, il montre de haut en bas le mode (clair, sombre, auto), la couleur du fond, la police, le texte justifié ou non, dans un lecteur le défilement automatique et sa vitesse, et la molette de taille.
 // Les trois premiers sont appliqués par reglages.js, à charger avant.
 // La page pose <div class="molette"></div> et multiplie la taille de son texte par var(--taille,1).
 // Il reste en bas à droite de l'écran, où que l'on soit dans le texte.
@@ -7,8 +7,9 @@
 // Une page peut avoir une seconde molette, au réglage indépendant : data-cle (nom du réglage et de la variable, --taille par défaut),
 // data-texte (les paragraphes) et data-defile (l'élément qui défile). Voir le lecteur de Which DR.
 // Le défilement automatique paraît dans toute molette qui porte data-defile, ou data-lecteur si c'est la fenêtre qui défile. Enclenché, il ajoute un bouton pause à gauche de l'engrenage ;
-// un appui sur le texte le suspend, le doigt qui fait défiler le reprend où l'on s'arrête, la fin du texte ou la fermeture du lecteur l'arrête.
+// un clic sur le texte (à la souris) ou un double toucher le suspend, le doigt qui fait défiler le reprend où l'on s'arrête, la fin du texte ou la fermeture du lecteur l'arrête.
 // Une telle molette porte aussi l'espacement des lignes et des lettres, l'alinéa (posés sur #chapitre ou #livre, voir ESPACES) et le mode focus (focaliser).
+// Dans un lecteur, un toucher bref retire tous les boutons et l'en-tête, un autre les ramène (epurer).
 // Le choix est gardé dans le navigateur : il vaut pour toutes les pages et pour les visites suivantes.
 {
 const MIN=.75,MAX=1.7,racine=document.documentElement;
@@ -25,7 +26,7 @@ dialog #chapitre:not(.littre-texte) p:not(.vers,.etoile,.qui,.argument){text-ind
 html{scroll-padding-bottom:96px;overflow-anchor:none}
 main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
 .molette.molette{position:fixed;z-index:1;right:calc(18px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));box-sizing:border-box;width:44px;height:44px;border:1px solid rgb(var(--trait)/.4);border-radius:10px;background:var(--bg);color:var(--soft);font-family:var(--garamond);text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;animation:molette .6s ease .5s backwards;transition:width .45s cubic-bezier(.3,.9,.3,1),height .45s cubic-bezier(.3,.9,.3,1),border-color .3s,color .3s}
-.molette.ouverte{z-index:56;width:246px;height:min(44px + var(--volet,182px),100vh - 44px);height:min(44px + var(--volet,182px),100dvh - 44px);cursor:default;touch-action:none;border-color:rgb(var(--trait)/.6)}
+.molette.ouverte{z-index:56;width:246px;height:min(44px + var(--volet,222px),100vh - 44px);height:min(44px + var(--volet,222px),100dvh - 44px);cursor:default;touch-action:none;border-color:rgb(var(--trait)/.6)}
 /* Fermé, le bouton porte un engrenage. Ouvert, ce sigle s'efface et la roue paraît, du petit a au grand A : le sens dans lequel elle agrandit. */
 .molette .sigle{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:42px;height:42px;pointer-events:none;transition:opacity .3s ease .15s}
 .molette.ouverte .sigle{opacity:0;transition:opacity .12s ease}
@@ -41,7 +42,7 @@ main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
 /* Le mode, la police et l'alignement, au-dessus de la roue : découverts par le cadre qui grandit. */
 .molette .volet{position:absolute;inset:0 0 42px;display:flex;flex-direction:column-reverse;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;visibility:hidden;opacity:0;transition:opacity .16s ease,visibility 0s .16s}
 .molette.ouverte .volet{visibility:visible;opacity:1;transition:opacity .4s ease .12s}
-.molette .volet>div{position:relative;flex:none;align-self:flex-end;width:244px;height:var(--volet,182px);padding:7px 9px 0;box-sizing:border-box}
+.molette .volet>div{position:relative;flex:none;align-self:flex-end;width:244px;height:var(--volet,222px);padding:7px 9px 0;box-sizing:border-box}
 .molette .rang{position:relative;display:flex}
 .molette .rang::before{content:'';position:absolute;top:0;bottom:0;left:0;width:calc(100%/var(--n));border-radius:7px;background:rgb(var(--trait)/.17);transform:translateX(calc(100%*var(--c)));transition:transform .38s cubic-bezier(.3,.9,.3,1)}
 .molette.molette .rang button{position:relative;flex:1 1 0;min-width:0;min-height:0;height:36px;box-sizing:border-box;box-shadow:none;transform:none;letter-spacing:normal;margin:0;padding:0;border:0;border-radius:7px;background:none;color:var(--soft);font:italic 17px/34px var(--garamond);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .3s}
@@ -52,8 +53,13 @@ main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
 .molette .nom{margin:0;height:24px;font:italic 16px/24px var(--garamond);color:var(--soft)}
 .molette .volet>div::after{content:'';position:absolute;left:11px;right:11px;bottom:0;height:1px;background:rgb(var(--trait)/.2)}
 .molette button:focus{outline:0}.molette button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+/* La couleur du fond : une petite roue entre ses deux teintes extrêmes. */
+.molette .teintes{height:36px;margin-top:4px;align-items:center;justify-content:center;gap:9px;border-radius:7px;color:var(--ink);cursor:ew-resize;touch-action:none;outline:0}
+.molette .teintes::before{display:none}
+.molette .teintes b{flex:none;box-sizing:border-box;width:20px;height:20px;border:1px solid rgb(var(--trait)/.55);border-radius:50%}
+.molette .teintes:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 /* Le défilement automatique : ce qui l'enclenche, puis sa vitesse. */
-.molette:is([data-defile],[data-lecteur]){--volet:401px}
+.molette:is([data-defile],[data-lecteur]){--volet:441px}
 /* L'espacement des lignes, des lettres, et l'alinéa. */
 .molette .ecarts{position:relative}.molette .ecarts .rang{height:34px}.molette .ecarts .rang::before{display:none}
 .molette .ecarts span{margin:0 auto 0 12px;font:italic 17px/33px var(--garamond)}
@@ -74,11 +80,18 @@ main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
 .molette.molette :is(.remonter,.marche){position:absolute;right:calc(100% + 11px);bottom:-1px;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:1px solid rgb(var(--trait)/.4);border-radius:10px;background:inherit;box-shadow:none;color:var(--soft);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .25s ease,transform .25s ease,visibility 0s .25s,color .3s,border-color .3s}
 :is(.molette.defilee:not(.ouverte) .remonter,.molette.enclenchee:not(.ouverte) .marche){opacity:1;visibility:visible;transform:none;transition:opacity .4s ease,transform .4s ease,color .3s,border-color .3s}
 /* Le mode focus : deux voiles, au-dessus et au-dessous des lignes que l'on lit. */
-.voile{position:fixed;z-index:0;left:0;right:0;top:0;height:100%;pointer-events:none;opacity:0;transition:opacity .4s ease;--voile:rgb(38 30 20/.45);background:linear-gradient(to top,transparent,var(--voile) 12px)}
+.voile{position:fixed;z-index:1;left:0;right:0;top:0;height:100%;pointer-events:none;opacity:0;transition:opacity .4s ease;--voile:rgb(38 30 20/.45);background:linear-gradient(to top,transparent,var(--voile) 12px)}
 .voile+.voile{background:linear-gradient(to bottom,transparent,var(--voile) 12px)}
 [data-nuit] .voile{--voile:rgb(8 6 4/.68)}
 .voile.la{opacity:1;will-change:transform}
 .anime .voile{opacity:0;transition:none}
+/* La lecture sans boutons : l'en-tête glisse vers le haut, les boutons vers le bas. Le texte occupe alors tout l'écran, sans bouger d'une ligne (voir epurer). */
+.epurable header{position:relative;z-index:1;background:var(--bg);transition:transform .5s cubic-bezier(.3,.8,.3,1),opacity .4s ease,visibility 0s}
+.epurable.nu header{transform:translateY(-100%);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.5,0,.6,1),opacity .4s ease .05s,visibility 0s .5s}
+.epurable .de-lecture{transition:translate .5s cubic-bezier(.3,.8,.3,1),opacity .4s ease,visibility 0s,border-color .3s}
+.epurable .molette.molette{transition:width .45s cubic-bezier(.3,.9,.3,1),height .45s cubic-bezier(.3,.9,.3,1),border-color .3s,color .3s,translate .5s cubic-bezier(.3,.8,.3,1),opacity .4s ease,visibility 0s}
+.epurable.nu :is(.molette.molette,.de-lecture){translate:0 22px;opacity:0;visibility:hidden;pointer-events:none;transition:translate .5s cubic-bezier(.5,0,.6,1),opacity .35s ease,visibility 0s .5s}
+.epurable.nu .molette :is(.remonter,.marche){visibility:hidden;transition:visibility 0s .5s}
 /* Ouverte, une vitre invisible couvre la page : la toucher referme le cadre, sans rien déclencher dessous. */
 .molette-vitre{position:fixed;inset:0;z-index:55;cursor:default;-webkit-tap-highlight-color:transparent}
 @media(hover:hover){.molette:hover:not(:has(.remonter:hover,.marche:hover)),.molette.molette :is(.remonter,.marche):hover{color:var(--ink);border-color:rgb(var(--trait)/.7)}.molette.molette .rang button:hover{background:none;color:var(--ink)}}
@@ -89,12 +102,80 @@ main{padding-bottom:112px!important}.accueil main{padding-bottom:64px!important}
 .reglage::view-transition-new(root){animation:molette .34s ease both}
 .accueil .molette{display:none}
 @keyframes molette{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.molette.molette,.molette i,.molette.ouverte i,.molette span,.molette .volet,.molette .rang::before,.molette.molette :is(.remonter,.marche){animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.molette.molette,.molette i,.molette.ouverte i,.molette span,.molette .volet,.molette .rang::before,.molette.molette :is(.remonter,.marche),.epurable header,.epurable .de-lecture,.epurable .molette.molette,.epurable.nu :is(header,.molette.molette,.de-lecture){animation:none;transition:none}}
 </style>`);
 const ENGRENAGE='<svg viewBox="0 0 24 24"><path d="M10.16 5.35L9.99 2.10L14.01 2.10L13.84 5.35A6.9 6.9 0 0 1 15.40 6.00L17.58 3.58L20.42 6.42L18.00 8.60A6.9 6.9 0 0 1 18.65 10.16L21.90 9.99L21.90 14.01L18.65 13.84A6.9 6.9 0 0 1 18.00 15.40L20.42 17.58L17.58 20.42L15.40 18.00A6.9 6.9 0 0 1 13.84 18.65L14.01 21.90L9.99 21.90L10.16 18.65A6.9 6.9 0 0 1 8.60 18.00L6.42 20.42L3.58 17.58L6.00 15.40A6.9 6.9 0 0 1 5.35 13.84L2.10 14.01L2.10 9.99L5.35 10.16A6.9 6.9 0 0 1 6.00 8.60L3.58 6.42L6.42 3.58L8.60 6.00A6.9 6.9 0 0 1 10.16 5.35zM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0z"/></svg>',LIRE='M4 2.2L14 8L4 13.8z',PAUSE='M3.6 2.4h3v11.2h-3zM9.4 2.4h3v11.2h-3z',ARRET='M3.4 3.4h9.2v9.2H3.4z';
 const signe=d=>`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
+// Une roue crantée vue par la tranche, tournée de tant de pixels : les crans se resserrent et s'amincissent vers les bords.
+const ROUE='<svg aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1"/><path fill="#0d0c0a"/></svg>';
+const cranter=(svg,tour)=>{
+  const [bord,crans]=svg.children,L=svg.clientWidth||150,H=19,R=L/2,pas=Math.PI/15,angle=tour/R;let d='';
+  for(let k=Math.ceil((-1.45-angle)/pas);k*pas+angle<1.45;k++){
+    const t=k*pas+angle,x=R+R*Math.sin(t),e=.3+1*Math.cos(t),h=2.2+2*(1-Math.cos(t));
+    d+=`M${(x-e/2).toFixed(2)} ${h.toFixed(2)}h${e.toFixed(2)}V${(H-h).toFixed(2)}h${(-e).toFixed(2)}z`}
+  svg.setAttribute('viewBox',`0 0 ${L} ${H}`);
+  bord.setAttribute('d',`M0 3.2Q${R} -2.4 ${L} 3.2V${H-3.2}Q${R} ${H+2.4} 0 ${H-3.2}Z`);crans.setAttribute('d',d)};
+// La couleur du fond : la roue va d'un bout à l'autre en COURSE pixels ; un appui sur une teinte avance vers elle. Le jour et la nuit ont chacun leur réglage.
+const COURSE=230;
+const colorer=m=>{
+  const rang=m.querySelector('.teintes'),svg=rang.querySelector('svg');let prise=null;
+  if(!reglages.fond){rang.hidden=true;return} // reglages.js d'avant, encore en cache
+  const montrer=()=>{
+    const {moment,t,bouts}=reglages.fond();rang.querySelectorAll('b').forEach((b,i)=>{b.style.background=bouts[i]});
+    rang.setAttribute('aria-valuenow',Math.round(t*100));
+    rang.setAttribute('aria-valuetext',Math.round(t*100)+' %, '+(moment==='nuit'?'du marron au noir':'du beige profond au blanc papier'));cranter(svg,(t-.5)*COURSE)};
+  const regler=(t,garder)=>{reglages.teinter(t,garder);montrer()},t=()=>reglages.fond().t;
+  const poserLa=()=>regler(Math.abs(t()-.5)<.025?.5:t(),true); // la couleur du site se retrouve sans viser
+  rang.addEventListener('pointerdown',e=>{if(prise||e.button)return;rang.setPointerCapture(e.pointerId);prise={id:e.pointerId,x:e.clientX,depart:e.clientX,roule:false}});
+  rang.addEventListener('pointermove',e=>{
+    if(prise?.id!==e.pointerId)return;
+    if(!prise.roule){if(Math.abs(e.clientX-prise.depart)<4)return;prise.roule=true;prise.x=e.clientX;return}
+    regler(t()+(e.clientX-prise.x)/COURSE,false);prise.x=e.clientX});
+  for(const n of ['pointerup','pointercancel'])rang.addEventListener(n,e=>{
+    if(prise?.id!==e.pointerId)return;
+    if(!prise.roule&&n==='pointerup'){const r=rang.getBoundingClientRect(),p=(e.clientX-r.left)/r.width;if(p<.2)regler(t()-.1,true);else if(p>.8)regler(t()+.1,true)}
+    else poserLa();
+    prise=null});
+  rang.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();regler(t()+(e.deltaY||e.deltaX)*-.0008,true)},{passive:false});
+  rang.addEventListener('keydown',e=>{
+    const d={ArrowRight:.05,ArrowUp:.05,ArrowLeft:-.05,ArrowDown:-.05}[e.key],v=d?t()+d:e.key==='Home'?0:e.key==='End'?1:null;
+    if(v===null)return;e.preventDefault();regler(v,true)});
+  addEventListener('reglages',montrer);montrer()};
+// La lecture sans boutons. Un toucher bref, n'importe où sauf sur un bouton ou un lien, retire l'en-tête et les boutons ; un autre les ramène.
+// Un second toucher aussitôt après est un double-clic, celui du dictionnaire (littre.js) : rien ne change alors. À la souris, tout reste en place.
+let toucher=-1e4; // heure du dernier contact du doigt
+addEventListener('touchstart',()=>{toucher=performance.now()},{passive:true,capture:true});
+const epurer=(m,zone,suspendre,suivre)=>{
+  const cadre=m.closest('dialog');if(!cadre||!zone)return()=>{};
+  const tete=cadre.querySelector('header');cadre.classList.add('epurable');
+  let nu=false,contact=null,appui=-1e4,change=false,attente=0,retour=0,glisse=-1e4;
+  // Sous l'en-tête retiré, la page monte jusqu'en haut de l'écran, et sa marge grandit d'autant : le texte ne bouge pas.
+  const etendre=()=>{
+    const h=tete.offsetHeight;zone.style.marginTop=-h+'px';zone.style.paddingTop=parseFloat(getComputedStyle(zone).paddingTop)+h+'px'};
+  const rendre=()=>{clearTimeout(retour);retour=0;zone.style.marginTop=zone.style.paddingTop='';suivre()};
+  const mettre=(v,net)=>{
+    if(v===nu)return;nu=v;
+    if(nu){if(retour)clearTimeout(retour),retour=0;else if(tete)etendre()}
+    else if(tete){if(net)rendre();else retour=setTimeout(rendre,520)} // l'en-tête recouvre d'abord sa place
+    cadre.classList.toggle('nu',nu);suivre()};
+  const basculer=()=>{change=true;mettre(!nu)};
+  zone.addEventListener('scroll',()=>{if(!m.classList.contains('enclenchee'))glisse=performance.now()},{passive:true});
+  cadre.addEventListener('touchstart',e=>{
+    const t=performance.now(),d=e.touches[0];contact=null;clearTimeout(attente);
+    if(t-appui<380){appui=-1e4;if(change)mettre(!nu);suspendre();return}
+    if(e.touches.length>1||t-glisse<130||!m.getClientRects().length||m.classList.contains('ouverte')||!getSelection().isCollapsed)return;
+    if(e.target.closest('a,button,input,textarea,select,label,[role=slider],.molette,.molette-vitre'))return;
+    contact={x:d.clientX,y:d.clientY,t}},{passive:true,capture:true});
+  cadre.addEventListener('touchmove',e=>{const d=e.touches[0];if(contact&&Math.hypot(d.clientX-contact.x,d.clientY-contact.y)>10)contact=null},{passive:true,capture:true});
+  cadre.addEventListener('touchcancel',()=>{contact=null},{passive:true,capture:true});
+  cadre.addEventListener('touchend',()=>{
+    if(!contact)return;const t=performance.now(),bref=t-contact.t<300;contact=null;
+    if(bref){appui=t;change=false;attente=setTimeout(basculer,230)}},{passive:true,capture:true});
+  cadre.addEventListener('close',()=>{clearTimeout(attente);mettre(false,true)});
+  new ResizeObserver(()=>{if(nu&&!m.getClientRects().length)mettre(false,true)}).observe(m); // retour à la table
+  return()=>mettre(false)};
 // Le défilement automatique d'un lecteur. La vitesse, de 1 à 10, est un nombre de signes lus par seconde : le pas suit la taille du texte et la longueur des lignes.
-const defiler=(m,zone,bouge)=>{
+const defiler=(m,zone,bouge,fini)=>{
   const page=zone||document.scrollingElement,$=c=>m.querySelector(c),auto=$('.auto'),marche=$('.marche'),dpr=devicePixelRatio||1;
   let vitesse=4;try{vitesse=Math.min(10,Math.max(1,parseInt(localStorage.getItem('defilement'))||4))}catch{}
   let etat='arret',image=0,avant=0,place=0,lue=0,reste=0,attente=0,doigt=false,pas=0,mesure=0,veille=null,enfants=[];
@@ -121,7 +202,7 @@ const defiler=(m,zone,bouge)=>{
     if(t-mesure>500){mesure=t;mesurer()}
     place+=pas*dt/1000;
     const fin=page.scrollHeight-page.clientHeight;
-    if(place>=fin-.5){poserEn(fin);changer('arret');return}
+    if(place>=fin-.5){poserEn(fin);changer('arret');fini();return}
     poserEn(place)};
   const changer=e=>{
     const marchait=etat==='marche';etat=e;
@@ -144,13 +225,14 @@ const defiler=(m,zone,bouge)=>{
   $('.moins').addEventListener('click',()=>regler(vitesse-1));$('.plus').addEventListener('click',()=>regler(vitesse+1));
   marche.addEventListener('click',e=>{e.stopPropagation();changer(etat==='marche'?'pause':'marche')});
   const surface=zone||document;
-  surface.addEventListener('click',e=>{if(etat==='marche'&&!e.target.closest('a,button,.molette,.molette-vitre'))changer('pause')});
+  surface.addEventListener('click',e=>{if(etat==='marche'&&performance.now()-toucher>700&&!e.target.closest('a,button,.molette,.molette-vitre'))changer('pause')});
   surface.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.target.closest('.molette,.molette-vitre'))doigt=true});
   surface.addEventListener('touchstart',e=>{if(!e.target.closest('.molette,.molette-vitre'))doigt=true},{passive:true});
   for(const t of ['pointerup','touchend','touchcancel'])addEventListener(t,()=>{doigt=false;if(etat==='marche'&&!getSelection().isCollapsed)changer('pause')});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&etat==='marche')veiller(true)});
   m.closest('dialog')?.addEventListener('close',()=>changer('arret'));
-  addEventListener('pagehide',()=>changer('arret'))};
+  addEventListener('pagehide',()=>changer('arret'));
+  return()=>{if(etat==='marche')changer('pause')}};
 // L'espacement des lignes (multiplié par l'interligne de base, 1,55), des lettres (en em) et l'alinéa (en em) : communs à tous les lecteurs.
 const ESPACES={
   interligne:{nom:'lignes',de:'Espacement des lignes',crans:[1.25,1.4,1.55,1.7,1.85,2,2.2,2.4],depart:2,dire:v=>v.toFixed(2).replace('.',',').replace(/0$/,''),valeur:v=>(v/1.55).toFixed(3)},
@@ -222,13 +304,13 @@ const monter=m=>{
   let taille=lire(cle);poser(cle,taille);
   const NOMS={clair:'clair',sombre:'sombre',auto:'auto',garamond:'Garamond Pléiade',didot:'Didot',baskerville:'Baskerville',cardo:'Cardo',fell:'Fell',justifie:'justifié',gauche:'non justifié'};
   const rang=(cle,classe,titre,liste,dedans)=>`<div class="rang ${classe}" role="group" aria-label="${titre}" style="--n:${liste.length}">${liste.map(v=>`<button type="button" data-cle="${cle}" value="${v}" ${dedans(v)}</button>`).join('')}</div>`;
-  m.innerHTML='<div class="volet"><div>'+rang('mode','modes','Mode',['clair','sombre','auto'],v=>'>'+NOMS[v])+
+  m.innerHTML='<div class="volet"><div>'+rang('mode','modes','Mode',['clair','sombre','auto'],v=>'>'+NOMS[v])+'<div class="rang teintes" role="slider" tabindex="0" aria-label="Couleur du fond" aria-valuemin="0" aria-valuemax="100"><b></b>'+ROUE+'<b></b></div>'+
     rang('police','polices','Police',reglages.CHOIX.police,v=>`aria-label="${NOMS[v]}" ><span style="font-family:var(--${v});line-height:0">Aa</span>`)+'<p class="nom" aria-hidden="true"></p>'+
     rang('aligne','alignement','Texte',reglages.CHOIX.aligne,v=>'>'+NOMS[v])+
     (lecteur?'<div class="ecarts">'+Object.entries(ESPACES).map(([c,{nom,de}])=>`<div class="rang" role="group" aria-label="${de}" data-espace="${c}"><span>${nom}</span><button type="button" data-pas="-1" aria-label="Moins">−</button><output></output><button type="button" data-pas="1" aria-label="Plus">+</button></div>`).join('')+'</div>'+
       '<div class="rang foyer" role="group" aria-label="Mode focus" style="--n:3"><button type="button" value="0">sans focus</button><button type="button" value="1">1 ligne</button><button type="button" value="2">2 lignes</button></div>'+
       '<div class="rang defilement" role="group" aria-label="Défilement automatique"><button type="button" class="auto" aria-label="Défilement automatique">'+signe(LIRE)+'défilement</button><button type="button" class="moins" aria-label="Moins vite">−</button><output aria-label="Vitesse"></output><button type="button" class="plus" aria-label="Plus vite">+</button></div>':'')+'</div></div>'+
-    '<span class="sigle" aria-hidden="true">'+ENGRENAGE+'</span><div class="roue"><span aria-hidden="true">a</span><i aria-hidden="true"><svg><path fill="none" stroke="currentColor" stroke-width="1"/><path fill="#0d0c0a"/></svg></i><span aria-hidden="true">A</span></div>'+
+    '<span class="sigle" aria-hidden="true">'+ENGRENAGE+'</span><div class="roue"><span aria-hidden="true">a</span><i aria-hidden="true">'+ROUE+'</i><span aria-hidden="true">A</span></div>'+
     '<button type="button" class="remonter" aria-label="Revenir en haut de la page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5V3M5.2 9.5Q10 7 12 2.6Q14 7 18.8 9.5"/></svg></button>'+(lecteur?'<button type="button" class="marche"></button>':'');
   const roue=m.querySelector('.roue');
   const vitre=document.createElement('div');vitre.className='molette-vitre';vitre.hidden=true;m.before(vitre);
@@ -248,22 +330,14 @@ const monter=m=>{
   m.querySelector('.volet').addEventListener('click',e=>{
     const b=e.target.closest('button[data-cle]');if(!b||!ouverte())return;
     reglages.choisir(b.dataset.cle,b.value,tenirLigne);cocher()});
-  addEventListener('reglages',cocher);cocher();
+  addEventListener('reglages',cocher);cocher();colorer(m);
   // En haut : le bouton paraît après un quart d'écran, et ramène en douceur au début de ce qui défile.
   const zone=defile||window,suivre=()=>m.classList.toggle('defilee',(defile?defile.scrollTop:scrollY)>innerHeight/4);
   zone.addEventListener('scroll',suivre,{passive:true});suivre();
   m.querySelector('.remonter').addEventListener('click',e=>{
     e.stopPropagation();zone.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})});
-  const svg=m.querySelector('i svg'),[bord,crans]=svg.children,PAR_PX=.0042; // variation relative par pixel parcouru
-  // Une roue crantée vue par la tranche : les crans se resserrent et s'amincissent vers les bords.
-  const dessiner=()=>{
-    const L=svg.clientWidth||150,H=19,R=L/2,pas=Math.PI/15;
-    const angle=Math.log(taille)/PAR_PX/R;let d='';
-    for(let k=Math.ceil((-1.45-angle)/pas);k*pas+angle<1.45;k++){
-      const t=k*pas+angle,x=R+R*Math.sin(t),e=.3+1*Math.cos(t),h=2.2+2*(1-Math.cos(t));
-      d+=`M${(x-e/2).toFixed(2)} ${h.toFixed(2)}h${e.toFixed(2)}V${(H-h).toFixed(2)}h${(-e).toFixed(2)}z`}
-    svg.setAttribute('viewBox',`0 0 ${L} ${H}`);
-    bord.setAttribute('d',`M0 3.2Q${R} -2.4 ${L} 3.2V${H-3.2}Q${R} ${H+2.4} 0 ${H-3.2}Z`);crans.setAttribute('d',d);decrire()};
+  const svg=m.querySelector('i svg'),PAR_PX=.0042; // variation relative par pixel parcouru
+  const dessiner=()=>{cranter(svg,Math.log(taille)/PAR_PX);decrire()};
   // Au milieu d'un long texte, la ligne que l'on lit reste à sa hauteur pendant que la taille, la police ou l'alignement change.
   const tenirLigne=changer=>{
     const y=innerHeight*.4,p=(defile?defile.scrollTop:scrollY)>0&&[...document.querySelectorAll(m.dataset.texte||'#texte p')].find(e=>e.getBoundingClientRect().bottom>y);
@@ -290,7 +364,7 @@ const monter=m=>{
       if(p<.2)regler(taille/1.06);else if(p>.8)regler(taille*1.06)}
     prise=null;garder()};
   if(lecteur){
-    const foyer=focaliser(m,defile);defiler(m,defile,foyer.maj);
+    let ramener;const foyer=focaliser(m,defile),suspendre=defiler(m,defile,foyer.maj,()=>ramener());ramener=epurer(m,defile,suspendre,foyer.refaire);
     const montrer=()=>{
       for(const g of m.querySelectorAll('[data-espace]')){
         const {crans,dire}=ESPACES[g.dataset.espace],i=espaces[g.dataset.espace],[moins,plus]=g.querySelectorAll('button');
