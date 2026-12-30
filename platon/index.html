@@ -66,7 +66,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../littre.js?v=3" defer></script>
-<script src="../codex.js?v=4"></script>
+<script src="../codex.js?v=5"></script>
 <script src="../encre.js?v=2"></script>
 <script src="caverne.js?v=1"></script>
 </head>
@@ -212,10 +212,10 @@ const ouvrirLivre=async(n,faire)=>{
   const moi=++demande;let l;
   try{l=await charger(n)}
   catch{if(moi===demande){const p=para('Le texte n’a pas pu être chargé. Choisissez de nouveau.');p.setAttribute('role','status');montrer('Platon','',['Toutes les œuvres',lesOeuvres],[p])}return}
-  if(moi===demande)faire(l)};
+  if(moi===demande)return faire(l)};
 const lesOeuvres=()=>{demande++;
   const contenu=[];
-  for(let o=0;o<OEUVRES.length;o+=4)contenu.push(mettre('h2',RANGS[o/4]+' tétralogie'),grille('livres',OEUVRES.slice(o,o+4).map(([nom],i)=>bouton(nom,()=>lesParties(o+i),o+i===lieu.o))));
+  for(let o=0;o<OEUVRES.length;o+=4)contenu.push(mettre('h2',RANGS[o/4]+' tétralogie'),grille('livres',OEUVRES.slice(o,o+4).map(([nom],i)=>bouton(nom,()=>pleine.reprendre(o+i)||lesParties(o+i),o+i===lieu.o))));
   const note=para('Traduction de Victor Cousin (1822-1840), dans l’ordre des manuscrits. Les petits numéros du texte sont ceux de l’édition d’Estienne, quand le texte les donne.');note.className='note';contenu.push(note);
   // Le passage tiré, s'il y en a un, s'ouvre d'ici dans son dialogue.
   if(actuel)contenu.unshift(mettre('h2','Le passage tiré, dans son dialogue'),grille('livres seul',[bouton(nommer(actuel),()=>{
@@ -255,16 +255,17 @@ const marquer=(p,t,a,b)=>{
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, et l'œuvre demandée par la bibliothèque (son rang dans OEUVRES).
 // {debut: rang} : le dé de la bibliothèque a tiré cette œuvre, qui s'ouvre à sa première page.
-pleine.brancher({oeuvre:o=>o.debut>=0?lire(o.debut,0):lesParties(o),tirer(){const p=piocher(),[n,i]=p,o=OEUVRES.findIndex(x=>x[1].some(q=>q[3]===n));
+pleine.brancher({codex:'platon',ou:()=>lieu.k>=0?[lieu.o,lieu.k]:null,aller:lire,
+  oeuvre:o=>o.debut>=0?lire(o.debut,0):pleine.reprendre(o)||lesParties(o),tirer(){const p=piocher(),[n,i]=p,o=OEUVRES.findIndex(x=>x[1].some(q=>q[3]===n));
   return lire(o,OEUVRES[o][1].findIndex(q=>q[3]===n&&i>=q[4]&&i<=q[5]),p)}});
-// Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
+// Rouvert, le codex reprend où on l'avait laissé, même un autre jour ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
 let dernier=null;
 $('codex').addEventListener('click',()=>{
   if(lecteur.open)return;
-  const neuf=actuel!==dernier,garde=!neuf&&lecteur.classList.contains('lit'),y=garde?+page.dataset.y||0:0;
-  if(!garde)lesOeuvres();
-  dernier=actuel;
-  pleine.ouvrir(()=>{if(garde)page.scrollTop=y;else if(neuf)page.scrollTop=0;else page.querySelector('.ici')?.scrollIntoView({block:'center'})})});
+  const neuf=actuel!==dernier,reprise=!neuf&&pleine.rouvrir();
+  dernier=actuel;if(reprise)return;
+  lesOeuvres();
+  pleine.ouvrir(()=>{if(neuf)page.scrollTop=0;else page.querySelector('.ici')?.scrollIntoView({block:'center'})})});
 $('tirer').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')monter()});
 // Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
 passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;

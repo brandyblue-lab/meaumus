@@ -51,7 +51,7 @@ sup{font-size:.62em;line-height:0}
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../littre.js?v=3" defer></script>
-<script src="../codex.js?v=4"></script>
+<script src="../codex.js?v=5"></script>
 <script>if(!loge)location.replace('../bibliotheque/?livre='+(location.search==='?petitstraites'?'petitstraites':'whichdr'))</script>
 </head>
 <body>
@@ -140,7 +140,7 @@ const montrer=(titre,sous,retour,contenu)=>{
   if(lecteur.open){page.focus({preventScroll:true});
     jouer(lit?$('chapitre'):choix,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],380)}};
 const lesTomes=()=>{
-  const contenu=DR?[grille('livres',groupes.map(({nom,rang},g)=>bouton([el('i',rang.slice(5)),nom],()=>lesParties(g),g===lieu.g)))]:
+  const contenu=DR?[grille('livres',groupes.map(({nom,rang},g)=>bouton([el('i',rang.slice(5)),nom],()=>pleine.reprendre(g)||lesParties(g),g===lieu.g)))]:
     groupes.flatMap(({nom,parties},g)=>[el('h2',nom),grille('livres',parties.map((p,k)=>bouton([el('i',p.num),p.nom],()=>lire(g,k),g===lieu.g&&k===lieu.k)))]);
   montrer(TITRE,DR?'Choisissez un tome':'Choisissez un traité',null,[...contenu,el('p',DROITS,'note')])};
 const lesParties=g=>{
@@ -180,7 +180,7 @@ const demander=(mot='')=>{
 let voulu=null,pret=false; // voulu : le tome demandé par la recherche, ou {debut: rang}, tiré par le dé de la bibliothèque et lu depuis sa première page
 // Un tome de Dernier Royaume, ou l'un des traités, comptés d'un tome à l'autre.
 const commencer=n=>{let g=0;if(DR)g=n;else while(n>=groupes[g].parties.length)n-=groupes[g++].parties.length;lire(g,DR?0:n)};
-const suite=()=>{if(!pret){pret=true;pleine.brancher({tirer})}const g=voulu;voulu=null;if(g?.debut>=0)commencer(g.debut);else if(g!==null)lesParties(g);else lesTomes()};
+const suite=()=>{if(!pret){pret=true;pleine.brancher({tirer})}const g=voulu;voulu=null;if(g?.debut>=0)commencer(g.debut);else if(g!==null)pleine.reprendre(g)||lesParties(g);else pleine.reprendre()||lesTomes()};
 const entrer=async()=>{
   if(pret)return suite();
   if(!motDePasse)return demander();
@@ -195,12 +195,13 @@ const tirer=()=>{
   let l=tous.filter(x=>!vus.has(x.join()));if(!l.length){for(const x of tous)vus.delete(x.join());l=tous}
   const x=l[hasard(l.length)];vus.add(x.join());lire(...x)};
 // Le dé ne paraît qu'une fois le livre lisible (suite).
-pleine.brancher({oeuvre(g){voulu=DR||g.debut>=0?g:null;entrer()}});
-// Rouvert, le codex est resté où on l'avait laissé.
+// Une œuvre est un tome de Dernier Royaume, ou l'un des Petits traités.
+pleine.brancher({codex:DR?'dernierroyaume':'petitstraites',ou:()=>lieu.k>=0?[DR?lieu.g:lieu.g+'.'+lieu.k,[lieu.g,lieu.k]]:null,aller:(_,[g,k])=>lire(g,k),
+  oeuvre(g){voulu=DR||g.debut>=0?g:null;return entrer()}});
+// Rouvert, le codex reprend où on l'avait laissé, même un autre jour (suite).
 $('codex').addEventListener('click',()=>{
-  const garde=pret&&lecteur.classList.contains('lit'),y=garde?+page.dataset.y||0:0;
-  if(!garde)entrer();
-  pleine.ouvrir(()=>{page.scrollTop=y})});
+  if(lecteur.open)return;
+  entrer();pleine.ouvrir(()=>{page.scrollTop=0})});
 }
 </script>
 </body>

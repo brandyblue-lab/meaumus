@@ -73,7 +73,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../littre.js?v=3" defer></script>
-<script src="../codex.js?v=4"></script>
+<script src="../codex.js?v=5"></script>
 <script src="../encre.js?v=2"></script>
 <script src="livre.js?v=9a4b3ff2"></script>
 </head>
@@ -242,7 +242,7 @@ const montrer=(titre,sous,retour,contenu)=>{
 const lesOeuvres=(mot='')=>{demande++;
   const contenu=[grille('livres entree',OEUVRES.map(([nom],o)=>{
     const s=document.createElement('span');s.append(nom,balise('em',traduction(o)));
-    return bouton(s,()=>lesChants(o),o===lieu.o)}))];
+    return bouton(s,()=>pleine.reprendre(laquelle(o))||lesChants(o),o===lieu.o)}))];
   // Le passage tiré, s'il y en a un, s'ouvre d'ici dans son chant.
   if(actuel&&(actuel.o!==ILIADE||actuel.source===mien)){const {o,c,debut,fin}=actuel;
     contenu.unshift(balise('h2','Le passage tiré, dans son chant'),grille('livres',[bouton(`${OEUVRES[o][0]}, chant ${romain(c+1)}`,()=>lire(o,c,[debut,fin]))]),balise('h2','Les deux œuvres'))}
@@ -272,7 +272,10 @@ const lire=async(o,c,passage)=>{
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, dans l'une ou l'autre œuvre, et l'œuvre demandée par la bibliothèque.
 // {debut: rang} : le dé de la bibliothèque a tiré cette œuvre, qui s'ouvre à sa première page.
-pleine.brancher({oeuvre:o=>o.debut>=0?lire(o.debut,0):lesChants(o),async tirer(){const p=await piocher(hasard(2));p.marquer();return lire(p.o,p.c,[p.debut,p.fin])}});
+// L'Iliade d'un livre de l'utilisateur a son propre signet, « mien » ; si elle n'est plus là, on reprend au début du même chant.
+const laquelle=o=>o===ILIADE&&mien?'mien':o;
+pleine.brancher({codex:'homere',ou:()=>lieu.c>=0?[laquelle(lieu.o),lieu.c]:null,aller:(o,c)=>lire(o==='mien'?ILIADE:o,c),
+  async oeuvre(o){await alors;return o.debut>=0?lire(o.debut,0):pleine.reprendre(laquelle(o))||lesChants(o)},async tirer(){const p=await piocher(hasard(2));p.marquer();return lire(p.o,p.c,[p.debut,p.fin])}});
 // --- L'Iliade d'un EPUB, gardé sur l'appareil seulement ---
 const fichier=document.createElement('input');fichier.type='file';fichier.accept='.epub,application/epub+zip';fichier.hidden=true;document.body.append(fichier);
 const changer=oui=>{mien=oui;livres.choisir(oui);if(lieu.o===ILIADE)lieu={};preparer(ILIADE)};
@@ -296,14 +299,14 @@ fichier.addEventListener('change',async()=>{
   try{await livres.garder(l)}catch{mot='Votre livre est prêt, mais cet appareil n’a pas pu le garder : il faudra le choisir de nouveau à la prochaine visite.'}
   livre=l;for(const cle of vus.keys())if(cle.startsWith('true'))vus.delete(cle);
   changer(true);lesOeuvres(mot)});
-// Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
+// Rouvert, le codex reprend où on l'avait laissé, même un autre jour ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
 let dernier=null;
 $('codex').addEventListener('click',async()=>{
   if(lecteur.open)return;await alors;
-  const neuf=actuel!==dernier,garde=!neuf&&lecteur.classList.contains('lit')&&lieu.o!==undefined,y=garde?+page.dataset.y||0:0;
-  if(!garde)lesOeuvres();
-  dernier=actuel;
-  pleine.ouvrir(()=>{page.scrollTop=y})});
+  const neuf=actuel!==dernier,reprise=!neuf&&pleine.rouvrir();
+  dernier=actuel;if(reprise)return;
+  lesOeuvres();
+  pleine.ouvrir(()=>{page.scrollTop=0})});
 // Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
 passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;
   entrer($('aide'),120);entrer($('oeuvres'),320);jouer($('tirer'),[{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'scale(.95)',offset:.7},{opacity:1,transform:'none'}],700,200)});

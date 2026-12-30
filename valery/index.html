@@ -67,7 +67,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../littre.js?v=3" defer></script>
-<script src="../codex.js?v=4"></script>
+<script src="../codex.js?v=5"></script>
 <script src="../encre.js?v=2"></script>
 <script src="coquille.js?v=1"></script>
 </head>
@@ -222,7 +222,7 @@ const montrer=(titre,sous,retour,contenu)=>{
 const intitule=t=>{const h=document.createElement('h2');h.textContent=t;return h};
 const lesOeuvres=()=>{demande++;
   const contenu=[...new Set(OEUVRES.map(o=>o[0]))].flatMap(f=>[intitule(f),grille('livres',OEUVRES.flatMap(([famille,nom,date],o)=>
-    famille===f?[bouton(nom,()=>ouvrir(o),lieu?.o===o,date)]:[]))]);
+    famille===f?[bouton(nom,()=>pleine.reprendre(o)||ouvrir(o),lieu?.o===o,date)]:[]))]);
   // Le passage tiré, s'il y en a un, s'ouvre d'ici à sa place.
   if(actuel){const {partie,debut,fin}=actuel;
     contenu.unshift(intitule('Le passage tiré, à sa place'),grille('livres seul',[bouton(situer(partie),()=>lire(partie,[debut,fin]))]))}
@@ -251,15 +251,16 @@ const lire=async(partie,marques)=>{
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, et l'œuvre demandée par la bibliothèque (son rang dans OEUVRES, ou [fichier, rang] pour un poème).
 // {debut: rang} : le dé de la bibliothèque a tiré cette œuvre, qui s'ouvre à sa première page.
-pleine.brancher({oeuvre:o=>o.debut>=0?lire(DE[o.debut][0]):o.length?lire(PARTIES.find(p=>p.f===o[0]&&p.r===o[1])):ouvrir(o),async tirer(){const {partie,k}=piocher();return lire(partie,(await charger(partie.f))[partie.r][1][k])}});
-// Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
+pleine.brancher({codex:'valery',ou:()=>lieu?[lieu.o,[lieu.f,lieu.r]]:null,aller:(o,[f,r])=>lire(PARTIES.find(p=>p.f===f&&p.r===r)??DE[o][0]),
+  oeuvre:o=>o.debut>=0?lire(DE[o.debut][0]):o.length?lire(PARTIES.find(p=>p.f===o[0]&&p.r===o[1])):pleine.reprendre(o)||ouvrir(o),async tirer(){const {partie,k}=piocher();return lire(partie,(await charger(partie.f))[partie.r][1][k])}});
+// Rouvert, le codex reprend où on l'avait laissé, même un autre jour ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
 let dernier=null;
 $('codex').addEventListener('click',()=>{
   if(lecteur.open)return;
-  const neuf=actuel!==dernier,garde=!neuf&&lecteur.classList.contains('lit'),y=garde?+page.dataset.y||0:0;
-  if(!garde)lesOeuvres();
-  dernier=actuel;
-  pleine.ouvrir(()=>{if(garde)page.scrollTop=y;else if(neuf)page.scrollTop=0;else page.querySelector('.ici')?.scrollIntoView({block:'center'})})});
+  const neuf=actuel!==dernier,reprise=!neuf&&pleine.rouvrir();
+  dernier=actuel;if(reprise)return;
+  lesOeuvres();
+  pleine.ouvrir(()=>{if(neuf)page.scrollTop=0;else page.querySelector('.ici')?.scrollIntoView({block:'center'})})});
 $('tirer').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')rouler()});
 // Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
 passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;

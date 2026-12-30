@@ -72,7 +72,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../littre.js?v=3"></script>
-<script src="../codex.js?v=4"></script>
+<script src="../codex.js?v=5"></script>
 </head>
 <body>
 <div class="haut" aria-hidden="true"></div>
@@ -221,8 +221,11 @@ prendre(prefere());
 pret.then(()=>{if(!$('mots').children.length)lister(place('a'))},rate);
 const ouvrir=()=>pleine.ouvrir(()=>{page.scrollTop=lecteur.classList.contains('lit')?+page.dataset.y||0:0});
 $('codex').addEventListener('click',ouvrir);
-pleine.brancher({tirer,depart(){document.body.classList.add('part')},ferme(){document.querySelector('.menu').click()}});
-Promise.all([passage.fin,Promise.race([pret.catch(()=>{}),new Promise(f=>setTimeout(f,1200))])]).then(()=>setTimeout(ouvrir,120));
+// Chaque dictionnaire garde le dernier mot lu, et sa place dans l'entrée. Le mot est gardé avec son rang, qui peut changer.
+pleine.brancher({codex:()=>'dictionnaire-'+tome.o.cle,ou:()=>tome.actuel===null?null:[0,[tome.actuel,MOTS[tome.actuel]]],
+  async aller(_,[i,m]){await pret;return lire(MOTS[i]===m?i:Math.min(place(nu(cle(m))),MOTS.length-1))},
+  tirer,depart(){document.body.classList.add('part')},ferme(){document.querySelector('.menu').click()}});
+Promise.all([passage.fin,Promise.race([(pleine.reprendre()||pret).catch(()=>{}),new Promise(f=>setTimeout(f,1200))])]).then(()=>setTimeout(ouvrir,120));
 addEventListener('pageshow',e=>{if(e.persisted)document.body.classList.remove('part');if(e.persisted&&!lecteur.open)setTimeout(ouvrir,300)});
 }
 </script>

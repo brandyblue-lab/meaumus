@@ -59,7 +59,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../littre.js?v=3" defer></script>
-<script src="../codex.js?v=4"></script>
+<script src="../codex.js?v=5"></script>
 <script src="../encre.js?v=2"></script>
 <script src="laurier.js?v=1"></script>
 </head>
@@ -167,7 +167,7 @@ const ouvrirLivre=async(nom,faire)=>{
   const moi=++demande;let l;
   try{l=await charger(nom)}
   catch{if(moi===demande){const p=para('Le texte n’a pas pu être chargé. Choisissez de nouveau.');p.setAttribute('role','status');montrer('Pétrarque','',['Tout le livre',lesParties],[p])}return}
-  if(moi===demande)faire(l)};
+  if(moi===demande)return faire(l)};
 const intertitre=t=>{const h=document.createElement('h2');h.textContent=t;return h};
 const tranche=n=>PARTIES.flatMap(p=>p[1]).find(([a,b])=>n>=a&&n<=b);
 const lesParties=()=>ouvrirLivre('poemes',poemes=>ouvrirLivre('triomphes',triomphes=>{
@@ -197,15 +197,16 @@ const lire=(nom,k)=>ouvrirLivre(nom,l=>{
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, et l'œuvre demandée par la bibliothèque : 0, le Canzoniere ; 1, les Triomphes.
 // {debut: rang} : le dé de la bibliothèque a tiré cette œuvre, qui s'ouvre à sa première page.
-pleine.brancher({oeuvre:n=>n.debut>=0?lire(n.debut?'triomphes':'poemes',0):n?lire('triomphes',0):lesParties(),tirer:()=>ouvrirLivre('poemes',l=>lire('poemes',piocher(l.length)))});
-// Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le poème tiré en tête.
+pleine.brancher({codex:'petrarque',ou:()=>lieu.nom?[lieu.nom,lieu.k]:null,aller:lire,
+  oeuvre:n=>n.debut>=0?lire(n.debut?'triomphes':'poemes',0):n?pleine.reprendre('triomphes')||lire('triomphes',0):lesParties(),tirer:()=>ouvrirLivre('poemes',l=>lire('poemes',piocher(l.length)))});
+// Rouvert, le codex reprend où on l'avait laissé, même un autre jour ; après un nouveau tirage, il s'ouvre sur la liste, le poème tiré en tête.
 let dernier=null;
 $('codex').addEventListener('click',()=>{
   if(lecteur.open)return;
-  const neuf=actuel!==dernier,garde=!neuf&&lecteur.classList.contains('lit'),y=garde?+page.dataset.y||0:0;
-  if(!garde)lesParties();
-  dernier=actuel;
-  pleine.ouvrir(()=>{if(garde)page.scrollTop=y;else if(neuf)page.scrollTop=0;else page.querySelector('.ici')?.scrollIntoView({block:'center'})})});
+  const neuf=actuel!==dernier,reprise=!neuf&&pleine.rouvrir();
+  dernier=actuel;if(reprise)return;
+  lesParties();
+  pleine.ouvrir(()=>{if(neuf)page.scrollTop=0;else page.querySelector('.ici')?.scrollIntoView({block:'center'})})});
 $('tirer').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')brise.souffler(.9)});
 // Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
 passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;

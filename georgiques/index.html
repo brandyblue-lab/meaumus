@@ -69,7 +69,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../littre.js?v=3" defer></script>
-<script src="../codex.js?v=4"></script>
+<script src="../codex.js?v=5"></script>
 <script src="../encre.js?v=2"></script>
 <script src="vent.js?v=1"></script>
 </head>
@@ -218,15 +218,16 @@ const lire=(n,i,v)=>{
   montrer('Géorgiques',LIVRES[n],['Les passages',()=>lesPassages(n)])};
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, et le poème pris à son début par le dé de la bibliothèque.
-pleine.brancher({async oeuvre(){await charger();lire(0)},async tirer(){await charger();const p=piocher();lire(p.n,p.i)}});
-// Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
+pleine.brancher({codex:'georgiques',ou:()=>lieu.n>=0?[0,lieu.n]:null,async aller(_,n){try{await charger()}catch{return lesLivres()}lire(n)},
+  async oeuvre(){await charger();lire(0)},async tirer(){await charger();const p=piocher();lire(p.n,p.i)}});
+// Rouvert, le codex reprend où on l'avait laissé, même un autre jour ; après un nouveau tirage, il s'ouvre sur la liste, le passage tiré en tête.
 let dernier=null;
 $('codex').addEventListener('click',()=>{
   if(lecteur.open)return;
-  const neuf=actuel!==dernier,garde=!neuf&&lecteur.classList.contains('lit'),y=garde?+page.dataset.y||0:0;
-  if(!garde)lesLivres();
-  dernier=actuel;
-  pleine.ouvrir(()=>{if(garde)page.scrollTop=y;else if(neuf)page.scrollTop=0;else page.querySelector('.ici')?.scrollIntoView({block:'center'})})});
+  const neuf=actuel!==dernier,reprise=!neuf&&pleine.rouvrir();
+  dernier=actuel;if(reprise)return;
+  lesLivres();
+  pleine.ouvrir(()=>{if(neuf)page.scrollTop=0;else page.querySelector('.ici')?.scrollIntoView({block:'center'})})});
 $('tirer').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')souffler(.7)});
 // Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
 passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;

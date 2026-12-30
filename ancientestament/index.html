@@ -60,7 +60,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../littre.js?v=3" defer></script>
-<script src="../codex.js?v=4"></script>
+<script src="../codex.js?v=5"></script>
 <script src="../encre.js?v=2"></script>
 <script src="feu.js?v=2"></script>
 </head>
@@ -191,11 +191,11 @@ const ouvrirLivre=async(n,faire)=>{
   const moi=++demande;let l;
   try{l=await charger(n)}
   catch{if(moi===demande){const p=para('Ce livre n’a pas pu être chargé. Choisissez-le de nouveau.');p.setAttribute('role','status');montrer('Ancien Testament','',['Tous les livres',lesLivres],[p])}return}
-  if(moi===demande)faire(l)};
+  if(moi===demande)return faire(l)};
 const lesLivres=()=>{demande++;
   const contenu=PARTIES.flatMap(([nom,debut],i)=>{
     const h=document.createElement('h2');h.textContent=nom;
-    return[h,grille('livres',LIVRES.slice(debut,PARTIES[i+1]?.[1]).map(([t],k)=>bouton(t,()=>lesChapitres(debut+k),debut+k===lieu.n)))]});
+    return[h,grille('livres',LIVRES.slice(debut,PARTIES[i+1]?.[1]).map(([t],k)=>bouton(t,()=>pleine.reprendre(debut+k)||lesChapitres(debut+k),debut+k===lieu.n)))]});
   // Le verset tiré, s'il y en a un, s'ouvre d'ici dans son chapitre.
   if(actuel){const {n,chapitre,versets,i}=actuel,h=document.createElement('h2');h.textContent='Le verset tiré, dans son chapitre';
     contenu.unshift(h,grille('livres seul',[bouton($('source').textContent,()=>ouvrirLivre(n,l=>lire(n,l.findIndex(c=>c[0]===chapitre),versets[i][0])))]))}
@@ -224,15 +224,16 @@ const lire=(n,c,v)=>ouvrirLivre(n,l=>{
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, et l'œuvre demandée par la bibliothèque (son rang dans LIVRES).
 // {debut: rang} : le dé de la bibliothèque a tiré cette œuvre, qui s'ouvre à sa première page.
-pleine.brancher({oeuvre:n=>n.debut>=0?lire(n.debut,0):lesChapitres(n),tirer(){const {n,k}=piocher();return ouvrirLivre(n,l=>{const t=trouver(l,k);return lire(n,l.findIndex(c=>c[0]===t.chapitre),t.versets[t.i][0])})}});
-// Rouvert, le codex est resté où on l'avait laissé ; après un nouveau tirage, il s'ouvre sur la liste, le verset tiré en tête.
+pleine.brancher({codex:'ancientestament',ou:()=>lieu.c>=0?[lieu.n,lieu.c]:null,aller:(n,c)=>lire(n,c),
+  oeuvre:n=>n.debut>=0?lire(n.debut,0):pleine.reprendre(n)||lesChapitres(n),tirer(){const {n,k}=piocher();return ouvrirLivre(n,l=>{const t=trouver(l,k);return lire(n,l.findIndex(c=>c[0]===t.chapitre),t.versets[t.i][0])})}});
+// Rouvert, le codex reprend où on l'avait laissé, même un autre jour ; après un nouveau tirage, il s'ouvre sur la liste, le verset tiré en tête.
 let dernier=null;
 $('codex').addEventListener('click',()=>{
   if(lecteur.open)return;
-  const neuf=actuel!==dernier,garde=!neuf&&lecteur.classList.contains('lit'),y=garde?+page.dataset.y||0:0;
-  if(!garde)lesLivres();
-  dernier=actuel;
-  pleine.ouvrir(()=>{if(garde)page.scrollTop=y;else if(neuf)page.scrollTop=0;else page.querySelector('.ici')?.scrollIntoView({block:'center'})})});
+  const neuf=actuel!==dernier,reprise=!neuf&&pleine.rouvrir();
+  dernier=actuel;if(reprise)return;
+  lesLivres();
+  pleine.ouvrir(()=>{if(neuf)page.scrollTop=0;else page.querySelector('.ici')?.scrollIntoView({block:'center'})})});
 $('tirer').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')flamme.souffler(.9)});
 // Arrivée sans glissement (adresse tapée, ancien navigateur) : une entrée douce.
 passage.debut.then(glisse=>{if(glisse||!document.body.classList.contains('accueil'))return;

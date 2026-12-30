@@ -9,6 +9,10 @@
 //   pleine.brancher({tirer, oeuvre, ferme})   tirer() montre dans le codex un fragment pris au hasard : le dé paraît alors en bas à gauche
 //                                             oeuvre(rang) montre l'œuvre de ce rang, pour la recherche de la bibliothèque (bibliotheque/)
 //                                             depart() est appelé quand le livre commence à se refermer, ferme() quand il l'est
+//   pleine.brancher({codex, ou, aller})       garde la place du lecteur dans chaque œuvre : codex, le nom du signet (ou une fonction qui le donne) ;
+//                                             ou() dit ce qu'on lit, [œuvre, lieu] (nombres, textes ou listes ; null si rien) ; aller(œuvre, lieu) le montre
+//   pleine.reprendre(œuvre) montre l'œuvre là où on l'avait laissée (sans œuvre, la dernière lue) ; false s'il n'y a pas de signet
+//   pleine.rouvrir()        de même, en ouvrant le livre
 //   pleine.ouverte          promesse, tenue quand le livre s'est ouvert une première fois
 // Au départ et au retour, le plat du grand livre recouvre exactement celui de l'icône, et ce qui en dépasse (fermoirs, tranche) reste au grand livre.
 // data-plat sur le bouton : la place du plat dans le dessin de l'icône, « gauche haut droite bas », si ce n'est pas l'icône commune ;
@@ -31,7 +35,7 @@ const pleinePage=()=>{
   de.addEventListener('click',async()=>{
     if(jete||mouvement)return;jete=true;
     if(!calme.matches)de.firstElementChild.animate([{transform:'none',easing:'cubic-bezier(.2,.7,.5,1)'},{transform:'translateY(-9px) rotate(190deg)',offset:.45,easing:'cubic-bezier(.5,0,.8,.4)'},{transform:'translateY(0) rotate(360deg)'}],{duration:760});
-    try{await prises.tirer()}catch{}
+    try{await auHasard(()=>prises.tirer())}catch{}
     jete=false});
   lecteur.append(de);
   const feuille=boite('feuille',...lecteur.childNodes);
@@ -93,22 +97,93 @@ const pleinePage=()=>{
     for(const a of animations)a.play();
     await Promise.all(animations.map(a=>a.finished.catch(()=>{})));
     return()=>{lecteur.classList.remove('anime');for(const a of animations)a.cancel()}};
+  // --- Le signet : la place du lecteur dans chaque œuvre, gardée sur l'appareil (localStorage « lecture-<codex> ») ---
+  // {d: l'œuvre lue en dernier, o: {œuvre: {o: œuvre, l: lieu, p: [chemin du bloc en haut de l'écran, part déjà passée, écart], h: 1 si c'est le dé qui y a mené}}}.
+  // Un bloc et une part, non des pixels : la place reste juste si la taille du texte ou l'écran change.
+  // Un fragment tiré, ou une œuvre ouverte par le dé, ne déplace pas le signet, sauf si l'on y lit plus de deux écrans, ou s'il n'y en avait pas encore.
+  const texte=$('chapitre')||$('livre'),retenus={};
+  let tirages=0,provisoire=false,depart=null,attente=null,pose=null,minuterie=0;
+  const registre=()=>typeof prises.codex==='function'?prises.codex():prises.codex;
+  const lireSignets=()=>{const c=registre();if(!c)return null;
+    try{const r=JSON.parse(localStorage.getItem('lecture-'+c));if(r?.o)return r}catch{}
+    return retenus[c]??={o:{}}};
+  const ecrireSignets=r=>{const c=registre();retenus[c]=r;try{localStorage.setItem('lecture-'+c,JSON.stringify(r))}catch{}};
+  const lit=()=>!!prises.ou&&lecteur.classList.contains('lit')&&!!texte.firstChild;
+  // Pendant que le livre bouge, la page est réduite : les mesures sont ramenées à sa vraie taille.
+  const echelle=()=>page.getBoundingClientRect().height/page.offsetHeight||1;
+  const haut0=()=>texte.offsetParent===page?texte.offsetTop:texte.offsetTop-page.offsetTop;
+  const reperer=()=>{
+    const k=echelle(),base=texte.getBoundingClientRect().top,y=page.scrollTop-haut0(),chemin=[];
+    if(y<=0)return[[],0,0];
+    let e=texte;
+    for(;;){
+      const i=[...e.children].findIndex(x=>{const r=x.getBoundingClientRect();return r.height&&(r.bottom-base)/k>y});
+      if(i<0)break;
+      e=e.children[i];chemin.push(i);
+      if((e.getBoundingClientRect().top-base)/k>=y||![...e.children].some(x=>!/^(inline|none|contents|ruby)/.test(getComputedStyle(x).display)))break}
+    if(!chemin.length)return[[],0,y];
+    const r=e.getBoundingClientRect(),d=y-(r.top-base)/k,h=r.height/k;
+    return d>0&&d<=h?[chemin,+(d/h).toFixed(4),0]:[chemin,0,Math.round(d)]};
+  const placer=s=>{
+    const [chemin,part,ecart]=s.p,k=echelle(),base=texte.getBoundingClientRect().top;let e=texte;
+    for(const i of chemin){if(!e.children[i])break;e=e.children[i]}
+    const r=e.getBoundingClientRect();
+    page.scrollTop=chemin.length||ecart?haut0()+(r.top-base+part*r.height)/k+ecart:0;
+    pose={s,y:page.scrollTop}};
+  // Quand les polices arrivent ou que le livre a fini de s'ouvrir, la page se remet à sa place si l'on n'a pas bougé.
+  const replacer=()=>{if(pose&&lecteur.open&&lit()&&Math.abs(page.scrollTop-pose.y)<2)placer(pose.s)};
+  const enregistrer=()=>{
+    clearTimeout(minuterie);minuterie=0;
+    if(!lecteur.open||mouvement||!lit())return;
+    const ici=prises.ou();if(!ici)return;
+    const y=page.scrollTop,r=lireSignets(),[o,l]=ici,d=r.o[r.d];
+    depart??=y;
+    if(provisoire&&y-depart>2*page.clientHeight)provisoire=false;
+    if(provisoire){
+      if(d&&!d.h||r.o[o]&&!r.o[o].h)return;
+      if(d)delete r.o[r.d]}
+    r.d=o;r.o[o]={o,l,p:reperer(),...provisoire&&{h:1}};
+    ecrireSignets(r)};
+  const memeLieu=(s,ici)=>!!s&&!!ici&&JSON.stringify([s.o,s.l])===JSON.stringify(ici);
+  // Un nouveau texte vient d'être mis dans la page : si c'est celui du signet, on y reprend sa place.
+  if(texte)new MutationObserver(()=>{
+    if(!prises.ou)return;
+    provisoire=tirages>0;depart=attente=pose=null;
+    const ici=lit()&&prises.ou(),s=ici&&lireSignets()?.o[ici[0]];
+    if(!provisoire&&memeLieu(s,ici)&&!texte.querySelector('mark,.vise')){if(lecteur.open)placer(s);else attente=s}
+    enregistrer()}).observe(texte,{childList:true});
+  page.addEventListener('scroll',()=>{minuterie||=setTimeout(enregistrer,350)},{passive:true});
+  lecteur.addEventListener('click',()=>{if(minuterie)enregistrer()},true); // avant qu'un bouton ne change de page
+  addEventListener('pagehide',enregistrer);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)enregistrer()});
+  // Montre l'œuvre (par défaut la dernière lue) là où on l'avait laissée : une promesse, ou false s'il n'y a pas de signet.
+  const revenir=o=>{
+    const r=prises.aller&&lireSignets(),s=r&&r.o[o??r.d];
+    return s?Promise.resolve(prises.aller(s.o,s.l)):false};
+  // La même chose, en ouvrant le livre ; si le texte tarde, il paraîtra dans la page.
+  const rouvrir=()=>{
+    const p=revenir();
+    if(p)Promise.race([p.catch(()=>{}),new Promise(f=>setTimeout(f,700))]).then(()=>ouvrir());
+    return!!p};
+  // Ce que montre faire() vient du dé.
+  const auHasard=async faire=>{tirages++;try{await faire()}finally{tirages--}};
   let haut=0,clavier=false;
   // Le bouton reprend le focus à la fermeture ; son cadre n'est montré qu'à qui se sert du clavier, jamais après un appui.
   addEventListener('keydown',()=>{clavier=true;bouton?.closest('button').classList.remove('sans-cadre')},true);
   addEventListener('pointerdown',()=>{clavier=false},true);
   let premiere;const ouverte=new Promise(f=>{premiere=f});
-  const ouvrir=async placer=>{
+  const ouvrir=async regler=>{
     if(lecteur.open||mouvement)return;
     haut=scrollY;
     // Sans la barre de défilement du module, là où elle prend de la place ; sa place reste réservée.
     if(innerWidth>racine.clientWidth)Object.assign(racine.style,{overflow:'hidden',scrollbarGutter:'stable'});
     mouvement=true;
-    lecteur.showModal();lecteur.focus({preventScroll:true});placer?.();
-    (await jouer(false))();mouvement=null;premiere()};
+    lecteur.showModal();lecteur.focus({preventScroll:true});regler?.();if(attente){placer(attente);attente=null}
+    document.fonts?.ready.then(replacer);
+    (await jouer(false))();mouvement=null;replacer();enregistrer();premiere()};
   const fermer=async()=>{
     if(!lecteur.open||mouvement)return;
-    mouvement=true;page.dataset.y=page.scrollTop;prises.depart?.();
+    enregistrer();mouvement=true;page.dataset.y=page.scrollTop;prises.depart?.();
     if(scrollY!==haut)scrollTo({top:haut,behavior:'instant'}); // le module, tel qu'on l'avait laissé
     const finir=await jouer(true);
     const vise=bouton.closest('button'); // dans la bibliothèque, « bouton » est la couverture, à l'intérieur du vrai bouton
@@ -126,6 +201,6 @@ const pleinePage=()=>{
     plat.replaceChildren(document.importNode(couverture.querySelector('.couv'),true));
     if(rang==null||!prises.oeuvre){$('codex').click();return}
     // L'œuvre cherchée est déjà là quand le livre s'ouvre ; si elle tarde, elle paraîtra dans la page.
-    await Promise.race([prises.oeuvre(rang),new Promise(f=>setTimeout(f,700))]);
+    await Promise.race([rang.debut>=0?auHasard(()=>prises.oeuvre(rang)):prises.oeuvre(rang),new Promise(f=>setTimeout(f,700))]);
     ouvrir(()=>{page.scrollTop=0})}};
-  return{ouvrir,fermer,brancher,ouverte}};
+  return{ouvrir,fermer,brancher,reprendre:revenir,rouvrir,ouverte}};
