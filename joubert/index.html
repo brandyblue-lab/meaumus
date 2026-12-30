@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../polices/choix.css?v=3">
 <link rel="preload" href="../polices/pleiade-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../polices/pleiade-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="lettres.json?v=3094e177" as="fetch" crossorigin>
+<link rel="preload" href="lettres.json?v=e14059a0" as="fetch" crossorigin>
 <link rel="expect" href="#pret" blocking="render">
 <link rel="stylesheet" href="../couleurs.css?v=2">
 <link rel="stylesheet" href="../passage.css?v=7">
@@ -56,6 +56,8 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 #choix .lettres span{font-size:16px;font-style:italic;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #choix .note{margin:26px 0 0;font-size:16px;line-height:1.4;font-style:italic;color:var(--soft)}
 #chapitre p+p{margin-top:.7em}
+#chapitre h2{margin:1.8em 0 .6em;font-weight:400;font-size:1.15em;line-height:1.3;text-align:left}
+#choix .moderne{display:block;font-size:16px;font-style:italic;color:var(--soft)}
 #chapitre .argument{margin-bottom:1.1em;font-style:italic;color:var(--soft);text-align:left;-webkit-hyphens:manual;hyphens:manual}
 #voisins{display:flex;justify-content:space-between;gap:16px;max-width:calc(34em + 20px);margin:30px auto 0;padding-top:12px;border-top:1px solid rgb(var(--trait)/.25)}
 #voisins button{min-height:44px;padding:4px 10px;margin:0 -10px;font-size:17px;line-height:1.3;font-style:italic;color:var(--soft);text-align:left}
@@ -107,7 +109,7 @@ const calme=matchMedia('(prefers-reduced-motion: reduce)');
 const jouer=(e,etapes,duree,delai=0)=>calme.matches?Promise.resolve():e.animate(etapes,{duration:duree,delay:delai,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'}).finished.catch(()=>{});
 const entrer=(e,delai=0)=>{e.style.opacity='';return jouer(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],600,delai)};
 const livres={};
-const charger=nom=>livres[nom]??=fetch(nom+'.json?v=3094e177').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete livres[nom];throw e});
+const charger=nom=>livres[nom]??=fetch(nom+'.json?v=e14059a0').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete livres[nom];throw e});
 charger('lettres').catch(()=>{});
 let actuel=null,occupe=false; // le rang de la lettre tirée
 const vus=new Set();
@@ -157,7 +159,7 @@ $('suite').addEventListener('click',async()=>{
 $('tirer').addEventListener('click',tirer);
 // --- Le codex : choisir une période, une lettre, puis lire librement ---
 const lecteur=$('lecteur'),page=$('page'),choix=$('choix'),pleine=pleinePage(); // ../codex.js : ouvre et referme en pleine page
-let lieu={},remonter=null,demande=0; // lieu : {k}, le rang de la lettre qu'on lit
+let lieu={},remonter=null,demande=0; // lieu : {k}, le rang de la lettre qu'on lit, ou {intro:true}
 const bouton=(texte,faire,ici)=>{const b=document.createElement('button');b.type='button';b.append(...[texte].flat());
   if(ici){b.className='ici';b.setAttribute('aria-current','true')}
   b.addEventListener('click',faire);return b};
@@ -186,6 +188,8 @@ const intertitre=t=>{const h=document.createElement('h2');h.textContent=t;return
 const lesParties=()=>ouvrirLivre('lettres',l=>{
   const noms=[...new Set(l.map(p=>p[0]))],ici=lieu.k>=0&&l[lieu.k][0];
   const contenu=[grille('liste',noms.map(n=>bouton(n,()=>lesLettres(n),n===ici)))];
+  const moderne=document.createElement('span');moderne.className='moderne';moderne.textContent='texte moderne, 2026';
+  contenu.unshift(grille('liste',[bouton(['Introduction',moderne],introduire,lieu.intro)]));
   const note=para('Lettres du général Barthélemy Joubert (1769-1799), d’après Edmond Chevrier, {Le général Joubert d’après sa correspondance}, Fischbacher, 1884. L’éditeur ne donne souvent que des extraits. Le signe […] marque des mots illisibles dans l’exemplaire numérisé. La lettre du 14 septembre 1793 vient de napoleon-histoire.com.');note.className='note';contenu.push(note);
   // La lettre tirée, s'il y en a une, s'ouvre d'ici parmi ses voisines.
   if(actuel!==null)contenu.unshift(intertitre('La lettre tirée'),grille('liste',[bouton(nommer(l[actuel]),()=>lire(actuel))]),intertitre('Toutes les lettres'));
@@ -196,19 +200,25 @@ const lesLettres=n=>ouvrirLivre('lettres',l=>{
       if(p[0]!==n)return[];
       const d=document.createElement('span');d.textContent=p[3].find(x=>x.length>40).replace(/[{}]/g,'').slice(0,110);
       return[bouton([p[1],d],()=>lire(k),k===lieu.k)]}))])});
+// introduction.json : les alinéas de l'introduction, écrite pour ce site ; « # » en tête marque un intertitre.
+const introduire=()=>ouvrirLivre('introduction',l=>{
+  lieu={intro:true};
+  $('chapitre').replaceChildren(...l.map((t,i)=>{if(t.startsWith('# '))return intertitre(t.slice(2));const p=para(t);if(!i)p.className='argument';return p}));
+  $('voisins').replaceChildren(bouton('Première lettre →',()=>lire(0)));
+  montrer('Introduction','Texte moderne, 2026',['Toutes les lettres',lesParties])});
 const lire=k=>ouvrirLivre('lettres',l=>{
   const p=l[k],a=para(p[2]);a.hidden=!p[2];
   lieu={k};a.className='argument';
   $('chapitre').replaceChildren(a,...p[3].map(para));
   const voisins=[];
-  if(k)voisins.push(bouton('← '+l[k-1][1],()=>lire(k-1)));
+  voisins.push(k?bouton('← '+l[k-1][1],()=>lire(k-1)):bouton('← Introduction',introduire));
   if(k<l.length-1)voisins.push(bouton(l[k+1][1]+' →',()=>lire(k+1)));
   $('voisins').replaceChildren(...voisins);
   montrer(p[1],p[0],[p[0],()=>lesLettres(p[0])])});
 $('remonter').addEventListener('click',()=>remonter?.());
 // Le dé du codex, et l'œuvre demandée par la bibliothèque : il n'y en a qu'une, le recueil.
 // {debut: 0} : le dé de la bibliothèque a tiré le recueil, qui s'ouvre à sa première lettre.
-pleine.brancher({codex:'joubert',ou:()=>lieu.k>=0?['lettres',lieu.k]:null,aller:(o,k)=>lire(k),
+pleine.brancher({codex:'joubert',ou:()=>lieu.intro?['introduction',0]:lieu.k>=0?['lettres',lieu.k]:null,aller:(o,k)=>o==='introduction'?introduire():lire(k),
   oeuvre:n=>n.debut>=0?lire(0):pleine.reprendre('lettres')||lesParties(),tirer:()=>ouvrirLivre('lettres',l=>lire(piocher(l.length)))});
 // Rouvert, le codex reprend où on l'avait laissé, même un autre jour ; après un nouveau tirage, il s'ouvre sur la liste, la lettre tirée en tête.
 let dernier=null;
