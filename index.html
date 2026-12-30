@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#eee4d2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1612" media="(prefers-color-scheme: dark)">
-<meta name="claude:search" content="Page d'accueil du site personnel meaumus excudit. Une gravure d'un port de mer au soleil couchant, d'après Claude Lorrain ; un clic la floute et fait paraître en cercle les icônes des pages du site, dont la bibliothèque Fond beige minimaliste, texte noir en Garamond. Site personnel, portfolio, accueil.">
+<meta name="claude:search" content="Page d'accueil du site personnel meaumus excudit. Une gravure d'un port de mer au soleil couchant, d'après Claude Lorrain ; un clic la fait reculer jusqu’au mur d’une chambre de graveur du XVIIe siècle, où l’agneau pascal, la bibliothèque et l’écritoire mènent aux pages du site. Fond beige minimaliste, texte noir en Garamond. Site personnel, portfolio, accueil.">
 <meta name="description" content="meaumus excudit, site personnel.">
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="icone.svg?v=2" type="image/svg+xml" sizes="any">
@@ -25,27 +25,70 @@
 :root{--doux:cubic-bezier(.22,.8,.3,1);--ample:cubic-bezier(.45,.05,.15,1);
   --large:min(440px,100vw - 92px,78vh);            /* le tableau */
   --rayon:min(37vw,27vh,215px);                     /* le cercle des icônes */
-  --ecart:min(32vw,150px);                         /* du rayon de livres, au centre, à l'agneau et à l'écritoire */
   --monte:-34px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 var(--police)}
 /* Le titre n'est pas affiché : il reste pour les lecteurs d'écran. */
 h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* Les temps de l'accueil, portés par <main data-temps> : « tableau » (la gravure et sa phrase), « menu » (la gravure floue, l'agneau, le rayon de livres et l'écritoire),
-   puis « choix » (l'agneau au centre et ses deux pages) ou « cercle » (l'écritoire au centre, ses pages autour de lui : la liste dépliée porte la classe « ouvert »).
+/* Les temps de l'accueil, portés par <main data-temps> : « tableau » (la gravure et sa phrase), « menu » (la chambre du graveur, où l'agneau, la bibliothèque et l'écritoire se touchent),
+   puis « choix » (la chambre floue, l'agneau au centre et ses deux pages) ou « cercle » (l'écritoire au centre, ses pages autour de lui : la liste dépliée porte la classe « ouvert »).
    « module » est le départ : les autres icônes pâlissent en attendant la page, puis passage.css fait tout le mouvement.
    Ne rien flouter ni déplacer ici : iOS prend l'image de départ sans ce flou, et les icônes redeviennent nettes d'un coup. */
 main{position:relative;height:100vh;height:100dvh;display:grid;place-items:center;overflow:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 main>*{grid-area:1/1}
-#tableau{display:block;width:var(--large);margin:0;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transform:translateY(var(--monte));transition:transform 1.1s var(--ample),filter .9s ease,opacity .9s ease;will-change:transform,filter}
+#tableau{display:block;width:var(--large);margin:0;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;background:var(--bg);transform:translate(0,var(--monte)) scale(1);transition:transform var(--recul) var(--ample),opacity .3s ease;will-change:transform,opacity}
 #gravure{display:block;width:100%;aspect-ratio:3/2}
-:is([data-temps=menu],[data-temps=cercle]) #tableau{transform:scale(1.12);filter:blur(11px);opacity:.44}
-.choix #tableau{transform:scale(1.12);filter:blur(14px);opacity:.2}
-[data-temps=module]:not(.choix) #tableau{transform:scale(1.12);filter:blur(11px);opacity:.3;transition:opacity .3s ease}
+main:not([data-temps=tableau]) #tableau{transform:translate(var(--vx),var(--vy)) scale(calc(1/var(--s)));opacity:0;pointer-events:none;transition:transform var(--recul) var(--ample),opacity .4s ease calc(var(--recul)*.72)}
+/* La chambre du graveur (outils/chambre) : une estampe plus grande que l'écran, qui le couvre toujours, en largeur ou en hauteur selon l'appareil.
+   --R, --H : sa taille ; --tx, --ty, --tl : le centre et la largeur du tableau dans l'estampe ; --s : le grossissement qui ramène ce tableau à la taille de celui de l'arrivée (posé par le script).
+   À l'arrivée, elle est là, invisible et grossie, son tableau juste sous le vrai : les deux reculent ensemble, du même pas, puis le vrai s'efface devant sa copie. */
+:root{--R:max(100vw,100dvh*var(--ratio));--H:calc(var(--R)/var(--ratio));--vx:calc((var(--tx) - .5)*var(--R));--vy:calc((var(--ty) - .5)*var(--H));--s:4;--recul:1.5s}
+#chambre{position:absolute;left:50%;top:50%;width:var(--R);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--R)/-2);transform-origin:calc(var(--tx)*100%) calc(var(--ty)*100%);transition:transform var(--recul) var(--ample),opacity .8s ease;will-change:transform,opacity}
+[data-temps=tableau] #chambre{transform:translate(calc(var(--vx)*-1),calc(var(--monte) - var(--vy))) scale(var(--s));opacity:0;transition:transform var(--recul) var(--ample),opacity .9s ease .25s}
+#nette,#floue{position:absolute;inset:0;background-size:100% 100%;transition:opacity .7s ease;will-change:opacity}
+/* Le flou est une image à part, qu'on fond avec l'autre : iOS, au départ vers une page, oublierait un filtre. */
+#floue,:is(.choix,.rond) #nette{opacity:0}:is(.choix,.rond) #floue{opacity:.36}
+/* Ce qu'on peut toucher respire dans un faible halo de lumière. */
+#halos{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s ease}
+[data-temps=menu] #halos{opacity:1;transition:opacity .9s ease calc(var(--recul)*.8)}
+.halo{position:absolute;background:var(--halo);-webkit-mask:var(--h) 0 0/100% 100% no-repeat;mask:var(--h) 0 0/100% 100% no-repeat;opacity:.2;animation:halo 1.7s ease-in-out infinite alternate;will-change:opacity}
+.halo.livres{animation-delay:-.55s}.halo.ecritoire{animation-delay:-1.1s}
+@keyframes halo{from{opacity:.06}to{opacity:.72}}
+:root{--halo:#e0a23c}:root[data-nuit]{--halo:#f0bd66}
+.zone{position:absolute;display:block;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+.zone:focus{outline:0}
+@media(hover:hover){#chambre:has(.zone.agneau:hover) .halo.agneau,#chambre:has(.zone.livres:hover) .halo.livres,#chambre:has(.zone.ecritoire:hover) .halo.ecritoire{animation:none;opacity:.9}}
+#chambre:has(.zone.agneau:focus-visible) .halo.agneau,#chambre:has(.zone.livres:focus-visible) .halo.livres,#chambre:has(.zone.ecritoire:focus-visible) .halo.ecritoire{animation:none;opacity:.9}
+@media(prefers-reduced-motion:reduce){.halo{animation:none;opacity:.5}}
+/* Places dans l'estampe, écrites par outils/chambre/exporter.py : ordinateur, puis téléphone. */
+:root{--tx:0.51846;--ty:0.28831;--tl:0.20308;--ratio:1.6}
+.halo.agneau{left:3.67%;top:42.50%;width:29.45%;height:34.50%;--h:url(chambre/paysage-halo-agneau.webp)}
+.zone.agneau{left:7.50%;top:49.88%;width:21.48%;height:19.75%;clip-path:polygon(0% 96%,23% 1%,99% 0%,98% 16%,93% 57%,89% 89%,87% 99%,2% 99%)}
+#menu li:nth-child(1){--px:0.1824;--py:0.5975}
+.halo.livres{left:64.06%;top:14.88%;width:32.89%;height:74.62%;--h:url(chambre/paysage-halo-livres.webp)}
+.zone.livres{left:68.20%;top:22.25%;width:24.77%;height:59.88%;clip-path:polygon(92% 100%,9% 100%,3% 95%,2% 89%,0% 4%,2% 1%,7% 0%,100% 0%,100% 2%,95% 91%)}
+#menu li:nth-child(2){--px:0.8059;--py:0.5219}
+.halo.ecritoire{left:22.58%;top:39.00%;width:22.58%;height:40.62%;--h:url(chambre/paysage-halo-ecritoire.webp)}
+.zone.ecritoire{left:26.72%;top:45.25%;width:14.22%;height:27.25%;clip-path:polygon(90% 0%,99% 69%,99% 88%,91% 96%,86% 100%,2% 96%,0% 76%,48% 24%,61% 13%,66% 10%,73% 6%,81% 2%)}
+#menu li:nth-child(3){--px:0.3383;--py:0.5887}
+#nette{background-image:url(chambre/paysage-jour.webp)}#floue{background-image:url(chambre/paysage-jour-flou.webp)}[data-nuit] #nette{background-image:url(chambre/paysage-nuit.webp)}[data-nuit] #floue{background-image:url(chambre/paysage-nuit-flou.webp)}
+@media(max-aspect-ratio:1/1){
+:root{--tx:0.50000;--ty:0.34589;--tl:0.41096;--ratio:.5}
+.halo.agneau{left:0.00%;top:45.85%;width:61.03%;height:25.98%;--h:url(chambre/portrait-halo-agneau.webp)}
+.zone.agneau{left:8.76%;top:51.64%;width:40.85%;height:14.40%;clip-path:polygon(0% 97%,13% 0%,100% 0%,100% 27%,99% 99%,1% 99%)}
+#menu li:nth-child(1){--px:0.2919;--py:0.5884}
+.halo.livres{left:9.23%;top:39.28%;width:84.66%;height:27.78%;--h:url(chambre/portrait-halo-livres.webp)}
+.zone.livres{left:19.41%;top:45.07%;width:64.32%;height:16.67%;clip-path:polygon(47% 100%,3% 39%,0% 8%,2% 1%,96% 0%,100% 3%,97% 94%,61% 100%)}
+#menu li:nth-child(2){--px:0.5156;--py:0.5340}
+.halo.ecritoire{left:47.26%;top:43.43%;width:50.23%;height:29.26%;--h:url(chambre/portrait-halo-ecritoire.webp)}
+.zone.ecritoire{left:58.22%;top:48.36%;width:28.48%;height:18.78%;clip-path:polygon(90% 0%,99% 79%,99% 100%,6% 96%,0% 93%,0% 76%,2% 69%,3% 64%,42% 25%,47% 20%,55% 14%,61% 10%,69% 6%,76% 3%,85% 1%)}
+#menu li:nth-child(3){--px:0.7246;--py:0.5775}
+#nette{background-image:url(chambre/portrait-jour.webp)}#floue{background-image:url(chambre/portrait-jour-flou.webp)}[data-nuit] #nette{background-image:url(chambre/portrait-nuit.webp)}[data-nuit] #floue{background-image:url(chambre/portrait-nuit-flou.webp)}
+}
 /* La phrase vient après coup, discrète : on regarde d'abord le tableau. */
 #invite{margin:0;width:min(100vw - 40px,30em);text-align:center;text-wrap:balance;font-size:17px;line-height:1.4;font-style:italic;color:var(--soft);opacity:0;pointer-events:none;transform:translateY(calc(var(--large)/3 + var(--monte) + 34px + 50%));transition:opacity .3s ease}
-.invite[data-temps=tableau] #invite{opacity:.72;transition:opacity 1.2s ease}
+.invite[data-temps=tableau] #invite{opacity:.72;transition:opacity 1.2s ease var(--attente,0s)}
 ul{position:relative;margin:0;padding:0;list-style:none;width:0;height:0}
 /* Chaque icône est dessinée à sa grande taille puis réduite dans le cercle : elle reste nette quand elle grandit.
    --a : sa place sur le cercle ; --r : sa distance au centre ; --e : son échelle.
@@ -54,19 +97,16 @@ li{position:absolute;left:-64px;top:-64px;width:128px;height:128px;transition:tr
 .cercle li{--a:calc(var(--i)*360deg/var(--n));--r:var(--rayon);--e:min(.55,4.7/var(--n)); /* au-delà de huit, les dessins rapetissent un peu */
   transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(calc(var(--a)*-1)) scale(var(--e))}
 .cercle:not(.ouvert) li{--r:0px;--e:.12;opacity:0;visibility:hidden;transition:transform .7s var(--ample),opacity .24s ease,visibility 0s .7s}
-[data-temps=module] .cercle.ouvert li:not(.choisi),.rond[data-temps=module] #menu li{opacity:.5;transition:opacity .3s ease}
-/* Le menu : l'agneau, le rayon de livres et l'écritoire, côte à côte. */
-#menu li{--x:0px;--e:.76;transform:translateX(var(--x)) scale(var(--e))}
-#menu li:first-child{--x:calc(var(--ecart)*-1)}#menu li:last-child{--x:var(--ecart)}
-@media(max-width:360px){#menu li{--e:.7}}
+[data-temps=module] .cercle.ouvert li:not(.choisi),.rond[data-temps=module] #menu li.choisi{opacity:.5;transition:opacity .3s ease}
+/* Les trois icônes : cachées à la place de leur objet dans la chambre ; l'agneau et l'écritoire en sortent pour venir au centre. Celle des livres ne sert qu'au passage vers la bibliothèque. */
+#menu li{--e:.5;opacity:0;pointer-events:none;transform:translate(calc((var(--px) - .5)*var(--R)),calc((var(--py) - .5)*var(--H))) scale(var(--e));transition:transform .8s var(--ample),translate .8s var(--ample),opacity .3s ease .4s}
+#menu li.choisi{opacity:1;pointer-events:auto;transition:transform .8s var(--ample),translate .8s var(--ample),opacity .25s ease}
 #etude{--rayon:min(32vw,24vh,180px)} /* peu de pages : le cercle se resserre */
-[data-temps=tableau] #menu li{--x:0px;--e:.12;opacity:0;visibility:hidden;transition:transform .7s var(--ample),opacity .45s ease .1s,visibility 0s .7s}
 /* « cercle » : l'écritoire vient au centre, ses pages se déplient autour de lui. « choix » : l'agneau vient au centre, et ses deux pages paraissent dessous.
    Les classes « rond » et « choix » restent pendant le départ vers l'une des pages. */
-.rond #menu li.choisi{--x:0px;--e:.6;transition-duration:.7s}
+main.rond #menu li.choisi{--px:.5;--py:.5;--e:.6}
 [data-temps=cercle] .cercle.ouvert li{transition-delay:.32s} /* il est presque au centre quand les pages en sortent */
-.choix #menu li.choisi{--x:0px;--e:.95;translate:0 -60px}
-:is(.choix,.rond) #menu li:not(.choisi),:is(.choix,.rond)[data-temps=module] #menu li:not(.choisi){opacity:0;visibility:hidden;transition:transform .95s var(--ample),opacity .3s ease,visibility 0s .3s}
+main.choix #menu li.choisi{--px:.5;--py:.5;--e:.95;translate:0 -60px}
 nav{display:grid;place-items:center;pointer-events:none}li,#choix{pointer-events:auto}nav>*{grid-area:1/1}
 #choix{position:relative;top:74px;display:flex;justify-content:center;width:min(100vw - 32px,30em);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease,visibility 0s .25s}
 .choix #choix{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease .4s,transform .7s var(--doux) .4s}
@@ -81,12 +121,11 @@ nav{display:grid;place-items:center;pointer-events:none}li,#choix{pointer-events
 #consigne{position:relative;top:34px;width:8.6em;height:auto;margin:0;border-radius:4px;text-align:center;text-wrap:balance;font-size:14.5px;line-height:1.25;font-style:italic;color:var(--soft);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
 #etude.ouvert~#consigne{opacity:1;visibility:visible;transition:opacity .7s ease .9s}
 .rond[data-temps=module] #etude.ouvert~#consigne{opacity:0;transition:opacity .3s ease}
-main:not(.choix,.rond)[data-temps=module] #menu li:not(.pris){opacity:.5;transition:opacity .3s ease}
 .net *,.net{transition:none!important}
 a{display:grid;place-items:center;width:100%;height:100%;color:inherit;text-decoration:none;border-radius:50%;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 a svg{display:block;width:calc(116px*var(--k,1));height:calc(116px*var(--k,1));transition:transform .7s var(--doux)}
 /* Le nom et la présentation ne sont pas affichés dans le cercle : ils servent aux lecteurs d'écran, et la page les montre. */
-:is(.agneau,.ecritoire){display:grid;place-items:center;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:50%;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+li :is(.agneau,.ecritoire){display:grid;place-items:center;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:50%;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
 #menu svg{display:block;width:116px;height:116px}
 a>span,li button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 a:focus,li button:focus{outline:0}a:focus-visible,li button:focus-visible,#tableau:focus-visible{outline:2px solid var(--ink);outline-offset:6px;border-radius:4px}
@@ -105,16 +144,24 @@ a.abeille{--k:1.04}
 
 
 a.abeille svg{overflow:visible}.aile{transform-origin:560px 420px}.aile:first-child{transform-origin:440px 420px} /* battement au survol : voir le script */
-@media(hover:hover){a.rayon:hover .tome{transform:translateY(-46px)}a.piece:hover svg{transform:rotateY(360deg)}a.chouette:hover .tete{transform:rotate(-16deg)}a.casque:hover .casque{transform:rotate(-14deg)}a.casque:hover .cimier{transform:rotate(-5deg)}a.chene:hover svg{transform:rotate(-14deg)}a.dico:hover svg{transform:rotate(-7deg) scale(1.05)}}
+@media(hover:hover){a.piece:hover svg{transform:rotateY(360deg)}a.chouette:hover .tete{transform:rotate(-16deg)}a.casque:hover .casque{transform:rotate(-14deg)}a.casque:hover .cimier{transform:rotate(-5deg)}a.chene:hover svg{transform:rotate(-14deg)}a.dico:hover svg{transform:rotate(-7deg) scale(1.05)}}
 @media(max-height:480px){:root{--rayon:min(37vw,33vh)}#etude{--rayon:min(32vw,31vh)}}
-@media(prefers-reduced-motion:reduce){#tableau,#invite,li,#choix,#consigne,a svg,a.chouette .tete,a.casque g{transition-duration:.01s!important;transition-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){#tableau,#chambre,#nette,#floue,#halos,#invite,li,#choix,#consigne,a svg,a.chouette .tete,a.casque g{transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
 </head>
 <body>
 <div class="haut" aria-hidden="true"></div>
 <h1>meaumus excudit</h1>
 <main data-temps="tableau">
-<button id="tableau" type="button" aria-label="Ouvrir le menu. Gravure d’après Claude Lorrain : le soleil bas sur un port de mer, entre le mât d’un navire et une haute tour"><svg id="gravure" aria-hidden="true"></svg></button>
+<!-- La chambre du graveur. Chaque zone a la forme de l'objet, chaque halo l'entoure. L'ordre compte : l'agneau et l'écritoire passent devant les livres. -->
+<div id="chambre" inert>
+<div id="floue"></div><div id="nette"></div>
+<div id="halos"><i class="halo livres"></i><i class="halo agneau"></i><i class="halo ecritoire"></i></div>
+<a class="zone livres" href="bibliotheque/" aria-label="La bibliothèque : les codex, à lire librement ou au hasard"></a>
+<button class="zone agneau" type="button" aria-label="L’agneau pascal, gravure en cours sur la table : Xeets ou carnet de notes"></button>
+<button class="zone ecritoire" type="button" aria-label="L’écritoire : les modules d’étude"></button>
+</div>
+<button id="tableau" type="button" aria-label="Entrer dans la chambre du graveur. Gravure d’après Claude Lorrain : le soleil bas sur un port de mer, entre le mât d’un navire et une haute tour"><svg id="gravure" aria-hidden="true"></svg></button>
 <p id="invite">Pour commencer, cliquez sur le tableau du Lorrain.</p>
 <nav aria-label="Pages du site" inert>
 <ul id="menu">
@@ -168,41 +215,53 @@ a.abeille svg{overflow:visible}.aile{transform-origin:560px 420px}.aile:first-ch
 <script>
 // Les temps de l'accueil. Un clic avance ; un clic à côté, ou Échap, revient en arrière.
 const accueil=(()=>{
-  const scene=document.querySelector('main'),nav=scene.querySelector('nav'),tableau=document.getElementById('tableau'),places=[...nav.querySelectorAll('.cercle li')],choix=document.getElementById('choix'),agneau=nav.querySelector('.agneau'),rayon=nav.querySelector('.rayon'),ecritoire=nav.querySelector('.ecritoire'),etude=document.getElementById('etude');
+  const scene=document.querySelector('main'),nav=scene.querySelector('nav'),tableau=document.getElementById('tableau'),places=[...nav.querySelectorAll('.cercle li')],choix=document.getElementById('choix'),agneau=nav.querySelector('.agneau'),rayon=nav.querySelector('.rayon'),ecritoire=nav.querySelector('.ecritoire'),etude=document.getElementById('etude'),chambre=document.getElementById('chambre');
+  const zones={agneau:chambre.querySelector('button.agneau'),livres:chambre.querySelector('a'),ecritoire:chambre.querySelector('button.ecritoire')};
+  // Le grossissement de la chambre à l'arrivée : son tableau a alors la taille du vrai.
+  const mesurer=()=>{const l=parseFloat(getComputedStyle(chambre).getPropertyValue('--tl'))*chambre.offsetWidth;if(l)scene.style.setProperty('--s',(tableau.offsetWidth/l).toFixed(4))};
+  mesurer();addEventListener('resize',mesurer);
+  // L'estampe du moment (jour ou nuit, écran large ou haut) est décodée d'avance, pour que le recul soit fluide.
+  const image=()=>{const i=new Image();i.src=getComputedStyle(document.getElementById('nette')).backgroundImage.slice(5,-2);return i.decode().catch(()=>{})};
+  let prete=image();addEventListener('reglages',()=>{prete=image()});
   [...etude.children].forEach((li,i,t)=>{li.style.setProperty('--i',i);li.style.setProperty('--n',t.length)});
   setTimeout(()=>scene.classList.add('invite'),1000); // la phrase ne paraît qu'après une seconde, et seulement sur le tableau
   let depuis=0; // heure du dernier changement : un double appui ne saute pas une étape
   const aller=(temps,lien)=>{
     scene.dataset.temps=temps;depuis=performance.now();
-    nav.inert=temps==='tableau';tableau.inert=temps!=='tableau';
+    nav.inert=temps==='tableau'||temps==='menu';tableau.inert=temps!=='tableau';chambre.inert=temps!=='menu';
     const part=temps==='module';
     if(!part){scene.classList.toggle('choix',temps==='choix');scene.classList.toggle('rond',temps==='cercle');etude.classList.toggle('ouvert',temps==='cercle')}
     for(const [bouton,suite] of [[agneau,choix],[ecritoire,etude]]){
       const oui=suite===choix?scene.classList.contains('choix'):suite.classList.contains('ouvert'),li=bouton.closest('li');
       li.classList.toggle('choisi',oui);bouton.setAttribute('aria-expanded',oui);suite.inert=!oui;
-      li.inert=part||!oui&&/choix|rond/.test(scene.className)}
-    rayon.closest('li').inert=/choix|rond/.test(scene.className);rayon.closest('li').classList.toggle('pris',lien===rayon);
+      li.inert=part||!oui}
+    rayon.closest('li').inert=true;
     for(const a of choix.children)a.classList.toggle('pris',a===lien);
     for(const li of places){const oui=li.contains(lien||null);li.classList.toggle('choisi',oui);li.inert=part&&!oui}};
   // Un pas en arrière ; rend l'élément qui doit recevoir le clavier.
   const reculer=()=>{
     const temps=scene.dataset.temps,garde=scene.classList;
     if(temps==='module'){aller(garde.contains('rond')?'cercle':garde.contains('choix')?'choix':'menu');return}
-    if(temps==='choix'||temps==='cercle'){const bouton=nav.querySelector('#menu .choisi button');aller('menu');return bouton}
+    if(temps==='choix'||temps==='cercle'){aller('menu');return temps==='choix'?zones.agneau:zones.ecritoire}
     if(temps==='menu'){aller('tableau');return tableau}};
-  tableau.addEventListener('click',e=>{e.stopPropagation();aller('menu');if(!e.detail)agneau.focus()});
-  // L'agneau propose ses deux pages, l'écritoire déplie le cercle des siennes ; un second clic revient au menu. Le rayon de livres est un simple lien.
-  for(const [bouton,temps,suite] of [[agneau,'choix',choix],[ecritoire,'cercle',etude]])
+  let entree=false;
+  tableau.addEventListener('click',async e=>{
+    e.stopPropagation();if(entree)return;entree=true;
+    await Promise.race([prete,new Promise(f=>setTimeout(f,1200))]);entree=false; // au pire, la chambre se peint en route
+    aller('menu');if(!e.detail)zones.agneau.focus()});
+  // Dans la chambre, l'agneau propose ses deux pages et l'écritoire déplie le cercle des siennes ; toucher l'icône venue au centre y ramène. La bibliothèque est un simple lien.
+  for(const [zone,bouton,temps,suite] of [[zones.agneau,agneau,'choix',choix],[zones.ecritoire,ecritoire,'cercle',etude]]){
+    zone.addEventListener('click',e=>{e.stopPropagation();aller(temps);if(!e.detail)suite.querySelector('a').focus()});
     bouton.addEventListener('click',e=>{
-      e.stopPropagation();if(scene.dataset.temps==='module')return;
-      if(scene.dataset.temps===temps){if(performance.now()-depuis>350)reculer();return}
-      aller(temps);if(!e.detail)suite.querySelector('a').focus()});
+      e.stopPropagation();
+      if(scene.dataset.temps===temps&&performance.now()-depuis>350)reculer()})}
+  zones.livres.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();e.stopPropagation();rayon.click()});
   // Un seul clic mène à la page : le lien est suivi tout de suite.
   nav.addEventListener('click',e=>{
     const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;
     if(scene.dataset.temps==='module'){e.preventDefault();return}
     aller('module',a)});
-  // Quand le curseur passe sur l'écritoire, la plume se lève de l'encrier, écrit quelques traits et y revient.
+  // Quand le curseur passe sur l'écritoire, une fois au centre, la plume se lève de l'encrier, écrit quelques traits et y revient.
   const plume=ecritoire.querySelector('.plume');let trait=null;
   ecritoire.addEventListener('pointerenter',e=>{
     if(e.pointerType==='touch'||trait||!/menu|cercle/.test(scene.dataset.temps)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -211,7 +270,7 @@ const accueil=(()=>{
   // Quand le curseur passe sur l'agneau, il pâlit et revient, sans bouger, comme au clic sur sa page.
   const laine=agneau.querySelector('svg');let pouls=null;
   agneau.addEventListener('pointerenter',e=>{
-    if(e.pointerType==='touch'||pouls||scene.dataset.temps!=='menu')return;
+    if(e.pointerType==='touch'||pouls||scene.dataset.temps!=='choix')return;
     pouls=laine.animate([{opacity:1},{opacity:.35,offset:.4},{opacity:1}],{duration:900,easing:'ease-in-out'});
     pouls.finished.catch(()=>{}).finally(()=>{pouls=null})});
   // Quand le curseur passe sur l'abeille, elle bat des ailes comme sur sa page (tamponner, dans outils/latine/assembler.py), jusqu'au bout.
