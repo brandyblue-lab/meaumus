@@ -1,5 +1,6 @@
 // Les ebooks chargés par le lecteur : lus dans le navigateur, gardés sur l'appareil (IndexedDB), jamais envoyés.
 // Servent la bibliothèque (le codex « + » et l'étalage), leur lecteur (ebook/) et le tirage au hasard (hasard/modules.js).
+// EPUB est lu ici ; MOBI, AZW3 et KFX par kindle.js, chargé seulement s'il en faut. Les deux rendent une même « source », dont monter() fait le livre.
 //   ebooks.lire(fichier)      → livre : {id, titre, auteur, nom, langue, date, table, parties, cibles, images}, sans rien garder
 //     nom      le nom de famille, pour la couverture
 //     table    le sommaire : [{nom, niveau, k}], k = rang de la partie où mène l'entrée
@@ -11,6 +12,7 @@
 //   ebooks.ouvrir(id), ebooks.images(id, rangs), ebooks.retirer(id)
 // Une erreur à montrer au lecteur porte sa phrase dans « pourLire ».
 const ebooks=(()=>{
+  const ICI=document.currentScript?.src;
   const refus=phrase=>Object.assign(Error(phrase),{pourLire:phrase});
   const net=t=>(t??'').replace(/[\s\u00a0\u202f]+/g,' ').trim();
   const sur=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -18,11 +20,8 @@ const ebooks=(()=>{
   const nu=h=>h.replace(/<br>/g,' ').replace(/<[^>]*>/g,'').replace(/&(amp|lt|gt|quot);/g,(_,e)=>({amp:'&',lt:'<',gt:'>',quot:'"'})[e]);
 
   // --- Le zip ---
-  const dezipper=async fichier=>{
-    const o=new Uint8Array(await fichier.arrayBuffer()),v=new DataView(o.buffer),lettres=new TextDecoder(),pas=refus('Ce fichier n’est pas un EPUB lisible.');
-    const signe=lettres.decode(o.subarray(0,80));
-    if(signe.startsWith('%PDF'))throw refus('C’est un PDF : la bibliothèque ne lit que les livres au format EPUB.');
-    if(signe.includes('BOOKMOBI')||signe.startsWith('TPZ'))throw refus('C’est un livre Kindle : la bibliothèque ne lit que le format EPUB.');
+  const dezipper=async o=>{
+    const v=new DataView(o.buffer),lettres=new TextDecoder(),pas=refus('Ce fichier n’est pas un livre lisible.');
     let f=o.length-22;const limite=Math.max(0,f-65600);
     while(f>=limite&&v.getUint32(f,true)!==0x06054b50)f--;
     if(f<limite)throw pas;
@@ -43,7 +42,7 @@ const ebooks=(()=>{
       const b=await octets(nom),debut=lettres.decode(b.subarray(0,200));
       const jeu=b[0]===255&&b[1]===254?'utf-16le':b[0]===254&&b[1]===255?'utf-16be':/encoding=["']([\w-]+)/.exec(debut)?.[1]||'utf-8';
       try{return new TextDecoder(jeu).decode(b)}catch{return lettres.decode(b)}};
-    return{a:nom=>entrees.has(nom),octets,texte}};
+    return{noms:[...entrees.keys()],a:nom=>entrees.has(nom),octets,texte}};
 
   const VIDES=/^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
   // Un XML mal formé est relu comme du HTML, qui ne connaît pas les balises fermées sur elles-mêmes : on les ferme pour lui.
@@ -202,20 +201,16 @@ const ebooks=(()=>{
   const PRENOMS=/^(Adrien|Alain|Albert|Alexandre|Alfred|André|Andrée|Anne|Annie|Antoine|Arthur|Benjamin|Bernard|Blaise|Catherine|Charles|Christian|Claire|Claude|Colette|Daniel|Denis|Édouard|Elena|Émile|Emmanuel|Éric|Ernest|Eugène|Fernand|Fiodor|Francis|Franck|François|Françoise|Franz|Frédéric|Friedrich|Gabriel|George|Georges|Gérard|Gilles|Guillaume|Gustave|Guy|Henri|Henry|Hélène|Honoré|Hubert|Jack|Jacques|James|Jane|Jean|Jean-\p{L}+|Jeanne|John|Jorge|Joseph|Jules|Julien|Karl|Laurent|Léon|Louis|Louis-\p{L}+|Louise|Lucien|Marc|Marcel|Marguerite|Maria|Marie|Martin|Maurice|Max|Michel|Milan|Nathalie|Nicolas|Olivier|Oscar|Pascal|Patrick|Paul|Philippe|Pierre|Pierre-\p{L}+|Raymond|René|Richard|Robert|Roger|Roland|Romain|Samuel|Sigmund|Simone|Stefan|Stéphane|Stephen|Sylvain|Sylvie|Théophile|Thomas|Umberto|Victor|Virginia|Virginie|Walter|William|Yves)$/iu;
   const famille=(t,range)=>net(/,/.test(range)?range.split(',')[0]:/,/.test(t)?t.split(',')[0]:t.split(' ').length===2&&PRENOMS.test(t.split(' ')[1])&&!PRENOMS.test(t.split(' ')[0])?t.split(' ')[0]:PARTICULES.exec(t)?.[1]??t);
   const empreinte=t=>{let a=0x811c9dc5,b=0x9e3779b9;for(const c of t){a=Math.imul(a^c.codePointAt(0),0x01000193);b=Math.imul(b^c.codePointAt(0),0x85ebca6b)+a|0}return(a>>>0).toString(36)+(b>>>0).toString(36)};
-  const lire=async fichier=>{
-    if(!('DecompressionStream' in self))throw refus('Ce navigateur est trop ancien pour lire un EPUB.');
-    const z=await dezipper(fichier);
-    if(!z.a('META-INF/container.xml'))throw refus('Ce fichier n’est pas un EPUB lisible.');
+  const lireEpub=async(z,fichier)=>{
+    if(!z.a('META-INF/container.xml'))throw refus('Ce fichier n’est pas un livre lisible.');
     // Seules les polices peuvent être brouillées sans que le livre soit verrouillé.
     if(z.a('META-INF/encryption.xml')&&tous(lireXml(await z.texte('META-INF/encryption.xml')),'EncryptedData').some(e=>!/idpf\.org\/2008\/embedding|adobe\.com\/pdf\/enc/.test(tous(e,'EncryptionMethod')[0]?.getAttribute('Algorithm')??'')))
       throw refus('Ce livre est protégé par un verrou numérique : seule l’application du libraire peut l’ouvrir.');
     const opf=decoder(tous(lireXml(await z.texte('META-INF/container.xml')),'rootfile')[0]?.getAttribute('full-path')??''),paquet=lireXml(await z.texte(opf));
     const attribut=(e,nom)=>[...e.attributes].find(a=>a.name.split(':').pop()===nom)?.value??'';
     const metas=tous(paquet,'meta'),precise=(e,p)=>attribut(e,p)||net(metas.find(m=>m.getAttribute('refines')==='#'+e.id&&e.id&&m.getAttribute('property')===p)?.textContent);
-    const titre=net(tous(paquet,'title')[0]?.textContent)||fichier.name.replace(/\.epub$/i,'');
+    const titre=net(tous(paquet,'title')[0]?.textContent);
     const createurs=tous(paquet,'creator').filter(e=>net(e.textContent)),auteurs=createurs.filter(e=>/^(aut)?$/.test(precise(e,'role')));
-    const signataires=(auteurs.length?auteurs:createurs),auteur=[...new Set(signataires.map(e=>net(e.textContent)))].join(', ');
-    const nom=signataires[0]?famille(net(signataires[0].textContent),precise(signataires[0],'file-as')):'';
     const langue=/^[a-z]{2,3}(-\w+)*$/i.exec(net(tous(paquet,'language')[0]?.textContent))?.[0]??'';
     const pieces=new Map(tous(paquet,'item').map(e=>[e.getAttribute('id'),{place:chemin(opf,e.getAttribute('href')??'')?.[0],type:e.getAttribute('media-type')??'',plus:e.getAttribute('properties')??''}]));
     const types=new Map([...pieces.values()].map(p=>[p.place,p.type]));
@@ -229,29 +224,54 @@ const ebooks=(()=>{
       tables.push(tous(zone,'a').filter(a=>a.getAttribute('href')).map(a=>({nom:net(a.textContent),niveau:Math.max(0,profondeur(a,/^ol$/i)-1),lieu:adresse(nav.place,a.getAttribute('href'))})))}catch{}
     const table=tables.sort((a,b)=>b.length-a.length)[0];
 
-    const images=[],rangs=new Map(),IMAGES=/^image\/(jpe?g|png|gif|webp|avif)$/;
-    const etat={blocs:[],ids:new Map(),liens:[],image(l){
-      if(!z.a(l)||!IMAGES.test(types.get(l)??''))return null;
-      if(!rangs.has(l))rangs.set(l,images.push(l)-1);return rangs.get(l)}};
-    const departs=new Map(),feuilles=new Map();
-    for(const f of dos){
-      if(departs.has(f))continue;departs.set(f,etat.blocs.length);
-      const d=lireXml(await z.texte(f),'application/xhtml+xml'),corps=tous(d,'body')[0];if(!corps)continue;
-      const css=[];
-      for(const e of [...tous(d,'link'),...tous(d,'style')]){
+    const feuilles=new Map(),pages=[...new Set(dos)].map(f=>({nom:f,async ouvrir(){
+      const doc=lireXml(await z.texte(f),'application/xhtml+xml'),css=[];
+      for(const e of [...tous(doc,'link'),...tous(doc,'style')]){
         if(e.localName==='style'){css.push(...regles(e.textContent));continue}
         const l=/stylesheet/i.test(e.getAttribute('rel')??'')&&chemin(f,e.getAttribute('href')??'')?.[0];
         if(l&&z.a(l)){if(!feuilles.has(l))feuilles.set(l,regles(await z.texte(l)));css.push(...feuilles.get(l))}}
-      convertir(corps,f,styler(d,css),etat)}
-    if(!etat.blocs.length)throw refus('Je n’ai trouvé aucun texte dans ce livre.');
+      return{doc,css}}}));
+    return{titre,auteurs:(auteurs.length?auteurs:createurs).map(e=>[net(e.textContent),precise(e,'file-as')]),langue,cle:net(tous(paquet,'identifier')[0]?.textContent),pages,table,
+      image:async l=>z.a(l)?{type:types.get(l)??'',octets:await z.octets(l).catch(()=>new Uint8Array())}:null}};
+
+  // D'une source à un livre. Les images sont notées au passage, et prises ensuite, une par une.
+  const monter=async(s,fichier)=>{
+    const titre=s.titre||fichier.name.replace(/\.\w+$/,''),auteur=[...new Set(s.auteurs.map(a=>a[0]))].join(', '),nom=s.auteurs.length?famille(...s.auteurs[0]):'';
+    const langue=/^[a-z]{2,3}(-\w+)*$/i.exec(s.langue)?.[0]??'';
+    const images=[],rangs=new Map(),IMAGES=/^image\/(jpe?g|png|gif|webp|avif)$/;
+    const etat={blocs:[],ids:new Map(),liens:[],image(l){if(!rangs.has(l))rangs.set(l,images.push(l)-1);return rangs.get(l)}};
+    const departs=new Map();
+    for(const p of s.pages){
+      departs.set(p.nom,etat.blocs.length);
+      const {doc,css}=await p.ouvrir(),corps=tous(doc,'body')[0];
+      if(corps)convertir(corps,p.nom,styler(doc,css),etat)}
+    // Une image absente, ou d'une forme que les navigateurs ne montrent pas, est ôtée du texte.
+    for(const [i,l] of images.entries()){const x=await s.image(l);images[i]=null;
+      if(x&&IMAGES.test(x.type)&&x.octets.length){const [L,H]=mesurer(x.octets);images[i]={type:x.type,octets:x.octets.buffer,l:L,h:H}}}
+    const sansImage=/<img data-i="(\d+)"[^>]*>/g;
+    etat.blocs=etat.blocs.map(b=>b.replace(sansImage,(m,i)=>images[i]?images[i].l?m.replace(/^<img data-i="\d+"/,`$& width="${images[i].l}" height="${images[i].h}"`):m:''));
+    if(!etat.blocs.some(b=>b.includes('<img')||net(nu(b))))throw refus('Je n’ai trouvé aucun texte dans ce livre.');
     // Un blanc avant un paragraphe ne compte que s'il est rare : beaucoup de livres en mettent partout.
     const marge=/^<p class="([^"]* )?marge"/,rare=etat.blocs.filter(b=>marge.test(b)).length<etat.blocs.length/5;
     // De même pour les lignes vides : entre tous les paragraphes, elles ne séparent rien.
     if(etat.blocs.filter(b=>/^<p class="[^"]*espace"/.test(b)).length>etat.blocs.length*.45)etat.blocs=etat.blocs.map(b=>b.replace(/^(<p class="[^"]*?) ?espace"/,'$1"').replace(/^<p class=""/,'<p'));
     etat.blocs=etat.blocs.map(b=>marge.test(b)?b.replace(/ ?marge"/,m=>rare?m.replace('marge','espace'):'"').replace(' class=""',''):b);
-    for(const [i,l] of images.entries()){const octets=await z.octets(l).catch(()=>new Uint8Array()),[L,H]=mesurer(octets);images[i]={type:types.get(l),octets:octets.buffer,l:L,h:H}}
-    etat.blocs=etat.blocs.map(b=>b.replace(/<img data-i="(\d+)"/g,(m,i)=>images[i].l?`${m} width="${images[i].l}" height="${images[i].h}"`:m));
-    return{id:empreinte(titre+'|'+auteur+'|'+net(tous(paquet,'identifier')[0]?.textContent)),titre,auteur,nom,langue,date:Date.now(),...decouper(etat,departs,table),images}};
+    return{id:empreinte(titre+'|'+auteur+'|'+s.cle),titre,auteur,nom,langue,date:Date.now(),...decouper(etat,departs,s.table),images}};
+
+  let outilsKindle=null;
+  const chargerKindle=()=>outilsKindle??=new Promise((oui,non)=>{
+    const e=document.createElement('script');e.src=new URL('kindle.js?v=1',ICI);
+    e.onload=()=>oui(kindle);e.onerror=()=>{outilsKindle=null;e.remove();non(refus('La lecture des livres Kindle n’a pas pu être chargée. Vérifiez la connexion.'))};document.head.append(e)});
+  const lire=async fichier=>{
+    if(!('DecompressionStream' in self))throw refus('Ce navigateur est trop ancien pour lire un ebook.');
+    const o=new Uint8Array(await fichier.arrayBuffer()),signe=String.fromCharCode(...o.subarray(0,80));
+    if(signe.startsWith('%PDF'))throw refus('C’est un PDF : la bibliothèque lit les EPUB, MOBI, AZW3 et KFX.');
+    if(signe.startsWith('TPZ'))throw refus('Ce livre Kindle est d’un format ancien (Topaz), que la bibliothèque ne lit pas.');
+    const z=signe.startsWith('PK')?await dezipper(o):null;
+    if(z&&(z.a('META-INF/container.xml')||!z.noms.length))return monter(await lireEpub(z,fichier),fichier);
+    const s=await (await chargerKindle())(o,{refus,net,sur,tous,lireXml,regles,dezipper});
+    if(!s)throw refus('Ce fichier n’est pas un livre lisible : la bibliothèque lit les EPUB, MOBI, AZW3 et KFX.');
+    return monter(s,fichier)};
 
   // --- L'appareil ---
   // Trois rangements : les fiches de l'étalage, le texte des livres, et les images une à une, pour ne sortir que ce que l'on montre.
