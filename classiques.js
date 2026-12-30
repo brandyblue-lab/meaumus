@@ -1,19 +1,22 @@
-// Les auteurs classiques (Molière, Bossuet, Boileau, Sévigné, Rousseau, Voltaire, Lamartine, Chateaubriand) : code commun à leurs pages, à la bibliothèque et au tirage commun.
+// Les auteurs classiques (de Sophocle à Bergson, liste dans bibliotheque/assembler.py) : code commun à leurs pages, à la bibliothèque et au tirage commun.
 // Source : outils/classiques/classiques.js. S'il change, augmenter ?v= dans page.modele.html, bibliotheque/assembler.py et hasard/index.html.
 // Le texte : <auteur>/<œuvre>-<chapitre>.json, une liste de [genre, html]. Genres :
 // p prose, v vers (un par ligne, « \t » par retrait), w vers qui suivent les précédents sans blanc, h titre, n personnage, d didascalie, c ligne centrée.
+// Un appel de note est <sup data-n="3">3</sup> ; la note elle-même est à la fin du chapitre, sous le titre « Notes », et commence par le même.
+// Une œuvre : [titre, page de Wikisource ou '', [[chapitre, passages à tirer], …], groupe (facultatif)].
 const classiques={
   html:([g,t])=>g==='h'?`<h2>${t}</h2>`:g==='v'||g==='w'?`<p class="vers${g==='w'?' suite':''}">${t.split('\n').map(l=>{const r=l.match(/^\t*/)[0].length;return`<span${r?` style="--r:${r}"`:''}>${l.slice(r)}</span>`}).join('')}</p>`
     :`<p${{n:' class="nom"',d:' class="jeu"',c:' class="centre"'}[g]||''}>${t}</p>`,
-  nu:t=>t.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&amp;/g,'&'),
+  sansNotes:t=>t.replace(/<sup data-n[^>]*>[^<]*<\/sup>/g,''),
+  nu:t=>classiques.sansNotes(t).replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&amp;/g,'&'),
   // Où un passage peut commencer : une réplique, avec son personnage ; ailleurs, une strophe ou un paragraphe assez long. Jamais dans la liste des personnages.
   departs(l){
     const r=[];let liste=false;
     l.forEach(([g,t],i)=>{const n=this.nu(t).trim();
-      if(/^(personnages|acteurs)\b/i.test(n))liste=true;else if(g==='h')liste=false;
+      if(/^(personnages|acteurs)\b/i.test(n)||g==='h'&&n==='Notes')liste=true;else if(g==='h')liste=false;
       if(liste)return;
       const avant=l[i-1]?.[0],apres=l[i+1]?.[0];
-      if(g==='n'?'pvd'.includes(apres||'-'):'pvw'.includes(g)&&!'nd'.includes(avant||'-')&&n.length>=90&&/^[«“—–\s(]*[A-ZÀ-ÝŒÆ]/.test(n))r.push(i)});
+      if(g==='n'?'pvd'.includes(apres||'-'):'pvw'.includes(g)&&!'nd'.includes(avant||'-')&&n.length>=90&&/^(\d+\. ?)?[«“—–\s(]*[A-ZÀ-ÝŒÆ]/.test(n))r.push(i)});
     return r},
   // La fin d'un passage commencé en i : assez de texte, sans s'arrêter sur un nom de personnage ni passer un titre.
   fin(l,i,assez=300){
@@ -34,7 +37,7 @@ const classiques={
     while(j<l.length&&blocs.length<30&&(j===i||l[j][0]!=='h')){
       const f=classiques.fin(l,j,blocs.length?420:300);let qui=[];
       for(const [g,t] of l.slice(j,f)){
-        const net=t.replace(/<\/?small>/g,'').replace(/<br>/g,' ');
+        const net=classiques.sansNotes(t).replace(/<\/?small>/g,'').replace(/<br>/g,' ');
         if(g==='n'||g==='d')qui.push(`<i>${net.replace(/<\/?i>/g,'')}</i>`);
         else if(g==='v'||g==='w'){blocs.push({t:[...qui,...net.split('\n').map(x=>x.trim())],forme:'vers'});qui=[]}
         else{blocs.push({t:[...qui,net]});qui=[]}}
@@ -66,7 +69,7 @@ const piocher=async()=>{
 // Le prochain passage est tiré et chargé d'avance : le clic répond aussitôt.
 let prochain=piocher();prochain.catch(()=>{});
 const nommer=([o,c])=>[OEUVRES[o][0],OEUVRES[o][2][c][0]].filter(Boolean).join(', ');
-const poser=l=>{const d=document.createElement('div');d.innerHTML=l.map(html).join('');return[...d.children]};
+const poser=(l,notes)=>{const d=document.createElement('div');d.innerHTML=l.map(html).join('');for(const s of d.querySelectorAll('sup[data-n]'))notes?(s.tabIndex=0,s.setAttribute('role','button'),s.setAttribute('aria-label','Note '+s.dataset.n)):s.remove();return[...d.children]};
 const quitterAccueil=()=>{
   const m=[document.querySelector('h1'),$('tirer')],a=$('aide'),ra=a.getBoundingClientRect(),avant=m.map(e=>e.getBoundingClientRect());
   Object.assign(a.style,{position:'fixed',margin:0,left:ra.left+'px',top:ra.top+'px',width:ra.width+'px',opacity:0});
@@ -125,9 +128,12 @@ const montrer=(titre,sous,retour,contenu)=>{
   if(lecteur.open){page.focus({preventScroll:true});
     jouer(lit?$('chapitre'):choix,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],380)}};
 const lesOeuvres=()=>{demande++;
-  const contenu=[grille('livres',OEUVRES.map(([t],o)=>bouton(t,()=>pleine.reprendre(o)||lesChapitres(o),o===lieu.o)))];
+  const contenu=[];let groupe=null; // les œuvres complètes sont rangées par groupes, chacun sous son titre
+  OEUVRES.forEach(([t,,,g],o)=>{
+    if(!contenu.length||g!==groupe){if(g)contenu.push(el('h2',g));contenu.push(grille('livres',[]));groupe=g}
+    contenu.at(-1).append(bouton(t,()=>pleine.reprendre(o)||lesChapitres(o),o===lieu.o))});
   const n=el('p',note);n.className='note';contenu.push(n);
-  if(actuel)contenu.unshift(el('h2','Le passage tiré, dans son œuvre'),grille('livres seul',[bouton(nommer(actuel),()=>lire(actuel[0],actuel[1],actuel))]),el('h2','Les œuvres'));
+  if(actuel)contenu.unshift(el('h2','Le passage tiré, dans son œuvre'),grille('livres seul',[bouton(nommer(actuel),()=>lire(actuel[0],actuel[1],actuel))]),...OEUVRES[0][3]?[]:[el('h2','Les œuvres')]);
   montrer(nom,'Choisissez une œuvre',null,contenu)};
 const lesChapitres=o=>{demande++;
   const [t,,l]=OEUVRES[o];
@@ -140,15 +146,22 @@ const lire=async(o,c,tire)=>{
   catch{if(moi===demande){const p=el('p','Le texte n’a pas pu être chargé. Choisissez de nouveau.');p.setAttribute('role','status');montrer(nom,'',['Toutes les œuvres',lesOeuvres],[p])}return}
   if(moi!==demande)return;
   lieu={o,c};
-  const blocs=poser(l);
+  const blocs=poser(l,true);
   if(tire)for(const b of blocs.slice(tire[2],tire[3]))for(const x of b.classList.contains('vers')?b.children:[b]){const m=document.createElement('mark');m.append(...x.childNodes);x.append(m)}
   const s=el('p','Texte : ');s.className='source';const a=el('a','Wikisource');a.href='https://fr.wikisource.org/wiki/'+encodeURIComponent(source.replace(/ /g,'_')).replace(/%2F/g,'/');a.target='_blank';a.rel='noopener';s.append(a,', CC BY-SA');
-  $('chapitre').replaceChildren(...blocs,s);
+  $('chapitre').replaceChildren(...blocs,...source?[s]:[]);
   const v=[];
   if(c)v.push(bouton('← '+chapitres[c-1][0],()=>lire(o,c-1)));else if(o)v.push(bouton('← '+OEUVRES[o-1][0],()=>lire(o-1,OEUVRES[o-1][2].length-1)));
   if(c<chapitres.length-1)v.push(bouton(chapitres[c+1][0]+' →',()=>lire(o,c+1)));else if(o<OEUVRES.length-1)v.push(bouton(OEUVRES[o+1][0]+' →',()=>lire(o+1,0)));
   $('voisins').replaceChildren(...v);
   montrer(t,chapitres[c][0]||nom,chapitres.length>1?['Les chapitres',()=>lesChapitres(o)]:['Toutes les œuvres',lesOeuvres])};
+// Un appel de note mène à sa note, et le numéro de la note ramène à l'appel.
+const suivreNote=e=>{const s=e.target.closest?.('sup[data-n]');if(!s||e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
+  e.preventDefault();e.stopPropagation();
+  const deux=$('chapitre').querySelectorAll(`sup[data-n="${s.dataset.n}"]`),autre=deux[0]===s?deux[1]:deux[0];if(!autre)return;
+  autre.scrollIntoView({block:'center'});
+  autre.closest('p')?.animate([{backgroundColor:'rgb(var(--trait)/.2)'},{backgroundColor:'transparent'}],{duration:1600,easing:'ease-out'})};
+for(const t of['click','keydown'])$('chapitre').addEventListener(t,suivreNote);
 $('remonter').addEventListener('click',()=>remonter?.());
 // {debut: rang} : le dé de la bibliothèque a tiré cette œuvre, qui s'ouvre à sa première page.
 pleine.brancher({codex:cle,ou:()=>lieu.c>=0?[lieu.o,lieu.c]:null,aller:lire,
