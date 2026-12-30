@@ -131,6 +131,9 @@ const MODULES=(()=>{
     if(suite.length)blocs.push({t:suite});
     return{source:['Platon',`<i>${oeuvre}</i>${livre?', '+livre:''}${page?', '+page:''}`,contexte,'traduction de Victor Cousin'].join(' · '),blocs}}},
 
+  // Les huit auteurs classiques : tout est dans ../classiques.js, qui lit <auteur>/oeuvres.json et le chapitre tiré.
+  ...[['moliere','Molière'],['sevigne','Madame de Sévigné'],['bossuet','Bossuet'],['boileau','Boileau'],['voltaire','Voltaire'],['rousseau','Rousseau'],['chateaubriand','Chateaubriand'],['lamartine','Lamartine']].map(([c,n])=>classiques.module(c,n)),
+
   // Les ebooks chargés par le codex « + » de la bibliothèque, gardés sur l'appareil : ensemble, ils comptent pour une page.
   {nom:'vos livres',adresse:'../e-/',async tirer(){
     const fiches=await ebooks.fiches();if(!fiches.length)throw Error('aucun livre');
