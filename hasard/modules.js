@@ -87,6 +87,11 @@ const MODULES=(()=>{
       if(genre===0&&l.length)l.push(l.pop()+' '+x);else l.push(genre===2?`<i>${x}</i>`:x);return l},[])})).slice(hasard(debuts.length));
     if(titre)passages[0].titre=titre;
     return{source:`Horace, ${LIVRES[n][0]}${LIVRES[n][1]>1?' '+romain(numero):''} · traduction de Leconte de Lisle`,blocs:passages}}},
+  {nom:'Joubert',adresse:'../joubert/',async tirer(){
+    // lettres.json : [[période, titre, à qui, [alinéas]], …]. Les lettres ont toutes la même chance.
+    const l=await lire('../joubert/lettres.json'),[,titre,qui,alineas]=l[piocher('joubert',l.length)],blocs=alineas.map(t=>({t:t.replace(/\{/g,'<i>').replace(/\}/g,'</i>')}));
+    let tete=1,n=alineas[0].length;while(tete<blocs.length&&n<300)n+=alineas[tete++].length;
+    return{source:`Général Joubert, <i>Lettres</i> · ${titre}${qui?' · '+qui[0].toLowerCase()+qui.slice(1):''}`,tete,blocs}}},
   {nom:'Valéry',adresse:'../valery/',async tirer(){
     // Même tirage que sur sa page : l'œuvre d'abord, puis un de ses passages. Les signes en tête de bloc sont expliqués dans outils/valery/lire.py.
     const {oeuvres}=await lire('../valery/oeuvres.json'),parties=oeuvres.map(o=>o[3].flatMap(([groupe,l])=>l.map(p=>({groupe,p})))),nombres=parties.map(l=>l.reduce((s,x)=>s+x.p[1],0));
