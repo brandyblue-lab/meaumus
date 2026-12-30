@@ -61,6 +61,7 @@ sup{font-size:.62em;line-height:0}
 <script src="../ebook/epub.js?v=1"></script>
 <script src="../classiques.js?v=1"></script>
 <script src="modules.js"></script>
+<script src="repertoire.js"></script>
 </head>
 <body>
 <div class="haut" aria-hidden="true"></div>
@@ -84,13 +85,20 @@ sup{font-size:.62em;line-height:0}
 <script>
 {
 // Les pages et la façon d'y tirer un fragment sont dans modules.js ; ici, seulement le tirage entre elles et l'affichage.
-// Il n'y a pas d'écran d'ouverture : on arrive par un clic sur le dé de l'accueil, et ce clic est déjà un tirage.
+// Il n'y a pas d'écran d'ouverture : on arrive par un clic sur le dé de la bibliothèque ou de la chambre, et ce clic est déjà un tirage.
 const $=i=>document.getElementById(i),hasard=n=>Math.floor(Math.random()*n);
 const calme=matchMedia('(prefers-reduced-motion: reduce)');
 let actuel=null,occupe=false,dernier=null;
+// Depuis la bibliothèque, le tirage ne puise que dans les codex ; depuis le dé de la chambre du graveur (accueil), dans tout le site, et l'on revient à la chambre.
+const tout=!/\/bibliotheque\//.test(document.referrer);
+let pages=MODULES;
+if(tout){for(const a of document.querySelectorAll('.menu,h1 a'))a.href='../';document.querySelector('.menu').ariaLabel='Retour à la chambre'}
+// littre.js, chargé en différé, doit être là pour lire les dictionnaires.
+const pret=tout&&new Promise(f=>document.readyState==='loading'?addEventListener('DOMContentLoaded',f,{once:true}):f()).then(()=>{pages=[...MODULES,...repertoire()]});
 // Toutes les pages ont la même chance, sauf celle qui vient de sortir. Si l'une ne peut pas être lue, on en prend une autre.
 const preparer=async()=>{
-  let reste=MODULES.filter(m=>m!==dernier),erreur;
+  await pret;
+  let reste=pages.filter(m=>m!==dernier),erreur;
   while(reste.length){
     const m=reste[hasard(reste.length)];
     try{const f=await m.tirer();dernier=m;return{m,...f}}catch(e){erreur=e;reste=reste.filter(x=>x!==m)}}
@@ -132,7 +140,7 @@ const tirer=async()=>{
   actuel={...f,lus:Math.min(f.tete||1,f.blocs.length)};
   $('source').replaceChildren(composer(f.source));
   $('texte').replaceChildren(...f.blocs.slice(0,actuel.lus).map(bloc));
-  $('page').href='../bibliotheque/?livre='+f.m.adresse.slice(3,-1); // le codex s'ouvre sur l'étalage
+  $('page').href=f.m.page?f.m.adresse:'../bibliotheque/?livre='+f.m.adresse.slice(3,-1); // le codex s'ouvre sur l'étalage
   $('page').textContent='Ouvrir '+f.m.nom;
   actualiser();
   zone.hidden=false;zone.style.opacity='';if(scrollY)scrollTo(0,0);

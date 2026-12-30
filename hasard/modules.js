@@ -1,5 +1,5 @@
 // Les pages qui entrent dans le tirage au hasard (hasard/index.html). Chacune a la même chance d'être tirée, quelle que soit sa longueur.
-// Seules y entrent les pages rangées sous le dé de l'accueil. Celles de l'étude (Hellenes, Imperatores, Auf Deutsch, Latine) n'y sont pas, à la demande de Meaume.
+// Ici, les codex de la bibliothèque. Le reste du site (l'étude, les dictionnaires, les Xeets) est dans repertoire.js : seul le dé de la chambre du graveur, à l'accueil, y puise.
 //
 // POUR INSCRIRE UNE PAGE : une entrée de plus dans MODULES, et rien d'autre à toucher.
 //   nom      ce que dit le lien, « Ouvrir … »
