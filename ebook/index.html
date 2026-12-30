@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Votre ebook</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eee4d2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="../icone.svg?v=2" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<script src="../reglages.js?v=2"></script>
+<link rel="stylesheet" href="../polices/choix.css?v=3">
+<link rel="preload" href="../polices/pleiade-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../polices/pleiade-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../couleurs.css?v=2">
+<link rel="stylesheet" href="../codex.css?v=4">
+<style>
+/* Le lecteur des ebooks chargés par le codex « + », ouvert par la bibliothèque (../bibliotheque/) à l'adresse ?identifiant ; seule, cette page y renvoie. */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--police)}
+:focus{outline:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+[hidden]{display:none!important}
+sup,sub{font-size:.68em;line-height:0}
+#lecteur-titre{overflow:hidden;overflow-wrap:break-word}#lecteur-titre b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#lecteur-titre span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+#choix .livres{display:grid;margin:0 -10px}
+#choix .livres button{min-height:44px;padding:6px 10px 6px calc(10px + 1.1em*var(--niveau,0));font-size:20px;line-height:1.25;text-align:left;overflow-wrap:break-word}
+#choix .livres .sous{font-size:18px;color:var(--soft)}
+#choix .note{margin:30px 0 0;padding-top:14px;border-top:1px solid rgb(var(--trait)/.25);font-size:16px;line-height:1.4;font-style:italic;color:var(--soft)}
+#choix .retrait{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:6px -10px 0;font-size:17px;color:var(--soft)}
+#choix .retrait p{margin:0 0 0 10px;font-style:italic}
+#choix .retrait button{min-height:44px;padding:4px 10px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:rgb(var(--trait)/.5)}
+#choix .attente{margin:18vh 0 0;text-align:center;font-style:italic;color:var(--soft)}
+#chapitre :is(p,h2,h3)+p.espace{margin-top:1.3em}
+#chapitre p+p{margin-top:.5em}
+#chapitre p.etoile{margin:1.1em 0;text-align:center}
+#chapitre h2,#chapitre h3{margin:1.6em 0 .9em;font-weight:400;font-size:1.2em;line-height:1.3;text-align:center;text-wrap:balance;-webkit-hyphens:manual;hyphens:manual}
+#chapitre h3{font-size:1.05em;font-style:italic;color:var(--soft)}
+#chapitre :is(h2,h3)+:is(h2,h3){margin-top:-.3em}
+#chapitre>:first-child{margin-top:0}
+#chapitre .centre,#chapitre .image{text-align:center}#chapitre .droite{text-align:right}
+#chapitre .vers{text-align:left}#chapitre .vers.centre{text-align:center}
+#chapitre :is(.centre,.droite,.image,.vers){text-indent:0;-webkit-hyphens:manual;hyphens:manual}
+#chapitre .citation{margin-left:1.4em}
+#chapitre .pc{font-variant-caps:small-caps}#chapitre .droit{font-style:normal}
+#chapitre b{font-weight:700}
+#chapitre img{max-width:100%;height:auto;vertical-align:middle;border-radius:2px}
+#chapitre .image img{display:inline-block;max-height:78vh;width:auto}
+#chapitre :not(.image)>img{max-height:1.6em;width:auto}
+#chapitre a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgb(var(--trait)/.6);-webkit-tap-highlight-color:rgb(var(--trait)/.2)}
+#chapitre sup a{padding:.5em .35em;margin:0 -.2em;text-decoration:none}
+#voisins{display:flex;justify-content:space-between;gap:16px;max-width:calc(34em + 20px);margin:30px auto 0;padding-top:12px;border-top:1px solid rgb(var(--trait)/.25)}
+#voisins button{min-height:44px;padding:4px 10px;margin:0 -10px;font-size:17px;line-height:1.3;font-style:italic;color:var(--soft);text-align:left;overflow-wrap:break-word}
+#voisins button:last-child{margin-left:auto;text-align:right}
+</style>
+<script src="epub.js?v=1"></script>
+<script src="../molette.js?v=11"></script>
+<script src="../littre.js?v=3" defer></script>
+<script src="../codex.js?v=4"></script>
+<script>if(!loge)location.replace('../bibliotheque/?livre=e-'+location.search.slice(1))</script>
+</head>
+<body>
+<button id="codex" type="button" hidden></button>
+<dialog id="lecteur" tabindex="-1" aria-labelledby="lecteur-titre">
+<header><button id="remonter" type="button" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21.5 12H3M9.5 5.2Q7 10 2.6 12Q7 14 9.5 18.8"/></svg></button>
+<p id="lecteur-titre"></p>
+<button id="refermer" type="button" aria-label="Refermer le codex"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button></header>
+<div id="page" tabindex="-1">
+<div id="choix"></div>
+<div id="chapitre" hidden></div>
+<nav id="voisins" aria-label="Parties voisines" hidden></nav>
+</div>
+<div class="molette" data-cle="taille-lecteur" data-texte="#chapitre p" data-defile="#page"></div>
+</dialog>
+<script>
+{
+// Le livre vient de l'appareil (epub.js), déjà réduit à des paragraphes sûrs ; il n'est jamais envoyé.
+// La place de lecture est gardée d'une visite à l'autre : {k: partie, b: rang du bloc en haut de la page, y: part de ce bloc déjà passée}.
+const $=i=>document.getElementById(i),hasard=n=>Math.floor(Math.random()*n);
+const calme=matchMedia('(prefers-reduced-motion: reduce)');
+const jouer=(e,etapes,duree)=>calme.matches?Promise.resolve():e.animate(etapes,{duration:duree,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'}).finished.catch(()=>{});
+const ID=location.search.slice(1),CLE='ebook-'+ID;
+const lecteur=$('lecteur'),page=$('page'),choix=$('choix'),chapitre=$('chapitre'),pleine=pleinePage(); // ../codex.js : ouvre et referme en pleine page
+let livre=null,ici=null; // ici : le rang de la partie montrée
+const chargement=ebooks.ouvrir(ID).then(l=>{if(!l)throw Error('absent');livre=l;
+  if(l.langue&&!/^fr/i.test(l.langue))chapitre.lang=l.langue;
+  pleine.brancher({tirer})});
+chargement.catch(()=>{});
+
+// --- La place ---
+let place=null,suivre=false,minuterie=0; // suivre : est-ce la lecture elle-même, et non un passage tiré au dé ou une note ?
+try{place=JSON.parse(localStorage.getItem(CLE))}catch{}
+const noter=()=>{
+  clearTimeout(minuterie);minuterie=0;
+  if(!suivre||!lecteur.open||chapitre.hidden||!page.clientHeight||lecteur.classList.contains('anime'))return;
+  const haut=page.getBoundingClientRect().top+20;
+  // Les blocs se suivent de haut en bas : on cherche par moitiés celui qui est en haut de la page.
+  const l=chapitre.children;let i=0,j=l.length-1;while(i<j){const m=i+j>>1;l[m].getBoundingClientRect().bottom>haut?j=m:i=m+1}
+  const r=l[i]?.getBoundingClientRect();if(!r)return;
+  place={k:ici,b:i,y:page.scrollTop<30?0:+Math.min(1,Math.max(0,(haut-r.top)/(r.height||1))).toFixed(3)};
+  try{localStorage.setItem(CLE,JSON.stringify(place))}catch{}};
+page.addEventListener('scroll',()=>{if(suivre)minuterie||=setTimeout(noter,400)},{passive:true});
+addEventListener('pagehide',noter);document.addEventListener('visibilitychange',()=>{if(document.hidden)noter()});
+const rejoindre=(b,y)=>{const e=chapitre.children[b];if(!e||!b&&!y){page.scrollTop=0;return}
+  const r=e.getBoundingClientRect();page.scrollTop+=r.top+r.height*y-page.getBoundingClientRect().top-20};
+
+// --- Ce que montre le lecteur ---
+let remonter=null,adresses=[];
+const el=(nom,texte,classe)=>{const e=document.createElement(nom);e.textContent=texte;if(classe)e.className=classe;return e};
+const bouton=(texte,faire,la)=>{const b=el('button',texte);b.type='button';
+  if(la){b.className='ici';b.setAttribute('aria-current','true')}
+  b.addEventListener('click',faire);return b};
+const grille=(classe,boutons)=>{const g=document.createElement('div');g.className=classe;g.append(...boutons);return g};
+// retour : [ce que dit la flèche, où elle mène] ; viser() règle le défilement.
+const montrer=(titre,sous,retour,contenu,viser)=>{
+  const lit=!contenu;
+  $('lecteur-titre').replaceChildren(el('b',titre),el('span',sous));
+  remonter=retour?.[1];$('remonter').hidden=!retour;if(retour)$('remonter').setAttribute('aria-label',retour[0]);
+  lecteur.classList.toggle('lit',lit);
+  choix.hidden=lit;chapitre.hidden=$('voisins').hidden=!lit;
+  if(contenu)choix.replaceChildren(...contenu);
+  page.scrollTop=0;viser?.();
+  if(lecteur.open){page.focus({preventScroll:true});
+    jouer(lit?chapitre:choix,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],380)}};
+const sommaire=()=>{
+  noter();suivre=false;
+  // L'entrée où l'on en est : la dernière qui précède la partie lue.
+  const lu=place?.k??-1,la=livre.table.findLastIndex(e=>e.k<=lu);
+  const liste=livre.table.map((e,i)=>{const b=bouton(e.nom,()=>i===la?reprendre():lire(e.k),i===la);
+    if(e.niveau){b.classList.add('sous');b.style.setProperty('--niveau',Math.min(4,e.niveau))}return b});
+  const retrait=document.createElement('div');retrait.className='retrait';
+  const proposer=()=>retrait.replaceChildren(bouton('Retirer ce livre de la bibliothèque',()=>{
+    retrait.replaceChildren(el('p','Le retirer, avec votre place de lecture ?'),bouton('Retirer',retirer),bouton('Garder',proposer));retrait.querySelector('button').focus({preventScroll:true})}));
+  proposer();
+  montrer(livre.titre,livre.auteur||'Sommaire',null,[grille('livres',liste),el('p','Ce livre est gardé sur votre appareil seulement. Il n’est ni envoyé, ni mis en ligne.','note'),retrait],()=>{
+    const r=choix.querySelector('.ici')?.getBoundingClientRect(),z=page.getBoundingClientRect();
+    if(r&&r.bottom>z.bottom-40)page.scrollTop=r.top-z.top-z.height*.4})};
+const retirer=async()=>{
+  try{await ebooks.retirer(ID)}catch{}
+  suivre=false;try{localStorage.removeItem(CLE)}catch{}
+  self.retire=true;pleine.fermer()}; // la bibliothèque ôte le codex de l'étalage quand il s'est refermé
+// Les images sortent de l'appareil quand on en a besoin, et leurs adresses sont rendues à la partie suivante.
+const illustrer=async()=>{
+  for(const a of adresses)URL.revokeObjectURL(a);adresses=[];
+  const l=[...chapitre.querySelectorAll('img')];if(!l.length)return;
+  const rangs=[...new Set(l.map(e=>+e.dataset.i))],k=ici,images=await ebooks.images(ID,rangs).catch(()=>[]);
+  if(k!==ici)return;
+  rangs.forEach((i,n)=>{const x=images[n];if(!x)return;
+    const a=URL.createObjectURL(new Blob([x.octets],{type:x.type}));adresses.push(a);
+    for(const e of l)if(+e.dataset.i===i)e.src=a})};
+// Une partie du livre. marque : [bloc, combien], le passage à surligner ; viser() règle le défilement ; retour : où mène la flèche, le sommaire si l'on ne dit rien.
+const lire=(k,{marque,viser,retour}={})=>{
+  noter();ici=k;suivre=!marque;
+  const p=livre.parties[k];
+  chapitre.innerHTML=p.blocs.join('');
+  // Avant de paraître, chaque image est tenue par une vide de même taille : le texte ne bouge plus quand elle arrive.
+  for(const e of chapitre.querySelectorAll('img[width]'))e.src=`data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='${e.getAttribute('width')}' height='${e.getAttribute('height')}'/>`;
+  for(const a of chapitre.querySelectorAll('a[data-l]'))if(!livre.cibles[a.dataset.l])a.replaceWith(...a.childNodes);
+  if(marque)for(let i=marque[0];i<marque[0]+marque[1];i++){const m=document.createElement('mark'),e=chapitre.children[i];if(!e)break;m.append(...e.childNodes);e.append(m)}
+  illustrer();
+  const voisins=[];
+  if(k)voisins.push(bouton('← '+livre.parties[k-1].nom,()=>lire(k-1)));
+  if(k<livre.parties.length-1)voisins.push(bouton(livre.parties[k+1].nom+' →',()=>lire(k+1)));
+  $('voisins').replaceChildren(...voisins);
+  montrer(livre.titre,p.sous&&(p.nom+p.sous).length<42?p.sous+' · '+p.nom:p.nom,retour??['Sommaire',sommaire],null,viser??(marque&&(()=>{
+    const r=chapitre.children[marque[0]].getBoundingClientRect(),z=page.getBoundingClientRect();page.scrollTop=r.top-z.top-z.height*.22})));
+  if(suivre)noter()};
+const reprendre=()=>{const {k,b,y}=place??{k:0,b:0,y:0};livre.parties[k]?lire(k,{viser:()=>rejoindre(b,y)}):sommaire()};
+const retourALaLecture=()=>place?['Revenir où j’en étais',reprendre]:undefined;
+$('remonter').addEventListener('click',()=>remonter?.());
+// Un appel de note, ou un renvoi : la flèche ramène ensuite à la lecture.
+chapitre.addEventListener('click',e=>{
+  const a=e.target.closest('a[data-l]');if(!a)return;e.preventDefault();
+  const [k,b]=livre.cibles[a.dataset.l];noter();
+  // Le renvoi de la note vers le texte ramène exactement où l'on était.
+  if(!suivre&&place?.k===k&&Math.abs(b-place.b)<25){reprendre();return}
+  lire(k,{marque:[b,1],retour:retourALaLecture()})});
+
+// --- Ouvrir ---
+// Le dé : un passage de quelques phrases ; une partie a d'autant plus de chances qu'elle est longue.
+const tirer=()=>{
+  tirer.poids??=livre.parties.map(p=>p.blocs.reduce((n,b)=>n+(b.startsWith('<p')?b.length:0),0));
+  for(let essai=0;essai<60;essai++){
+    let x=Math.random()*tirer.poids.reduce((a,b)=>a+b,0),k=0;while(k<tirer.poids.length-1&&(x-=tirer.poids[k])>=0)k++;
+    const l=livre.parties[k].blocs,b=hasard(l.length),t=i=>l[i]?.startsWith('<p')&&!/^<p class="[^"]*(etoile|image)/.test(l[i])?ebooks.nu(l[i]).length:0;
+    if(t(b)<(essai<40?90:1))continue;
+    let n=1,long=t(b);while(t(b+n)&&long+t(b+n)<=700)long+=t(b+n++);
+    lire(k,{marque:[b,n],retour:retourALaLecture()});return}
+  lire(0)};
+// Le début : la première partie qui soit vraiment du texte, passé la couverture et les mentions de l'éditeur.
+const commencer=()=>{const k=livre.parties.findIndex((p,i)=>p.nom!=='Premières pages'&&ebooks.nu(p.blocs.join('')).length>1500);lire(Math.max(0,k))};
+let commence=false; // true : le dé de la bibliothèque demande le début du livre
+const suite=()=>{if(commence)commencer();else if(place)reprendre();else sommaire();commence=false};
+const entrer=async()=>{
+  if(livre)return suite();
+  montrer('Votre ebook','',null,[el('p','Le livre s’ouvre…','attente')]);
+  try{await chargement;suite()}catch{montrer('Votre ebook','',null,[el('p','Ce livre n’est plus sur votre appareil. Chargez-le de nouveau avec le codex « + ».','attente')])}};
+pleine.brancher({oeuvre(){commence=true;return entrer()},depart(){noter()}});
+// Rouvert pendant la même visite, le codex est resté où on l'avait laissé.
+$('codex').addEventListener('click',async()=>{
+  const garde=livre&&lecteur.classList.contains('lit'),y=+page.dataset.y||0;
+  if(!livre)await Promise.race([chargement.catch(()=>{}),new Promise(f=>setTimeout(f,700))]);
+  if(!garde)entrer();
+  pleine.ouvrir(()=>{if(garde)page.scrollTop=y;else if(suivre&&place)rejoindre(place.b,place.y)})});
+}
+</script>
+</body>
+</html>

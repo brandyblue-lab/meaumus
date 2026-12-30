@@ -10,6 +10,7 @@
 //              t : du texte, où seules les balises <i> et <sup> comptent ; un tableau de vers si forme est 'vers', ou de paragraphes
 //              forme : 'vers', 'phrase' (grande), 'traduction' ; rien pour la prose
 //     tete     combien de blocs paraissent d'emblée (1 si on ne dit rien)
+//     m        {nom, adresse}, si le lien « Ouvrir … » dépend du fragment (les ebooks)
 //   secret   true si le texte est chiffré : la page n'entre dans le tirage que sur un appareil où le mot de passe est déjà connu
 // Lire les données que la page publie déjà, sans en faire de copie : lire('../page/fichier.json') les garde pour la visite.
 const MODULES=(()=>{
@@ -124,4 +125,18 @@ const MODULES=(()=>{
       suite.push(...dire(p));if(suite.join('').length>420&&!/[:,]$/.test(p[1])){blocs.push({t:suite});suite=[]}}
     if(suite.length)blocs.push({t:suite});
     return{source:['Platon',`<i>${oeuvre}</i>${livre?', '+livre:''}${page?', '+page:''}`,contexte,'traduction de Victor Cousin'].join(' · '),blocs}}},
+
+  // Les ebooks chargés par le codex « + » de la bibliothèque, gardés sur l'appareil : ensemble, ils comptent pour une page.
+  {nom:'vos livres',adresse:'../e-/',async tirer(){
+    const fiches=await ebooks.fiches();if(!fiches.length)throw Error('aucun livre');
+    const f=fiches[hasard(fiches.length)],l=await ebooks.ouvrir(f.id);
+    const prose=b=>b?.startsWith('<p')&&!/^<p class="[^"]*(etoile|image)/.test(b),long=b=>ebooks.nu(b).length;
+    // Un paragraphe parmi tous ceux du livre qui ont assez de texte.
+    const choix=l.parties.flatMap((p,k)=>p.blocs.flatMap((b,i)=>prose(b)&&long(b)>=90?[[k,i]]:[]));
+    const [k,i]=choix[hasard(choix.length)],p=l.parties[k],blocs=[];
+    const clair=b=>{const v=b.replace(/<sup>(?:(?!<\/sup>).)*<a (?:(?!<\/sup>).)*<\/sup>/g,'').replace(/<br>/g,'\n').replace(/<(?!\/?(?:i|sup)>)[^>]*>/g,'').replace(/&(lt|gt|quot|amp);/g,(_,e)=>({lt:'<',gt:'>',quot:'"',amp:'&'})[e]);
+      return/class="[^"]*vers/.test(b)?{t:v.split('\n'),forme:'vers'}:{t:v.replace(/\n/g,' ')}};
+    for(let j=i;blocs.length<40&&prose(p.blocs[j]);j++)blocs.push(clair(p.blocs[j]));
+    let tete=1,n=long(p.blocs[i]);while(tete<blocs.length&&n<300)n+=long(p.blocs[i+tete++]);
+    return{source:[f.auteur,`<i>${f.titre}</i>`,p.nom].filter(Boolean).join(' · '),blocs,tete,m:{nom:f.titre,adresse:`../e-${f.id}/`}}}},
   ].filter(m=>!m.secret||motDePasse()&&self.crypto?.subtle)})();

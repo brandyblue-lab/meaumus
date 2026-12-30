@@ -58,6 +58,7 @@ sup{font-size:.62em;line-height:0}
 <script src="../molette.js?v=11"></script>
 <script src="../littre.js?v=3" defer></script>
 <script src="../encre.js?v=2"></script>
+<script src="../ebook/epub.js?v=1"></script>
 <script src="modules.js"></script>
 </head>
 <body>
@@ -91,7 +92,7 @@ const preparer=async()=>{
   let reste=MODULES.filter(m=>m!==dernier),erreur;
   while(reste.length){
     const m=reste[hasard(reste.length)];
-    try{const f=await m.tirer();dernier=m;return{...f,m}}catch(e){erreur=e;reste=reste.filter(x=>x!==m)}}
+    try{const f=await m.tirer();dernier=m;return{m,...f}}catch(e){erreur=e;reste=reste.filter(x=>x!==m)}}
   throw erreur};
 // Le prochain fragment est tiré d'avance, et son livre chargé : le clic répond aussitôt.
 let prochain=null;
@@ -130,7 +131,8 @@ const tirer=async()=>{
   actuel={...f,lus:Math.min(f.tete||1,f.blocs.length)};
   $('source').replaceChildren(composer(f.source));
   $('texte').replaceChildren(...f.blocs.slice(0,actuel.lus).map(bloc));
-  $('page').href='../bibliotheque/?livre='+f.m.adresse.slice(3,-1); // le codex s'ouvre sur l'étalage$('page').textContent='Ouvrir '+f.m.nom;
+  $('page').href='../bibliotheque/?livre='+f.m.adresse.slice(3,-1); // le codex s'ouvre sur l'étalage
+  $('page').textContent='Ouvrir '+f.m.nom;
   actualiser();
   zone.hidden=false;zone.style.opacity='';if(scrollY)scrollTo(0,0);
   encre.paraitre([$('source'),...$('texte').children,$('bas')],{pas:150});
