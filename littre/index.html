@@ -21,7 +21,7 @@
 <script src="../passage.js?v=7"></script>
 <link rel="stylesheet" href="../codex.css?v=4">
 <style>
-/* Le Littré et le dictionnaire de l'Académie en lecture, un onglet pour chacun. À l'arrivée depuis l'étude, le dictionnaire s'ouvre de lui-même ; refermé, il ramène à l'étude. */
+/* Le Littré et le dictionnaire de l'Académie en lecture, un onglet pour chacun. À l'arrivée depuis la chambre du graveur, le dictionnaire s'ouvre de lui-même ; refermé, il y ramène. */
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 var(--police);overflow-x:clip}
 main{min-height:100vh;min-height:100dvh;padding:64px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -31,7 +31,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 #codex svg{view-transition-name:logo}
 #aide{margin:18px 0 0;font-size:20px;line-height:1.4;font-style:italic;color:var(--soft);transition:opacity .5s ease}
 #aide.attend{opacity:0}
-/* Le livre se referme et la page mène aussitôt à l'étude : ni titre ni flèche au passage. */
+/* Le livre se referme et la page mène aussitôt à la chambre : ni titre ni flèche au passage. */
 .part h1,.part .menu{visibility:hidden}
 :focus{outline:0}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
@@ -72,7 +72,7 @@ h1{width:fit-content;margin:0 auto 24px;font-weight:500;font-size:clamp(32px,6vw
 </style>
 <script src="../molette.js?v=11"></script>
 <script src="../littre.js?v=3"></script>
-<script src="../codex.js?v=5"></script>
+<script src="../codex.js?v=6"></script>
 </head>
 <body>
 <div class="haut" aria-hidden="true"></div>
@@ -217,7 +217,7 @@ const changer=async c=>{
   rappel=quitte;paraitre(choix)};
 $('onglets').append(...Object.values(OUVRAGES).map(o=>{const b=bouton(o.nom,()=>changer(o.cle));b.dataset.ouvrage=o.cle;return b}));
 prendre(prefere());
-// --- S'ouvrir à l'arrivée, ramener à l'étude une fois refermé ---
+// --- S'ouvrir à l'arrivée, ramener à la chambre une fois refermé ---
 pret.then(()=>{if(!$('mots').children.length)lister(place('a'))},rate);
 const ouvrir=()=>pleine.ouvrir(()=>{page.scrollTop=lecteur.classList.contains('lit')?+page.dataset.y||0:0});
 $('codex').addEventListener('click',ouvrir);

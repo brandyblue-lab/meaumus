@@ -192,10 +192,10 @@ const pleinePage=()=>{
     vise.addEventListener('blur',e=>e.currentTarget.classList.remove('sans-cadre'),{once:true});
     prises.ferme?.()};
   $('refermer').addEventListener('click',fermer);
-  // La maison ramène à la bibliothèque, ou au menu de l'étude pour les dictionnaires. Là où refermer le livre y mène déjà, elle prend la place de la croix.
+  // La maison ramène à la bibliothèque, ou à la chambre du graveur pour les dictionnaires. Là où refermer le livre y mène déjà, elle prend la place de la croix.
   // Ailleurs (Which DR ?, page d'un module ouverte par son adresse), la croix rend la page du dessous, et la maison est à côté.
   const MAISON='<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M2.8 11.8Q8.2 8.3 12 3.6Q15.8 8.3 21.2 11.8M5.5 10.2Q5.8 15 5.5 20.3H18.5Q18.2 15 18.5 10.2M9.9 20.2V15.2Q10 13.2 12 13.1Q14 13.2 14.1 15.2V20.2"/></svg>';
-  const etude=!!page.querySelector('.littre-texte'),menu=document.querySelector('a.menu'),seule=!loge&&!etude,maison=seule?document.createElement('button'):$('refermer'),ou=etude?"Revenir au menu de l'étude":'Revenir à la bibliothèque';
+  const etude=!!page.querySelector('.littre-texte'),menu=document.querySelector('a.menu'),seule=!loge&&!etude,maison=seule?document.createElement('button'):$('refermer'),ou=etude?'Revenir à la chambre':'Revenir à la bibliothèque';
   Object.assign(maison,{innerHTML:MAISON,title:ou,ariaLabel:ou});
   if(seule&&menu){ // l'aperçu de Which DR n'a pas de menu où aller
     Object.assign(maison,{type:'button',id:'maison'});$('refermer').before(maison);
