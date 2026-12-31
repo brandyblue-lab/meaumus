@@ -132,7 +132,7 @@ const MODULES=(()=>{
     return{source:['Platon',`<i>${oeuvre}</i>${livre?', '+livre:''}${page?', '+page:''}`,contexte,'traduction de Victor Cousin'].join(' · '),blocs}}},
 
   // Les auteurs classiques : tout est dans ../classiques.js, qui lit <auteur>/oeuvres.json et le chapitre tiré.
-  ...[['moliere','Molière'],['sevigne','Madame de Sévigné'],['bossuet','Bossuet'],['boileau','Boileau'],['voltaire','Voltaire'],['rousseau','Rousseau'],['chateaubriand','Chateaubriand'],['lamartine','Lamartine'],['sophocle','Sophocle'],['lafontaine','La Fontaine'],['spinoza','Spinoza'],['balzac','Balzac'],['flaubert','Flaubert'],['nietzsche','Nietzsche'],['bergson','Bergson'],['corneille','Corneille'],['racine','Racine'],['montaigne','Montaigne'],['amyot','Amyot']].map(([c,n])=>classiques.module(c,n)),
+  ...[['moliere','Molière'],['sevigne','Madame de Sévigné'],['bossuet','Bossuet'],['boileau','Boileau'],['voltaire','Voltaire'],['rousseau','Rousseau'],['chateaubriand','Chateaubriand'],['lamartine','Lamartine'],['sophocle','Sophocle'],['lafontaine','La Fontaine'],['spinoza','Spinoza'],['balzac','Balzac'],['flaubert','Flaubert'],['nietzsche','Nietzsche'],['bergson','Bergson'],['corneille','Corneille'],['racine','Racine'],['montaigne','Montaigne'],['amyot','Amyot'],['froissart','Froissart'],['pare','Ambroise Paré'],['aubigne','Agrippa d’Aubigné'],['pascal','Pascal'],['labruyere','La Bruyère'],['fenelon','Fénelon'],['massillon','Massillon'],['saintsimon','Saint-Simon'],['buffon','Buffon']].map(([c,n])=>classiques.module(c,n)),
 
   // Les ebooks chargés par le codex « + » de la bibliothèque, gardés sur l'appareil : ensemble, ils comptent pour une page.
   {nom:'vos livres',adresse:'../e-/',async tirer(){
