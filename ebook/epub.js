@@ -285,7 +285,15 @@ const ebooks=(()=>{
   // Les livres lus pendant cette visite ; dans la bibliothèque, le lecteur est dans un cadre et partage ceux de la page qui le contient.
   const visite=(()=>{try{return parent!==self&&parent.ebooksDeLaVisite||null}catch{return null}})()??(self.ebooksDeLaVisite=new Map());
   const fiche=({id,titre,auteur,nom,date})=>({id,titre,auteur,nom,date});
-  return{lire,nu,
+  // Un livre en un seul fichier, pour l'espace privé du lecteur (../compte.js) : la longueur du texte sur quatre octets, le texte en JSON, puis les images bout à bout ; le tout compressé.
+  const emballer=async id=>{
+    const [l,images]=await Promise.all([agir('readonly',m=>m('livres').get(id)),agir('readonly',m=>m('images').getAll(siennes(id)))]);if(!l)return null;
+    const tete=new TextEncoder().encode(JSON.stringify({...l,images:images.map(x=>x&&{...x,octets:x.octets.byteLength})}));
+    return new Response(new Blob([new Uint32Array([tete.length]),tete,...images.filter(Boolean).map(x=>x.octets)]).stream().pipeThrough(new CompressionStream('gzip'))).blob()};
+  const deballer=async b=>{
+    const o=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new Uint32Array(o,0,1)[0],l=JSON.parse(new TextDecoder().decode(new Uint8Array(o,4,n)));let i=4+n;
+    l.images=l.images.map(x=>x&&{...x,octets:o.slice(i,i+=x.octets)});return l};
+  return{lire,nu,emballer,deballer,
     garder(l){
       visite.set(l.id,l);navigator.storage?.persist?.().catch(()=>{});
       const {images,...texte}=l;

@@ -57,10 +57,10 @@ sup,sub{font-size:.68em;line-height:0}
 #voisins button{min-height:44px;padding:4px 10px;margin:0 -10px;font-size:17px;line-height:1.3;font-style:italic;color:var(--soft);text-align:left;overflow-wrap:break-word}
 #voisins button:last-child{margin-left:auto;text-align:right}
 </style>
-<script src="epub.js?v=2"></script>
+<script src="epub.js?v=3"></script>
 <script src="../molette.js?v=11"></script>
 <script src="../littre.js?v=3" defer></script>
-<script src="../codex.js?v=5"></script>
+<script src="../codex.js?v=7"></script>
 <script>if(!loge)location.replace('../bibliotheque/?livre=e-'+location.search.slice(1))</script>
 </head>
 <body>
@@ -78,7 +78,7 @@ sup,sub{font-size:.68em;line-height:0}
 </dialog>
 <script>
 {
-// Le livre vient de l'appareil (epub.js), déjà réduit à des paragraphes sûrs ; il n'est jamais envoyé.
+// Le livre vient de l'appareil (epub.js), déjà réduit à des paragraphes sûrs ; il n'est envoyé que dans l'espace privé du lecteur, s'il en a un (../compte.js).
 // La place de lecture est gardée d'une visite à l'autre : {k: partie, b: rang du bloc en haut de la page, y: part de ce bloc déjà passée}.
 const $=i=>document.getElementById(i),hasard=n=>Math.floor(Math.random()*n);
 const calme=matchMedia('(prefers-reduced-motion: reduce)');
@@ -139,7 +139,7 @@ const sommaire=()=>{
   const proposer=()=>retrait.replaceChildren(bouton('Supprimer ce livre de la bibliothèque',()=>{
     retrait.replaceChildren(el('p','Le supprimer, avec votre place de lecture ?'),bouton('Supprimer',retirer),bouton('Garder',proposer));retrait.querySelector('button').focus({preventScroll:true})}));
   proposer();
-  montrer(livre.titre,livre.auteur||'Sommaire',null,[grille('livres',liste),el('p','Ce livre est gardé sur votre appareil seulement. Il n’est ni envoyé, ni mis en ligne.','note'),retrait],()=>{
+  montrer(livre.titre,livre.auteur||'Sommaire',null,[grille('livres',liste),el('p',parent.compte?.lecteur()?parent.compte.livres.refus()[ID]?'Ce livre est trop lourd pour votre espace personnel : il n’est gardé que sur cet appareil.':'Ce livre est gardé sur cet appareil et dans votre espace personnel, derrière votre mot de passe. Il n’est pas public.':'Ce livre est gardé sur votre appareil seulement. Il n’est ni envoyé, ni mis en ligne.','note'),retrait],()=>{
     const r=choix.querySelector('.ici')?.getBoundingClientRect(),z=page.getBoundingClientRect();
     if(r&&r.bottom>z.bottom-40)page.scrollTop=r.top-z.top-z.height*.4})};
 const retirer=async()=>{

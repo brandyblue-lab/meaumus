@@ -20,6 +20,8 @@
 // Dans la bibliothèque, la page est chargée dans un <iframe class="loge"> transparent, qui ne montre que le lecteur : self.livre.ouvrir(couverture, rang)
 // fait partir le mouvement de la couverture touchée, dans la page du dessous, et le plat du grand livre en est la copie.
 const loge=(()=>{try{return self!==top&&!!self.frameElement?.classList.contains('loge')}catch{return false}})();
+// Le compte du lecteur suit la place de lecture (compte.js) ; dans une loge, la bibliothèque s'en charge.
+if(!loge&&!self.compte){const s=document.createElement('script');s.src=new URL('compte.js?v=1',document.currentScript.src);document.head.append(s)}
 if(loge)document.documentElement.classList.add('dans-loge');
 const pleinePage=()=>{
   const $=i=>document.getElementById(i);

@@ -18,7 +18,7 @@ const pl=(n,un,des)=>n+'\u00a0'+(n>1?des??un+'s':un);
 const majuscule=t=>t[0].toUpperCase()+t.slice(1);
 const calme=matchMedia('(prefers-reduced-motion: reduce)');
 
-// Le carnet de l'élève : gardé sur l'appareil, et partagé entre appareils si le mot de passe du site y est connu (synchro).
+// Le carnet de l'élève : gardé sur l'appareil, et partagé entre appareils si le lecteur a un compte (synchro).
 const secondes=()=>Math.floor(Date.now()/1000),ceJour=()=>srs.jourDe(secondes());
 const NEUF=()=>({v:1,raz:0,reg:{mots:10,visee:.9,longues:true,envers:false,t:0},cartes:{},j:{n:1,connus:0,t:0,mots:0,lecon:0,texte:0,fin:0},hist:{},lecons:{},textes:{},ajouts:{},file:[],record:0});
 let S=NEUF();try{const g=JSON.parse(localStorage.getItem('latin-cours'));if(g?.v===1){const n=NEUF();S={...n,...g,reg:{...n.reg,...g.reg},j:{...n.j,...g.j}}}}catch{}
@@ -27,35 +27,15 @@ const noterJour=(champ,n=1)=>{const h=S.hist[ceJour()]??=[0,0,0,0,0,0];h[champ]+
 let dernierGeste=Date.now(); // le temps d'étude : les gestes espacés de moins d'une minute et demie
 addEventListener('pointerdown',()=>{const t=Date.now(),d=t-dernierGeste;dernierGeste=t;if(d<9e4&&S.hist[ceJour()])S.hist[ceJour()][5]+=Math.round(d/1000)},true);
 
-// Partage entre appareils : même base, même mot de passe que le Carnet. Chaque carte garde sa dernière révision, d'où qu'elle vienne.
+// Partage entre appareils : le compte du lecteur (../compte.js) réunit et envoie « latin-cours ». Ici, on reprend ce qui est venu d'ailleurs.
 const synchro=(()=>{
-  const BASE='https://sfkcekqevkpkoedvatfq.supabase.co/rest/v1/rpc/',CLE='sb_publishable_QbqChB8t1I_NqO2lZx-aQA_PdeM9QOZ';
-  const phrase=()=>{try{return localStorage.getItem('ecrits-cle')||localStorage.getItem('whichdr')}catch{return null}};
-  const appel=(f,c)=>fetch(BASE+f,{method:'POST',headers:{apikey:CLE,'Content-Type':'application/json'},body:JSON.stringify(c)}).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok)throw Object.assign(Error(j?.message||r.status),{code:j?.code});return j});
-  const normer=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
-  let etat='',minuteur=0,enCours=null,vu=null;
-  const fusion=(a,b)=>{ // deux carnets n'en font qu'un
-    if(!b||b.v!==1)return a;if((a.raz||0)!==(b.raz||0))return a.raz>b.raz?a:{...NEUF(),...b};
-    const r={...a},plus=(x,y,mieux)=>{const o={...x};for(const k in y)if(!(k in o)||mieux(y[k],o[k]))o[k]=y[k];return o};
-    r.cartes=plus(a.cartes,b.cartes,(y,x)=>y[3]>x[3]||y[3]===x[3]&&y[4]>x[4]);
-    r.hist={...a.hist};for(const k in b.hist)r.hist[k]=r.hist[k]?r.hist[k].map((x,i)=>Math.max(x,b.hist[k][i]||0)):b.hist[k];
-    r.lecons=plus(a.lecons,b.lecons,(y,x)=>y>x);r.textes=plus(a.textes,b.textes,(y,x)=>y>x);
-    r.ajouts={...b.ajouts,...a.ajouts};r.file=[...new Set([...a.file,...b.file])].filter(k=>!r.cartes['v'+k]);
-    r.reg=b.reg.t>a.reg.t?b.reg:a.reg;r.j=b.j.t>a.j.t?b.j:a.j;r.record=Math.max(a.record,b.record);return r};
-  const faire=async()=>{
-    const p=phrase();if(!p){etat='';return}
-    for(let essai=0;essai<3;essai++){
-      const d=await appel('latin_lire',{phrase:p});vu=d?.modifie_le??null;
-      const avant=JSON.stringify(S.j)+Object.keys(S.cartes).length;S=fusion(S,d?.donnees);
-      try{localStorage.setItem('latin-cours',JSON.stringify(S))}catch{}
-      if(avant!==JSON.stringify(S.j)+Object.keys(S.cartes).length&&/^(#\/)?$/.test(location.hash))aller();
-      const r=await appel('latin_garder',{phrase:p,donnees:S,vu});if(r)break} // refusé si un autre appareil a écrit entre-temps : on recommence
-    etat='partagé'};
-  const lancer=()=>enCours??=faire().catch(e=>{etat=e.code==='28P01'?'refusé':'hors ligne'}).finally(()=>{enCours=null;dispatchEvent(new Event('synchro'))});
-  return{lancer,fusion,phrase,get etat(){return etat},
-    bientot(){if(!phrase()||etat==='refusé')return;clearTimeout(minuteur);minuteur=setTimeout(lancer,20000)},
-    async ouvrir(t){const p=normer(t);await appel('latin_lire',{phrase:p});localStorage.setItem('ecrits-cle',p);return lancer()}}})();
-addEventListener('visibilitychange',()=>{if(document.hidden&&synchro.phrase())synchro.lancer();else if(!document.hidden&&/^(#\/)?$/.test(location.hash))aller()});
+  let minuteur=0;const fusion=(a,b)=>({...NEUF(),...compte.fusion(a,b)});
+  return{fusion,get etat(){return compte.etat},bientot(){clearTimeout(minuteur);minuteur=setTimeout(compte.peutEtre,20000)}}})();
+const accueilMontre=()=>/^(#\/)?$/.test(location.hash);
+addEventListener('compte-latin',()=>{
+  let g;try{g=JSON.parse(localStorage.getItem('latin-cours'))}catch{}if(g?.v!==1)return;
+  S=synchro.fusion(S,g);if(C&&accueilMontre())aller()});
+addEventListener('visibilitychange',()=>{if(!document.hidden&&C&&accueilMontre())aller()});
 
 // Les données.
 let C=null,entier=null,etymons=null;const parCle=new Map;
@@ -402,9 +382,8 @@ vues.reglages=()=>{
   const reg=(k,v)=>{S.reg[k]=v;S.reg.t=Date.now();garder()},rang=(titre,k,vals,note)=>{const b=vals.map(([v,t])=>el('button.val',{type:'button','aria-pressed':String(S.reg[k]===v),onclick(){reg(k,v);b.forEach((x,i)=>x.setAttribute('aria-pressed',String(vals[i][0]===v)))}},t));return el('section.reglage',el('h3',titre),el('div.vals',b),note&&el('p.sous',note))};
   const fichier=(nom,type,t)=>{const a=el('a',{href:URL.createObjectURL(new Blob([t],{type})),download:nom});document.body.append(a);a.click();a.remove()};
   const entree=el('input',{type:'file',accept:'.json,application/json',hidden:true,async onchange(){try{const d=JSON.parse(await entree.files[0].text());if(d.v!==1||!d.cartes)throw 0;S={...NEUF(),...synchro.fusion(S,d)};garder();location.hash='#/'}catch{info.textContent='Ce fichier n’est pas une sauvegarde de Latine.'}}}),info=el('p.sous');
-  const etat=el('div'),peindre=()=>{const e=synchro.etat;etat.replaceChildren(...!synchro.phrase()||e==='refusé'?[el('p.sous','Avec le mot de passe du site, le même que pour le Carnet, votre parcours vous suit d’un appareil à l’autre. Sans lui, il reste sur celui-ci, et Safari peut l’effacer après une semaine sans visite.'),
-      el('form.cle',{async onsubmit(v){v.preventDefault();const c=v.target.elements[0],b=v.target.elements[1];b.disabled=true;try{await synchro.ouvrir(c.value);peindre()}catch(x){b.disabled=false;note.textContent=x.code==='28P01'?'Ce n’est pas le mot de passe.':'La base ne répond pas. Réessayez dans un instant.'}}},el('input',{type:'password','aria-label':'Mot de passe du site',autocomplete:'current-password'}),el('button.b',{type:'submit'},'Partager')),note]:[el('p.sous',e==='hors ligne'?'La base ne répond pas pour le moment. Rien n’est perdu : tout est gardé ici et partira plus tard.':'Votre parcours est partagé entre vos appareils.')])},note=el('p.sous');
-  peindre();addEventListener('synchro',()=>etat.isConnected&&peindre());
+  const etat=el('div'),peindre=()=>{const e=compte.etat;etat.replaceChildren(el('p.sous',!e?'Avec un nom et un mot de passe personnels, votre parcours vous suit d’un appareil à l’autre. Sans eux, il reste sur celui-ci, et Safari peut l’effacer après une semaine sans visite.':e==='hors ligne'?'La base ne répond pas pour le moment. Rien n’est perdu : tout est gardé ici et partira plus tard.':`Votre parcours est gardé au nom de ${compte.lecteur().nom} et partagé entre vos appareils.`),el('button'+(e?'.lien':'.b'),{type:'button',onclick(){compte.ouvrir()}},e?'Votre compte':'Entrer'))};
+  peindre();addEventListener('compte',()=>etat.isConnected&&peindre());
   let sur=false;const raz=el('button.lien',{type:'button',onclick(){if(!sur){sur=true;raz.textContent='Tout effacer et recommencer\u00a0? Touchez encore pour confirmer';return}const reg=S.reg;S={...NEUF(),raz:Date.now(),reg};garder();location.hash='#/'}},'Recommencer le cours à zéro');
   const heure=el('input',{type:'time',value:'08:00','aria-label':'Heure du rappel'});
   return[...titreVue('Réglages du cours'),
@@ -431,6 +410,6 @@ addEventListener('hashchange',aller);
 // L'abeille bat des ailes et mène à la phrase au hasard.
 const abeille=$('abeille');abeille.addEventListener('pointerenter',()=>{if(calme.matches)return;abeille.querySelectorAll('.aile').forEach((a,i)=>{const s=i?1:-1;a.animate(Array.from({length:9},(_,k)=>({transform:k===8?'none':`rotate(${(k%2?7:-14)*s}deg)`})),{duration:620,easing:'ease-in-out'})})});
 document.body.classList.toggle('parle',!!voix());
-preparer().then(()=>{aller();if(synchro.phrase())synchro.lancer()}).catch(()=>{zone.replaceChildren(el('p.sous','Le cours n’a pas pu être chargé.'),el('p',el('button.b',{type:'button',onclick(){location.reload()}},'Réessayer')))});
+preparer().then(()=>{aller()}).catch(()=>{zone.replaceChildren(el('p.sous','Le cours n’a pas pu être chargé.'),el('p',el('button.b',{type:'button',onclick(){location.reload()}},'Réessayer')))});
 if(self.essai)self.essai({get S(){return S},set S(x){S=x},get C(){return C},qForme,qCas,qTrou,qComposer,qTraduction,qSens,melange,engendrer,resume,dateRomaine,synchro,nouveaux,dues,aller,tableaux,TOUT}); // pour les essais
 }
