@@ -11,8 +11,8 @@ const repertoire=()=>{
     const l=await lire(fichier),v=l[piocher(cle,l.length)],paras=v.findLast(Array.isArray);
     return{source:[nom,v[0],v[1],v[2]].filter(Boolean).map(net).join(' · '),blocs:paras.map(t=>({t:italique(t)}))}}});
   // Une phrase et sa traduction ; la suite est l'analyse de la traduction.
-  const phrase=(nom,adresse,lang)=>({nom,adresse,page:true,async tirer(){
-    const {phrases}=await lire(adresse+'phrases.json'),[auteur,oeuvre,date,mots,traduction,analyse]=phrases[piocher(lang,phrases.length)],dire=l=>net(l.map(m=>typeof m==='string'?m:m[0]).join(''));
+  const phrase=(nom,adresse,lang,donnees=adresse)=>({nom,adresse,page:true,async tirer(){
+    const {phrases}=await lire(donnees+'phrases.json'),[auteur,oeuvre,date,mots,traduction,analyse]=phrases[piocher(lang,phrases.length)],dire=l=>net(l.map(m=>typeof m==='string'?m:m[0]).join(''));
     return{source:[auteur,oeuvre,date].filter(Boolean).map(net).join(' · '),tete:2,blocs:[{t:dire(mots),forme:'phrase',lang},{t:dire(traduction),forme:'traduction'},...analyse.map(t=>({t:italique(t)}))]}}});
   // Une entrée de dictionnaire : ses sens l'un après l'autre. Les données et leur lecture sont celles de ../littre.js.
   const dictionnaire=(cle,nom,source)=>({nom,adresse:'../littre/',page:true,async tirer(){
@@ -37,7 +37,7 @@ const repertoire=()=>{
   return[
     vie('Hellenes','../hellenes/','../hellenes/vies.json','hellenes'),
     vie('Imperatores','../empereurs/','../empereurs/empereurs.json','empereurs'),
-    phrase('Auf Deutsch','../aufdeutsch/','de'),phrase('Latine','../latine/','la'),phrase('Logos','../logos/','grc'),
+    phrase('Auf Deutsch','../aufdeutsch/','de'),phrase('Latine','../latine/phrase/','la','../latine/'),phrase('Logos','../logos/','grc'),
     dictionnaire('littre','le Littré','Littré, <i>Dictionnaire de la langue française</i> · texte de XMLittré, CC BY-SA'),
     dictionnaire('academie','le dictionnaire de l’Académie','<i>Dictionnaire de l’Académie française</i>, huitième édition, 1932-1935'),
     // Un post assez long pour se lire seul, sans photo.
