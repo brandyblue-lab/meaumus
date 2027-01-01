@@ -92,6 +92,9 @@ h1{width:fit-content;margin:0 auto 10px;font-weight:500;font-size:clamp(32px,6vw
 /* Les livres à emporter : un auteur se déplie sur ses œuvres. */
 #libres>p{margin:0 0 12px;text-align:center;font-style:italic;color:var(--soft);line-height:1.4;text-wrap:balance}
 #libres>button::before{content:'';order:1;flex:1;min-width:14px;border-bottom:1.5px dotted rgb(var(--trait)/.5)}#libres>button small{order:2;margin:0;overflow:hidden;text-overflow:ellipsis}
+/* L'inverse : apporter son propre livre, comme par le codex « + ». */
+.apport{display:flex;justify-content:center;margin:0 0 14px}
+.lignes .apport button{display:block;width:auto;min-height:44px;margin:0;padding:8px 20px;border:1px solid rgb(var(--trait)/.55);outline:1px solid rgb(var(--trait)/.25);outline-offset:-5px;border-radius:2px;font-size:18px;text-align:center}
 #libres ul{margin:0 0 12px;padding:0 0 0 16px;list-style:none;border-left:1px solid rgb(var(--trait)/.35)}
 #libres li button{font-size:18px}#libres .tout{font-style:italic}
 #libres h3{margin:14px 0 4px;font-weight:400;font-size:15.5px;font-style:italic;color:var(--soft)}
@@ -229,7 +232,7 @@ h1{width:fit-content;margin:0 auto 10px;font-weight:500;font-size:clamp(32px,6vw
 <p id="avis" role="status" hidden></p>
 <p id="rien" role="status" hidden></p>
 <section id="trouves" class="lignes" hidden><h2>Dans les codex</h2><div></div></section>
-<section id="libres" class="lignes" aria-label="Livres à télécharger" hidden><p>Les livres libres de droits, un par un. Choisissez un auteur, puis une œuvre.</p></section>
+<section id="libres" class="lignes" aria-label="Livres à télécharger" hidden><p>Les livres libres de droits, un par un. Choisissez un auteur, puis une œuvre.</p><div class="apport"><button type="button" id="apporter">Ajouter un EPUB à la bibliothèque</button></div></section>
 <button id="lecteur-compte" type="button"></button>
 <div class="molette"></div>
 </main>
@@ -304,7 +307,7 @@ try{ordre=['titre','auteur'].find(x=>x===localStorage.getItem('bibliotheque'))??
 const ranger=(doux=true)=>{
   doux&&=!calme.matches&&!rayons.hidden;
   const tous=[...LIVRES,ajout],cadre=()=>rayons.getBoundingClientRect(),ou=(l,c)=>{const r=l.li.getBoundingClientRect();return{x:r.left-c.left,y:r.top-c.top,l:r.width,h:r.height}};
-  const c0=cadre(),avant=new Map(tous.filter(l=>!l.li.hidden).map(l=>[l,{...ou(l,c0),o:+getComputedStyle(l.li).opacity}])),partis=new Set(tous.filter(l=>l.li.classList.contains('part')));
+  const c0=cadre(),avant=new Map(tous.filter(l=>l.li.isConnected&&!l.li.hidden).map(l=>[l,{...ou(l,c0),o:+getComputedStyle(l.li).opacity}])),partis=new Set(tous.filter(l=>l.li.classList.contains('part')));
   const mot=quoi?net($('mot').value):'',trouves=[],reste=new Set();
   for(const l of LIVRES){
     const o=mot&&quoi==='titre'?l.oeuvres.filter((_,i)=>dans(l.nOeuvres[i],mot)):[];
@@ -436,21 +439,23 @@ const nommerLecteur=()=>{const l=compte.lecteur();$('lecteur-compte').textConten
 $('lecteur-compte').addEventListener('click',()=>compte.ouvrir());
 const avis=t=>{$('avis').textContent=t;$('avis').hidden=!t};
 plus.firstElementChild.addEventListener('blur',e=>e.currentTarget.classList.remove('sans-cadre'));
-plus.firstElementChild.addEventListener('click',()=>{if(!plus.firstElementChild.ariaBusy){avis('');$('fichier').click()}});
+// Deux chemins pour apporter un livre : le codex « + » et le bouton de la section « Télécharger ».
+const apporter=()=>{if(!plus.firstElementChild.ariaBusy){avis('');$('fichier').click()}};
+plus.firstElementChild.addEventListener('click',apporter);$('apporter').addEventListener('click',apporter);
 $('fichier').addEventListener('change',async()=>{
   const [fichier]=$('fichier').files,b=plus.firstElementChild,dit=b.querySelector('.titre');$('fichier').value='';
   if(!fichier)return;
-  b.ariaBusy='true';dit.textContent='lecture…';avis('');
+  const nom=$('apporter').textContent;b.ariaBusy=$('apporter').ariaBusy='true';dit.textContent='lecture…';$('apporter').textContent='Lecture du livre…';avis('');
   try{
     const livre=await ebooks.lire(fichier);await gardes;
     let garde=true;await ebooks.garder(livre).catch(()=>{garde=false});
     // Le même livre, chargé une seconde fois, remplace le premier et garde la place de lecture.
     const avant=LIVRES.find(l=>l.ebook===livre.id);if(avant){LIVRES.splice(LIVRES.indexOf(avant),1);avant.li.remove();avant.loge?.then(f=>f.remove())}
-    const l=poser(livre);l.visite=!garde;ranger();if(garde){compte.livres.repris(livre.id);compte.livres.ranger()}
+    emporter(false);const l=poser(livre);l.visite=!garde;ranger();if(garde){compte.livres.repris(livre.id);compte.livres.ranger()}
     if(!garde)avis('Votre appareil n’a pas pu garder ce livre : il se lit maintenant, mais il faudra le charger de nouveau à la prochaine visite.');
-    l.bouton.scrollIntoView({block:'nearest'});ouvrir(l)}
+    for(const a of [...rayons.getAnimations(),...l.li.getAnimations()])a.finish();l.bouton.scrollIntoView({block:'center',behavior:'instant'});ouvrir(l)}
   catch(e){avis(e.pourLire??'Ce livre n’a pas pu être lu.')}
-  b.ariaBusy=null;dit.textContent='un livre'});
+  b.ariaBusy=$('apporter').ariaBusy=null;dit.textContent='un livre';$('apporter').textContent=nom});
 
 // --- Emporter un livre en EPUB : ceux dont le codex porte « libre » (LIBRES dans assembler.py) ; ../ebook/faire.js fabrique le fichier sur l'appareil ---
 const libres=$('libres'),fiche=$('fiche'),etat=t=>{$('fiche-etat').textContent=t};
@@ -469,7 +474,7 @@ const deplier=(l,b)=>{
 const emporter=oui=>{
   if(libres.hidden!==oui)return;
   if(oui&&quoi)chercher(null);
-  if(oui&&!libres.querySelector('button'))for(const l of LIVRES)if(l.libre){
+  if(oui&&!libres.querySelector(':scope>button'))for(const l of LIVRES)if(l.libre){
     const b=ligne(l.auteur,l.libre.tout??l.titre,()=>l.libre.rangs.length>1?deplier(l,b):montrer(l,l.libre.rangs[0]));
     if(l.libre.rangs.length>1)b.ariaExpanded='false';libres.append(b)}
   libres.hidden=!oui;rayons.hidden=$('de').hidden=oui;$('avis').hidden=oui||!$('avis').textContent;$('emporter').setAttribute('aria-pressed',oui);
