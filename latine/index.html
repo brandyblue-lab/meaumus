@@ -41,6 +41,8 @@ h1{width:fit-content;margin:0 auto 14px;font-weight:500;font-size:clamp(34px,6.4
 .onglets a{position:relative}.onglets a::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:3px;border-block:1px solid var(--ink);transform:scaleX(0);transition:transform .35s var(--doux)}
 .onglets a[aria-current]{color:var(--ink)}.onglets a[aria-current]::after{transform:none}
 .dedans .onglets{margin-top:0;padding-inline:36px}.seance .onglets{display:none}
+/* La maison, en haut à droite de tous les écrans, ramène à l'étude ; la flèche, à gauche, revient d'un pas. */
+.maison{left:auto;right:calc(8px + env(safe-area-inset-right));view-transition-name:none}.maison svg{width:23px;height:23px}.menu.maison:hover svg,.menu.maison:active svg{transform:translateY(-2px)}
 /* Textes communs. */
 h2{margin:0;font-weight:500;font-size:clamp(25px,4.6vw,31px);line-height:1.2;text-wrap:balance}
 h2 small{font-size:.68em;color:var(--soft)}
@@ -62,9 +64,7 @@ p{margin:.6em 0}
 .lien{transition:color .25s,text-decoration-color .25s;display:inline-block;padding:8px 0;border:0;background:none;color:var(--soft);font-size:17px;line-height:1.4;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:rgb(var(--trait)/.4)}
 .suite,.outils{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
 .suite{margin-top:30px}
-.oreille{display:none;width:40px;height:40px;margin:-8px 0 -8px 4px;padding:9px;border:0;background:none;color:var(--soft);vertical-align:middle}
-.parle .oreille{display:inline-block}
-.oreille svg,.coche svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.coche svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 /* Les ornements (ornements.js). */
 .feuille path{fill:none;stroke:currentColor;stroke-width:.85;stroke-linejoin:round;transition:fill .5s}.feuille .nervure{stroke-width:.6}
 .feuille.pleine path:first-child{fill:currentColor}.feuille.pleine .nervure{stroke:var(--bg)}
@@ -142,7 +142,6 @@ p{margin:.6em 0}
 @keyframes monte{from{transform:translateY(24px);opacity:0}}
 .dedans-fiche,.fiche>.dedans{position:relative;max-width:calc(36em + 40px);max-height:46vh;margin:0 auto;padding:14px 20px calc(14px + env(safe-area-inset-bottom));overflow-y:auto}
 .fiche .fermer{float:right;width:44px;height:44px;margin:-8px -12px 0 8px;border:0;background:none;font-size:27px;line-height:1;color:var(--soft)}
-.fiche .oreille{float:right;margin:-6px 0 0}
 .fiche p{margin:.15em 0}.tete{font-size:20px;line-height:1.35}.tete b{font-weight:500}.tete small{font-size:16px;color:var(--soft)}
 .detail{font-size:17px;line-height:1.4;color:var(--soft)}
 .analyse+.analyse{margin-top:8px;padding-top:8px;border-top:1px solid rgb(var(--trait)/.22)}
@@ -190,7 +189,7 @@ input[type=search]{width:100%}::-webkit-search-cancel-button{display:none}input:
 .val[aria-pressed=true]{border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px rgb(var(--trait)/.55)}
 .reglage .sous{margin:.6em 0 0}
 .credits p{font-size:16px;line-height:1.5;color:var(--soft)}
-@media(hover:hover){.b.p:hover::before,.b.p:hover::after{transform:scaleX(1.35)}.b:not(.p):not(:disabled):hover{box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px var(--ink)}.pas a:hover{padding-left:7px}.onglets a:hover::after{transform:none}.b:not(:disabled):hover,.choix:not(:disabled):hover,.piece:hover,.val:hover{border-color:var(--ink)}.onglets a:hover{color:var(--ink)}.lien:hover,.index a:hover,.mot:not(.choisi):hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--ink)}.pas a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}.oreille:hover{color:var(--ink)}}
+@media(hover:hover){.b.p:hover::before,.b.p:hover::after{transform:scaleX(1.35)}.b:not(.p):not(:disabled):hover{box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px var(--ink)}.pas a:hover{padding-left:7px}.onglets a:hover::after{transform:none}.b:not(:disabled):hover,.choix:not(:disabled):hover,.piece:hover,.val:hover{border-color:var(--ink)}.onglets a:hover{color:var(--ink)}.lien:hover,.index a:hover,.mot:not(.choisi):hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--ink)}.pas a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}}
 @media(max-width:480px){.pas a{grid-template-columns:1fr}.chiffres{grid-template-columns:repeat(2,1fr)}.onglets{gap:0 18px}td{padding-right:12px}th{padding-right:10px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
@@ -201,6 +200,7 @@ input[type=search]{width:100%}::-webkit-search-cancel-button{display:none}input:
 <body>
 <div class="haut" aria-hidden="true"></div>
 <a class="menu" id="retour" href="../" aria-label="Retour au menu principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12H3M9.5 5.2Q7 10 2.6 12Q7 14 9.5 18.8"/></svg></a>
+<a class="menu maison" href="../" aria-label="Retour à l’étude" title="Retour à l’étude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 11.8Q8.6 8.4 12 3.4Q15.4 8.4 21.2 11.8M5.6 10.3V20.4H18.4V10.3M9.9 20.2V15.6Q9.9 13.5 12 13.5T14.1 15.6V20.2"/></svg></a>
 <main>
 <header class="entete">
 <h1><a href="../" lang="">Latine</a></h1>
@@ -211,11 +211,11 @@ input[type=search]{width:100%}::-webkit-search-cancel-button{display:none}input:
 </main>
 <div class="molette"></div>
 <script src="../compte.js?v=1"></script>
-<script src="latin.js?v=a937fdb8"></script>
-<script src="srs.js?v=a937fdb8"></script>
-<script src="reponse.js?v=a937fdb8"></script>
-<script src="ornements.js?v=a937fdb8"></script>
-<script src="cours.js?v=a937fdb8" data-version="a937fdb8"></script>
+<script src="latin.js?v=3cc2a5fa"></script>
+<script src="srs.js?v=3cc2a5fa"></script>
+<script src="reponse.js?v=3cc2a5fa"></script>
+<script src="ornements.js?v=3cc2a5fa"></script>
+<script src="cours.js?v=3cc2a5fa" data-version="3cc2a5fa"></script>
 <i id="pret" hidden></i>
 </body>
 </html>

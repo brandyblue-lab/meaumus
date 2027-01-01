@@ -94,13 +94,6 @@ const cachable=t=>{ // s'interroger soi-même : les formes se cachent, un touche
   const b=el('button.lien',{type:'button',onclick(){const c=t.classList.toggle('cache');t.querySelectorAll('td').forEach(x=>x.classList.remove('vu'));b.textContent=c?'Montrer les formes':'Cacher les formes pour s’interroger'}},'Cacher les formes pour s’interroger');
   t.addEventListener('click',e=>{const d=e.target.closest('td');if(d&&t.classList.contains('cache'))d.classList.toggle('vu')});return[t,el('p',b)]};
 
-// La voix : aucune voix latine sur les appareils ; l'italienne, avec une écriture adaptée, donne la prononciation d'Église.
-const voix=()=>{const l=self.speechSynthesis?.getVoices()||[];return l.find(v=>/^la\b/i.test(v.lang))||l.find(v=>/^it/i.test(v.lang)&&v.localService)||l.find(v=>/^it/i.test(v.lang))};
-const dire=t=>{const v=voix();if(!v)return;speechSynthesis.cancel();
-  const x=nu(t).toLowerCase().replace(/ae|oe/g,'e').replace(/([^stx])ti(?=[aeiou])/g,'$1zi').replace(/ph/g,'f').replace(/y/g,'i').replace(/x/g,'cs').replace(/\bh|h(?=[aeiou])/g,(h,i,s)=>/[c]/.test(s[i-1]||'')?h:'').replace(/k/g,'c');
-  const u=new SpeechSynthesisUtterance(x);u.voice=v;u.lang=v.lang;u.rate=.82;speechSynthesis.speak(u)};
-self.speechSynthesis?.addEventListener?.('voiceschanged',()=>document.body.classList.toggle('parle',!!voix()));
-const oreille=t=>el('button.oreille',{type:'button','aria-label':'Écouter',title:'Écouter',onclick(e){e.stopPropagation();dire(t)}},svg('M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5zM15.4 9q1.5 3 0 6M18 6.6q3.2 5.4 0 10.8'));
 const svg=d=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);s.append(p);return s};
 
 // Le calendrier romain.
@@ -159,7 +152,7 @@ const ouvrirFiche=(w,a,traduction,cible)=>{
     return el('div.analyse',el('p.tete',entree(m,'b',true),'\u00a0: '+(sens(m)||'sens inconnu')),
       el('p.detail',[r,x.enclitique&&(x.enclitique[0]==='-'?x.enclitique+' : '+({'-que':'et','-ne':'est-ce que','-ve':'ou'})[x.enclitique]:'+ '+x.enclitique)].filter(Boolean).join(' · ')||'invariable'),
       el('p.outils',carteDe(m)?el('span.doux','Dans vos cartes'):S.file.includes(m[0])?el('span.doux','Au programme de vos prochains mots'):ajouter(m),el('a.lien',{href:'#/mot/'+encodeURIComponent(m[0])},m[2]==='inv'?'Fiche':'Tableau')))}):[el('p.tete',la(w,'b')),el('p.detail',/^\p{Lu}/u.test(w)?'Nom propre, sans fiche.':'Forme absente du dictionnaire.')];
-  fiche=el('aside.fiche',{role:'dialog','aria-label':'Analyse du mot'},el('div.dedans',el('button.fermer',{type:'button','aria-label':'Fermer',onclick:fermerFiche},'×'),oreille(w),corps,traduction&&el('p.outils',el('button.lien',{type:'button',onclick(){traduction();fermerFiche()}},'Traduire cette phrase'))));
+  fiche=el('aside.fiche',{role:'dialog','aria-label':'Analyse du mot'},el('div.dedans',el('button.fermer',{type:'button','aria-label':'Fermer',onclick:fermerFiche},'×'),corps,traduction&&el('p.outils',el('button.lien',{type:'button',onclick(){traduction();fermerFiche()}},'Traduire cette phrase'))));
   document.body.append(fiche);
   const r=cible.getBoundingClientRect(),h=innerHeight-fiche.offsetHeight-16;if(r.bottom>h)scrollBy({top:r.bottom-h+20,behavior:calme.matches?'auto':'smooth'})};
 const ajouter=m=>{const b=el('button.lien',{type:'button',onclick(){if(!parCle.has(m[0])||m.i==null)S.ajouts[m[0]]=[...m];S.file.unshift(m[0]);garder();b.replaceWith(el('span.doux','Ajouté à vos prochains mots'))}},'Apprendre ce mot');return b};
@@ -270,20 +263,19 @@ const seance=(cles,neufs,fini)=>{ // cles : cartes dues ; neufs : mots à prése
     const entrer=c=>bouger(c,[{opacity:0,transform:'translateX(34px) rotate(1.2deg)'},{opacity:1,transform:'none'}],460),coins=()=>el('i.coins',{'aria-hidden':'true'});
     const annuler=passe.length?el('button.lien',{type:'button',onclick(){const p=passe.pop();if(p.avant)S.cartes[p.x.k]=p.avant;else delete S.cartes[p.x.k];S.hist=p.hist;S.j=p.j;S.file=p.fileMots;file.splice(0,file.length,...p.file);faites=p.faites;bonnes=p.bonnes;garder();montrer()}},'Annuler la dernière réponse'):null;
     const compte=el('p.compte',pl(file.length+1,'carte')+(file.length?' à passer':' : la dernière'),x.neuf?' · mot nouveau':f.type?' · '+f.type:'');
-    const son=f.m&&!(x.k[0]==='r')?oreille(vedette(f.m)):null;
     if(x.neuf){const b=el('button.b.p',{type:'button',onclick(){remettre({k:x.k,appris:true},3+hasard(2));montrer()}},'Retenu, suivant'),su=el('button.b',{type:'button',onclick(){noter(4)}},'Je le savais déjà');
       clavier=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();b.click()}};
-      const c=el('div.carte',coins(),el('p.recto',f.recto,son),el('div.verso',f.verso));boite.replaceChildren(branche,compte,c,el('p.boutons',b,su),el('p.pied',annuler));entrer(c)}
+      const c=el('div.carte',coins(),el('p.recto',f.recto),el('div.verso',f.verso));boite.replaceChildren(branche,compte,c,el('p.boutons',b,su),el('p.pied',annuler));entrer(c)}
     else{
       const ecrit=!!f.m,envers=x.k[0]==='r',verso=el('div.verso',{hidden:true},f.verso),bas=el('p.boutons'),avis=el('div.avis',{'aria-live':'polite'});
       const notes=de=>{const n=[1,2,3,4].map(g=>srs.jours(carte,g,jour,S.reg.visee));
         bas.className='boutons notes n-'+(5-de);bas.replaceChildren(...['Oublié','Difficile','Su','Facile'].map((t,i)=>i+1>=de&&el('button.b.n'+(i+1),{type:'button',onclick(){noter(i+1)}},i?ornements.feuilles(i):null,el('span',t),el('small',i?delai(n[i]):'tout de suite'))).filter(Boolean));
         clavier=e=>{if(e.repeat)return;const g=e.key===' '||e.key==='Enter'?3:+e.key;if(g>=de&&g<=4){e.preventDefault();noter(g)}}};
-      const ouvrir=()=>{const h=c.offsetHeight;verso.hidden=false;c.classList.remove('fermee');if(envers&&f.m)verso.firstChild.append(oreille(vedette(f.m)));
+      const ouvrir=()=>{const h=c.offsetHeight;verso.hidden=false;c.classList.remove('fermee');
         [...verso.children].forEach((e,i)=>bouger(e,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],440,90+i*70));requestAnimationFrame(()=>c.isConnected&&bouger(c,[{height:h+'px',overflow:'hidden'},{height:c.offsetHeight+'px',overflow:'hidden'}],380))};
       // Les boutons se voient sans que la réponse quitte l'écran.
       const montrerBas=()=>{const d=Math.min(bas.getBoundingClientRect().bottom+96-innerHeight,c.getBoundingClientRect().top-8);if(d>0)scrollBy({top:d,behavior:calme.matches?'auto':'smooth'})};
-      const c=el('div.carte.fermee'+(ecrit?'.ecrite':''),{onclick(e){if(!ecrit&&verso.hidden&&!e.target.closest('button,a'))decouvrir()}},coins(),el('p.recto',f.recto,son),avis,verso);
+      const c=el('div.carte.fermee'+(ecrit?'.ecrite':''),{onclick(e){if(!ecrit&&verso.hidden&&!e.target.closest('button,a'))decouvrir()}},coins(),el('p.recto',f.recto),avis,verso);
       function decouvrir(){ouvrir();notes(1)}
       if(!ecrit){ // un point de grammaire : on se répond à soi-même
         bas.append(el('button.b.p',{type:'button',onclick:decouvrir},'Voir la réponse'));clavier=e=>{if(!e.repeat&&(e.key===' '||e.key==='Enter')){e.preventDefault();decouvrir()}}}
@@ -332,7 +324,7 @@ vues.lecon=i=>{const l=C.lecons[i=+i];if(!l)return vues.grammaire();
       poser(fin(ok===n?'Leçon sue':'Leçon terminée',el('p',pl(ok,'bonne réponse','bonnes réponses')+' du premier coup sur '+n+'.'+(l.C.length?' '+(l.C.length>1?'Ses '+l.C.length+' points essentiels reviendront':'Son point essentiel reviendra')+' dans vos cartes.':'')),el('p',el('a.lien',{href:'#/lecon/'+i,onclick(e){e.preventDefault();aller()}},'Relire la leçon'))))}))}},'S’exercer');
   return[...titreVue(l.titre,'Leçon '+(i+1)+' · journée '+l.jour),el('div.texte',l.t.map(t=>el('p',riche(t)))),
     modeles(l),
-    l.E.length&&el('div.exemples',l.E.map(e=>el('div.exemple',el('p',{lang:''},phraseTouchable(e[0]),oreille(e[0])),el('p.traduit',e[1])))),
+    l.E.length&&el('div.exemples',l.E.map(e=>el('div.exemple',el('p',{lang:''},phraseTouchable(e[0])),el('p.traduit',e[1])))),
     el('p.suite',commencer)]};
 vues.exercices=()=>{const q=melange(10);return interroger(q,'Exercices',(ok,n)=>{noterJour(3);if(leconDu(S.j.n)<0)faire('lecon');garder();poser(fin('Exercices terminés',el('p',pl(ok,'bonne réponse','bonnes réponses')+' du premier coup sur '+n+'.'),el('p',el('button.lien',{type:'button',onclick:aller},'Encore dix'))))})};
 vues.grammaire=()=>{const vue=new Set(leconsVues());return[...titreVue('Grammaire','Soixante-douze leçons, dans l’ordre du programme.'),
@@ -352,7 +344,7 @@ vues.lecture=i=>{const t=C.lectures[i=+i];if(!t)return vues.programme();const ne
     poser(fin('Texte lu',el('p',pl(ok,'bonne réponse','bonnes réponses')+' du premier coup sur '+m+'.'),el('p',el('button.lien',{type:'button',onclick:aller},'Relire le texte'))))}))}},'Répondre aux questions');
   return[...titreVue(t.titre,[t.source+' · journée '+(i+1),n?' · vous connaissez '+Math.round(100*su/n)+'\u00a0% des mots':'']),
     el('div.lecture'+(t.vers?'.vers':''),{id:'livre'},lignes),
-    el('p.aide','Touchez un mot pour son sens et son analyse. Les mots du jour sont soulignés.'),el('p.suite',b,' ',tout,' ',voix()&&el('button.lien',{type:'button',onclick(){speechSynthesis.speaking?speechSynthesis.cancel():dire(t.la.join(' '))}},'Écouter'))]};
+    el('p.aide','Touchez un mot pour son sens et son analyse. Les mots du jour sont soulignés.'),el('p.suite',b,' ',tout)]};
 vues.programme=()=>[...titreVue('Programme','Cent quatre-vingts journées, de l’alphabet aux poètes. Tout est ouvert : on peut lire en avance ou revenir en arrière.'),
   ETAPES.slice(0,4).map((e,k)=>{const f=Math.min(ETAPES[k+1][0],FIN+1),ici=S.j.n>=e[0]&&S.j.n<f;return el('details.etape',{open:ici},el('summary',el('b',e[1]),el('span','journées '+e[0]+' à '+(f-1))),el('p.sous',riche(e[2])),
     el('ol.index',Array.from({length:f-e[0]},(_,x)=>{const n=e[0]+x,l=leconDu(n),t=C.lectures[n-1];return el('li'+(n===S.j.n?'.ici':n<S.j.n?'.fait':''),el('span.num',n),el('span.quoi',el('a',{href:'#/lecture/'+(n-1)},t.titre),l>=0&&el('a.sec',{href:'#/lecon/'+l},riche(C.lecons[l].titre))),S.textes[n-1]&&el('span','lu'))})))}),
@@ -377,7 +369,7 @@ vues.dictionnaire=(q='')=>{
 vues.mot=async k=>{k=decodeURIComponent(k);if(!mot(k))await dictionnaire().catch(()=>{});const m=mot(k)||C.mots.find(x=>nu(x[0])===k);if(!m)return vues.dictionnaire(k);
   const c=carteDe(m),ns=TOUT(m),dans=m.i==null?[]:C.lectures.map((t,i)=>t.la.some(s=>[...s.matchAll(MOT)].some(x=>motsDe(x[0],debutPhrase(s,x.index))[0]?.mot===m))?i:-1).filter(i=>i>=0),o=el('p.origine',{hidden:true});
   origines().then(e=>{const t=e.get(latin.net(latin.vedette(m)));if(t){o.append(...t.split('*').map((x,i)=>i%2?el('i',{lang:''},x):x));o.hidden=false}});
-  return[el('h2.titre',{lang:''},vedette(m),oreille(vedette(m))),el('p.sous',{lang:''},suite(m)),el('p.sens',sens(m)),o,exemple(m),
+  return[el('h2.titre',{lang:''},vedette(m)),el('p.sous',{lang:''},suite(m)),el('p.sens',sens(m)),o,exemple(m),
     el('p.outils',c?el('span.doux',c[6]===2?'Carte écartée':'Dans vos cartes, prochaine révision '+(c[2]<=ceJour()?'aujourd’hui':'dans '+delai(c[2]-ceJour()))):S.file.includes(m[0])?el('span.doux','Au programme de vos prochains mots'):ajouter(m),c?.[6]===2&&el('button.lien',{type:'button',onclick(){c[6]=1;c[3]=secondes();garder();aller()}},'La remettre')),
     dans.length>0&&el('p.sous','À lire dans ',dans.slice(0,5).map((i,x)=>[x?', ':'',el('a',{href:'#/lecture/'+i},C.lectures[i].titre)]),dans.length>5?' et '+(dans.length-5)+' autres textes.':'.'),
     ns.length>0&&cachable(tableaux(m,ns))]};
@@ -435,15 +427,16 @@ vues.reglages=()=>{
 const poser=x=>{fermerFiche();zone.replaceChildren(...[x].flat(4).filter(Boolean));scrollTo(0,0);if(!calme.matches)zone.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,.8,.3,1)'})};
 let tourVue=0;
 const aller=async()=>{
-  const moi=++tourVue,[nom='',arg]=location.hash.replace(/^#\/?/,'').split('/'),vue=vues[nom]?nom:'';clavier=null;self.speechSynthesis?.cancel();
+  const moi=++tourVue,[nom='',arg]=location.hash.replace(/^#\/?/,'').split('/'),vue=vues[nom]?nom:'';clavier=null;
   document.body.classList.toggle('dedans',!!vue);document.body.classList.toggle('seance',/^(cartes|nouveaux|exercices|defi|test)$/.test(vue));$('retour').href=vue?'#/':'../';$('retour').setAttribute('aria-label',vue?'Retour au programme du jour':'Retour au menu principal');
   for(const a of document.querySelectorAll('.onglets a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#/'+({lecon:'grammaire',tableaux:'grammaire',exercices:'grammaire',lecture:'programme',test:'programme',mot:'dictionnaire'}[vue]??vue));
   const r=await vues[vue](arg);if(moi===tourVue)poser(r)};
+// Quitter le cours : toujours vers l'étude. Sans cela, passage.js reculerait d'un pas dans l'historique, donc d'un écran du cours à l'autre.
+document.addEventListener('click',e=>{const a=e.target.closest?.('.menu,h1 a');if(!a||a.getAttribute('href')[0]==='#'||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();location.href=a.href});
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;const deja=e.defaultPrevented;e.preventDefault();if(deja)return;if(location.hash===a.getAttribute('href')||!location.hash&&a.getAttribute('href')==='#/')aller();else location.hash=a.getAttribute('href')});
 addEventListener('hashchange',aller);
 // L'abeille bat des ailes et mène à la phrase au hasard.
 const abeille=$('abeille');const battre=()=>{if(calme.matches)return;abeille.querySelectorAll('.aile').forEach((a,i)=>{const s=i?1:-1;a.animate(Array.from({length:9},(_,k)=>({transform:k===8?'none':`rotate(${(k%2?7:-14)*s}deg)`})),{duration:620,easing:'ease-in-out'})})};abeille.addEventListener('pointerenter',battre);setTimeout(battre,1500);setInterval(()=>!document.hidden&&battre(),14000);
-document.body.classList.toggle('parle',!!voix());
 preparer().then(()=>{aller()}).catch(()=>{zone.replaceChildren(el('p.sous','Le cours n’a pas pu être chargé.'),el('p',el('button.b',{type:'button',onclick(){location.reload()}},'Réessayer')))});
 if(self.essai)self.essai({get S(){return S},set S(x){S=x},get C(){return C},qForme,qCas,qTrou,qComposer,qTraduction,qSens,melange,engendrer,resume,dateRomaine,synchro,nouveaux,dues,aller,tableaux,TOUT}); // pour les essais
 }
