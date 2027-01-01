@@ -130,7 +130,7 @@ const nouveaux=n=>{ // les mots demandés par l'élève d'abord, puis ceux du pr
 const resteMots=()=>Math.max(0,S.reg.mots-S.j.mots);
 const texteDu=n=>n<=FIN?n-1:107+(n-FIN-1)%73;
 const pas=()=>{const n=S.j.n,du=dues().length,r=Math.min(du,quota()),m=resteMots(),l=leconDu(n);return[
-  {id:'cartes',nom:'Réviser',detail:r?pl(r,'carte')+' à revoir'+(du>r?', et '+(du-r)+' en retard pour les jours suivants':''):du?pl(du,'carte')+' en retard, pour demain':S.cartes&&Object.keys(S.cartes).length?'Rien à revoir pour le moment':'Vos cartes viendront ici dès demain',fait:!r,lien:'#/cartes',sec:r*7},
+  {id:'cartes',nom:'Réviser',detail:r?pl(r,'carte')+' à revoir'+(du>r?', et '+(du-r)+' en retard pour les jours suivants':''):du?pl(du,'carte')+' en retard, pour demain':S.cartes&&Object.keys(S.cartes).length?'Rien à revoir pour le moment':'Vos cartes viendront ici dès demain',fait:!r,lien:'#/cartes',sec:r*10},
   {id:'mots',nom:'Mots nouveaux',detail:m?pl(m,'mot')+(S.j.mots?' encore':'')+' à apprendre':pl(S.j.mots,'mot appris','mots appris'),fait:!m,lien:'#/nouveaux',sec:m*28},
   l>=0?{id:'lecon',nom:'Leçon',detail:C.lecons[l].titre,fait:!!S.j.lecon,lien:'#/lecon/'+l,sec:300}:{id:'lecon',nom:'Exercices',detail:'Dix questions sur les leçons déjà vues',fait:!!S.j.lecon,lien:'#/exercices',sec:150},
   {id:'texte',nom:n>FIN?'Relecture':'Lecture',detail:C.lectures[texteDu(n)].titre,fait:!!S.j.texte,lien:'#/lecture/'+texteDu(n),sec:270}]};
@@ -264,14 +264,35 @@ const seance=(cles,neufs,fini)=>{ // cles : cartes dues ; neufs : mots à prése
       clavier=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();b.click()}};
       boite.replaceChildren(compte,el('div.carte',el('p.recto',f.recto,son),el('div.verso',f.verso)),el('p.boutons',b,su),el('p.pied',annuler))}
     else{
-      const verso=el('div.verso',{hidden:true},f.verso),b=el('button.b.p',{type:'button',onclick:decouvrir},'Voir la réponse'),bas=el('p.boutons',b);
-      const c=el('div.carte.fermee',{onclick(e){if(verso.hidden&&!e.target.closest('button,a'))decouvrir()}},el('p.recto',f.recto,son),verso);
-      function decouvrir(){verso.hidden=false;c.classList.remove('fermee');if(x.k[0]==='r'&&f.m)verso.firstChild.append(oreille(vedette(f.m)));
-        const n=[1,2,3,4].map(g=>srs.jours(carte,g,jour,S.reg.visee));
-        bas.className='boutons notes';bas.replaceChildren(...['Oublié','Difficile','Su','Facile'].map((t,i)=>el('button.b.n'+(i+1),{type:'button',onclick(){noter(i+1)}},el('span',t),el('small',i?delai(n[i]):'tout de suite'))));
-        clavier=e=>{const g=e.key===' '||e.key==='Enter'?3:+e.key;if(g>=1&&g<=4){e.preventDefault();noter(g)}}}
-      clavier=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();decouvrir()}};
-      boite.replaceChildren(compte,c,bas,el('p.pied',annuler,carte&&[' ',el('button.lien',{type:'button',onclick(){S.cartes[x.k][6]=2;S.cartes[x.k][3]=secondes();garder();montrer()}},'Ne plus montrer')]))}
+      const ecrit=!!f.m,envers=x.k[0]==='r',verso=el('div.verso',{hidden:true},f.verso),bas=el('p.boutons'),avis=el('div.avis',{'aria-live':'polite'});
+      const notes=de=>{const n=[1,2,3,4].map(g=>srs.jours(carte,g,jour,S.reg.visee));
+        bas.className='boutons notes n-'+(5-de);bas.replaceChildren(...['Oublié','Difficile','Su','Facile'].map((t,i)=>i+1>=de&&el('button.b.n'+(i+1),{type:'button',onclick(){noter(i+1)}},el('span',t),el('small',i?delai(n[i]):'tout de suite'))).filter(Boolean));
+        clavier=e=>{if(e.repeat)return;const g=e.key===' '||e.key==='Enter'?3:+e.key;if(g>=de&&g<=4){e.preventDefault();noter(g)}}};
+      const ouvrir=()=>{verso.hidden=false;c.classList.remove('fermee');if(envers&&f.m)verso.firstChild.append(oreille(vedette(f.m)))};
+      // Les boutons se voient sans que la réponse quitte l'écran.
+      const montrerBas=()=>{const d=Math.min(bas.getBoundingClientRect().bottom+96-innerHeight,c.getBoundingClientRect().top-8);if(d>0)scrollBy({top:d,behavior:calme.matches?'auto':'smooth'})};
+      const c=el('div.carte.fermee'+(ecrit?'.ecrite':''),{onclick(e){if(!ecrit&&verso.hidden&&!e.target.closest('button,a'))decouvrir()}},el('p.recto',f.recto,son),avis,verso);
+      function decouvrir(){ouvrir();notes(1)}
+      if(!ecrit){ // un point de grammaire : on se répond à soi-même
+        bas.append(el('button.b.p',{type:'button',onclick:decouvrir},'Voir la réponse'));clavier=e=>{if(!e.repeat&&(e.key===' '||e.key==='Enter')){e.preventDefault();decouvrir()}}}
+      else{ // un mot : la réponse se tape ; un seul de ses sens suffit, les autres sont alors montrés
+        const attendu=envers?vedette(f.m):sens(f.m),champ=el('input',{type:'text','aria-label':envers?'Le mot latin':'Le sens en français',placeholder:envers?'en latin':'en français',autocomplete:'off',autocapitalize:'none',autocorrect:'off',spellcheck:'false',enterkeyhint:'done'});
+        const juste=(r,force)=>{ouvrir();champ.blur();const l=envers?[attendu]:reponse.separer(attendu),autres=l.filter((_,i)=>!r.trouves.includes(i));
+          avis.replaceChildren(el('p.verdict.juste',force?'Compté juste.':r.presque?['Recte, à une lettre près\u00a0: ',envers?la(attendu):l[r.trouves[0]],'.']:['Recte\u00a0! ',!envers&&r.trouves.map(i=>l[i]).join(', ')]),...!envers&&autres.length?[el('p.autres',force?'Ses sens\u00a0: ':autres.length>1?'Autres sens\u00a0: ':'Autre sens\u00a0: ',el('b',autres.join(', ')),'.')]:[]);
+          if(!envers&&!force)verso.querySelector('.sens').hidden=true;notes(2);montrerBas()};
+        const faux=t=>{ouvrir();champ.blur();avis.replaceChildren(el('p.verdict.faux',t?['Non, pas «\u00a0'+t+'\u00a0».']:'À revoir.'));
+          const b=el('button.b.p',{type:'button',onclick(){noter(1)}},'Continuer');bas.replaceChildren(b,t?el('button.lien',{type:'button',onclick(){juste({trouves:[]},true)}},'Ma réponse était bonne'):'');
+          montrerBas();clavier=e=>{if(!e.repeat&&(e.key===' '||e.key==='Enter')){e.preventDefault();b.click()}}};
+        const verifier=()=>{const t=champ.value.trim();if(!t)return champ.focus();
+          const r=envers?reponse.jugerLatin(t,latin.vedette(f.m),latin.net):reponse.juger(t,attendu);if(r.trouves.length)return juste(r);
+          // Deux mots latins s'écrivent parfois de même : le sens de l'autre n'est pas une faute, on redemande.
+          const autre=!envers&&C.mots.find(m=>m!==f.m&&latin.net(latin.vedette(m))===latin.net(latin.vedette(f.m))&&sens(m)&&reponse.juger(t,sens(m)).trouves.length);
+          if(autre){avis.replaceChildren(el('p',['C’est le sens d’un autre ',la(nu(autre[0].replace(/\d$/,'')),'i'),'. Celui-ci\u00a0: ',entree(f.m),'.']));champ.select();return}
+          faux(t)};
+        const form=el('form.saisie',{onsubmit(e){e.preventDefault();verifier()}},champ,el('button.b.p',{type:'submit'},'Vérifier'));
+        bas.append(form,el('button.lien',{type:'button',onclick(){faux('')}},'Je ne sais pas'));clavier=null;c.champ=champ}
+      boite.replaceChildren(compte,c,bas,el('p.pied',annuler,carte&&[' ',el('button.lien',{type:'button',onclick(){S.cartes[x.k][6]=2;S.cartes[x.k][3]=secondes();garder();montrer()}},'Ne plus montrer')]));
+      if(c.champ){if(boite.isConnected)c.champ.focus({preventScroll:true});else setTimeout(()=>c.champ.isConnected&&c.champ.focus({preventScroll:true}),30)}}
     function noter(g){
       passe.push({x,avant:carte,hist:structuredClone(S.hist),j:{...S.j},fileMots:[...S.file],file:[x,...file],faites,bonnes});if(passe.length>20)passe.shift();
       const premiere=!carte;S.cartes[x.k]=srs.noter(carte,g,jour,secondes(),S.reg.visee);

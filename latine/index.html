@@ -73,6 +73,7 @@ p{margin:.6em 0}
 .compte{margin:0 0 14px;font-size:16px;color:var(--soft)}
 .carte{min-height:300px;padding:30px 24px 24px;border:1px solid rgb(var(--trait)/.35);border-radius:10px;background:var(--panneau)}
 .carte.fermee{display:grid;place-content:center;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ecrite.fermee{min-height:150px}
 .recto{margin:0;font-size:calc(clamp(29px,6.4vw,38px)*var(--taille,1));line-height:1.2;text-wrap:balance;overflow-wrap:break-word}
 .verso{margin-top:16px;padding-top:4px;border-top:1px solid rgb(var(--trait)/.28)}
 .sens{margin:.5em 0 .1em;font-size:calc(23px*var(--taille,1));line-height:1.3}
@@ -83,6 +84,9 @@ p{margin:.6em 0}
 .boutons{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
 .notes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .notes .b{padding:9px 4px}.notes span,.notes small{display:block}.notes small{font-size:14px;line-height:1.25;color:var(--soft)}
+.notes.n-3{grid-template-columns:repeat(3,1fr)}
+.saisie{display:flex;gap:10px;flex:1 0 100%;margin:0}.saisie input{flex:1}
+.avis p{margin:.6em 0 0}.avis .autres b{font-weight:500}.avis .autres{font-size:20px;line-height:1.35}
 .pied{display:flex;gap:0 22px;flex-wrap:wrap;min-height:44px;margin:12px 0 0;padding-right:70px}
 /* Les questions. */
 .enonce{margin:0 0 20px;font-size:calc(21px*var(--taille,1));line-height:1.4}.enonce b{font-weight:500}
@@ -140,7 +144,7 @@ summary::after{content:"";flex:none;width:8px;height:8px;margin-left:auto;border
 [open]>summary::after{transform:rotate(225deg)}
 summary b{font-weight:500;font-size:20px}summary span{color:var(--soft);font-size:16px}
 details>:last-child:not(summary){margin-bottom:22px}
-input[type=search],input[type=password],input[type=time]{min-height:48px;padding:9px 14px;border:1px solid rgb(var(--trait)/.5);border-radius:6px;background:var(--panneau);font-size:20px;-webkit-appearance:none;appearance:none}
+input[type=search],input[type=text],input[type=password],input[type=time]{min-height:48px;padding:9px 14px;border:1px solid rgb(var(--trait)/.5);border-radius:6px;background:var(--panneau);font-size:20px;-webkit-appearance:none;appearance:none}
 input[type=search]{width:100%}::-webkit-search-cancel-button{display:none}input::placeholder{color:var(--soft);opacity:.75}
 .cle{display:flex;gap:10px}.cle input{flex:1}
 /* Les progrès. */
@@ -175,9 +179,10 @@ input[type=search]{width:100%}::-webkit-search-cancel-button{display:none}input:
 </main>
 <div class="molette"></div>
 <script src="../compte.js?v=1"></script>
-<script src="latin.js?v=ed885b6a"></script>
-<script src="srs.js?v=ed885b6a"></script>
-<script src="cours.js?v=ed885b6a" data-version="ed885b6a"></script>
+<script src="latin.js?v=c5684c7d"></script>
+<script src="srs.js?v=c5684c7d"></script>
+<script src="reponse.js?v=c5684c7d"></script>
+<script src="cours.js?v=c5684c7d" data-version="c5684c7d"></script>
 <i id="pret" hidden></i>
 </body>
 </html>
