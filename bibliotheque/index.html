@@ -41,7 +41,6 @@ h1{width:fit-content;margin:0 auto 10px;font-weight:500;font-size:clamp(32px,6vw
 #outils button::after{content:'';position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;background:var(--ink);transform:rotate(45deg) scale(0);transition:transform .35s var(--doux)}
 #outils button[aria-pressed=true],#outils button[aria-expanded=true]{color:var(--ink)}
 #outils button[aria-pressed=true]::after,#outils button[aria-expanded=true]::after{transform:rotate(45deg)}
-#emporter{grid-column:2/4}
 /* Le fleuron des couvertures : trois losanges, entre deux filets s'il le faut. */
 .fleuron{display:flex;align-items:center;justify-content:center;gap:8px;height:9px;color:var(--ink)}
 .fleuron i{width:6px;height:6px;background:currentColor;transform:rotate(45deg)}.fleuron::before,.fleuron::after{content:'';width:3.5px;height:3.5px;background:currentColor;transform:rotate(45deg)}
@@ -92,9 +91,6 @@ h1{width:fit-content;margin:0 auto 10px;font-weight:500;font-size:clamp(32px,6vw
 /* Les livres à emporter : un auteur se déplie sur ses œuvres. */
 #libres>p{margin:0 0 12px;text-align:center;font-style:italic;color:var(--soft);line-height:1.4;text-wrap:balance}
 #libres>button::before{content:'';order:1;flex:1;min-width:14px;border-bottom:1.5px dotted rgb(var(--trait)/.5)}#libres>button small{order:2;margin:0;overflow:hidden;text-overflow:ellipsis}
-/* L'inverse : apporter son propre livre, comme par le codex « + ». */
-.apport{display:flex;justify-content:center;margin:0 0 14px}
-.lignes .apport button{display:block;width:auto;min-height:44px;margin:0;padding:8px 20px;border:1px solid rgb(var(--trait)/.55);outline:1px solid rgb(var(--trait)/.25);outline-offset:-5px;border-radius:2px;font-size:18px;text-align:center}
 #libres ul{margin:0 0 12px;padding:0 0 0 16px;list-style:none;border-left:1px solid rgb(var(--trait)/.35)}
 #libres li button{font-size:18px}#libres .tout{font-style:italic}
 #libres h3{margin:14px 0 4px;font-weight:400;font-size:15.5px;font-style:italic;color:var(--soft)}
@@ -153,7 +149,7 @@ h1{width:fit-content;margin:0 auto 10px;font-weight:500;font-size:clamp(32px,6vw
 <div class="fleuron filet" aria-hidden="true"><i></i></div>
 <div role="group" aria-label="Chercher"><span aria-hidden="true">Chercher par</span><button type="button" data-cherche="titre" aria-expanded="false" aria-controls="cherche" aria-label="Chercher par titre">titre</button><button type="button" data-cherche="auteur" aria-expanded="false" aria-controls="cherche" aria-label="Chercher par auteur">auteur</button></div>
 <div role="group" aria-label="Classer de A à Z"><span aria-hidden="true">Classer par</span><button type="button" data-ordre="titre" aria-pressed="false" aria-label="Classer par titre, de A à Z">titre</button><button type="button" data-ordre="auteur" aria-pressed="false" aria-label="Classer par auteur, de A à Z">auteur</button></div>
-<div role="group" aria-label="Télécharger"><span aria-hidden="true">Télécharger</span><button type="button" id="emporter" aria-pressed="false" aria-controls="libres" aria-label="Télécharger les livres libres de droits, en EPUB">un livre en EPUB</button></div>
+<div role="group" aria-label="Livre EPUB"><span aria-hidden="true">Livre EPUB</span><button type="button" id="apporter" aria-label="Ajouter un livre depuis vos fichiers">ajouter</button><button type="button" id="emporter" aria-pressed="false" aria-controls="libres" aria-label="Télécharger les livres libres de droits, en EPUB">télécharger</button></div>
 <div class="fleuron filet" aria-hidden="true"><i></i></div>
 </div>
 <form id="cherche" role="search" hidden><input id="mot" type="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" id="vider" aria-label="Fermer la recherche"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button></form>
@@ -232,7 +228,7 @@ h1{width:fit-content;margin:0 auto 10px;font-weight:500;font-size:clamp(32px,6vw
 <p id="avis" role="status" hidden></p>
 <p id="rien" role="status" hidden></p>
 <section id="trouves" class="lignes" hidden><h2>Dans les codex</h2><div></div></section>
-<section id="libres" class="lignes" aria-label="Livres à télécharger" hidden><p>Les livres libres de droits, un par un. Choisissez un auteur, puis une œuvre.</p><div class="apport"><button type="button" id="apporter">Ajouter un EPUB à la bibliothèque</button></div></section>
+<section id="libres" class="lignes" aria-label="Livres à télécharger" hidden><p>Les livres libres de droits, un par un. Choisissez un auteur, puis une œuvre.</p></section>
 <button id="lecteur-compte" type="button"></button>
 <div class="molette"></div>
 </main>
@@ -439,13 +435,13 @@ const nommerLecteur=()=>{const l=compte.lecteur();$('lecteur-compte').textConten
 $('lecteur-compte').addEventListener('click',()=>compte.ouvrir());
 const avis=t=>{$('avis').textContent=t;$('avis').hidden=!t};
 plus.firstElementChild.addEventListener('blur',e=>e.currentTarget.classList.remove('sans-cadre'));
-// Deux chemins pour apporter un livre : le codex « + » et le bouton de la section « Télécharger ».
+// Deux chemins pour apporter un livre : le codex « + » et le bouton « ajouter » du menu.
 const apporter=()=>{if(!plus.firstElementChild.ariaBusy){avis('');$('fichier').click()}};
 plus.firstElementChild.addEventListener('click',apporter);$('apporter').addEventListener('click',apporter);
 $('fichier').addEventListener('change',async()=>{
   const [fichier]=$('fichier').files,b=plus.firstElementChild,dit=b.querySelector('.titre');$('fichier').value='';
   if(!fichier)return;
-  const nom=$('apporter').textContent;b.ariaBusy=$('apporter').ariaBusy='true';dit.textContent='lecture…';$('apporter').textContent='Lecture du livre…';avis('');
+  const nom=$('apporter').textContent;b.ariaBusy=$('apporter').ariaBusy='true';dit.textContent='lecture…';$('apporter').textContent='lecture…';avis('');
   try{
     const livre=await ebooks.lire(fichier);await gardes;
     let garde=true;await ebooks.garder(livre).catch(()=>{garde=false});
