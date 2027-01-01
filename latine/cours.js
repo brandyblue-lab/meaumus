@@ -222,10 +222,11 @@ const melange=n=>{ // un entraînement : les leçons récentes et les moins sues
   const vues=leconsVues(),r=[],poids=i=>(1.2-(S.lecons[i]??.6))*(1+4/(1+(vues.length-vues.indexOf(i))/3));
   const tirer=()=>{let t=vues.reduce((a,i)=>a+poids(i),0)*Math.random();for(const i of vues)if((t-=poids(i))<=0)return i;return vues.at(-1)};
   const lus=C.lectures.slice(Math.max(0,Math.min(S.j.n,FIN)-13),Math.min(S.j.n,FIN)),phrase=()=>{const t=lus[hasard(lus.length)],court=[...t.la.keys()].filter(i=>t.la[i].length<150),i=court[hasard(court.length)]??0;return[t.la[i],t.fr[i]]};
-  for(let k=0;k<80&&r.length<n;k++){const x=r.length%5;let q;
+  let echecs=0; // les premiers jours, tous les genres de questions n'existent pas encore : on passe au suivant
+  for(let k=0;k<200&&r.length<n;k++){const x=(r.length+echecs)%5;let q;
     if(x<3){const i=tirer();q=x===2?C.lecons[i].Q.length&&qQuiz(C.lecons[i].Q[hasard(C.lecons[i].Q.length)]):engendrer(i,1)[0]}
     else if(x===3)q=qTrou(...phrase());else{const e=C.lecons.filter((_,i)=>vues.includes(i)).flatMap(l=>l.E);q=qComposer(...e[hasard(e.length)])}
-    if(q&&!r.some(y=>y.enonce.map(z=>z.textContent??z).join()===q.enonce.map(z=>z.textContent??z).join()))r.push(q)}
+    if(q&&!r.some(y=>y.enonce.map(z=>z.textContent??z).join()===q.enonce.map(z=>z.textContent??z).join()))r.push(q);else echecs++}
   return r};
 
 // Les vues.
