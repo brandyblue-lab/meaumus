@@ -31,12 +31,12 @@
 /* Le grand livre, présent seulement le temps d'un mouvement (.anime). La page de droite est la page de lecture elle-même. */
 .volume{position:absolute;inset:0}
 .reliure,.fond{display:none}
-.anime.anime{background:none;pointer-events:none}
+#lecteur.anime{background:none;pointer-events:none}
 .anime .fond{display:block;position:absolute;inset:0;background:var(--bg)}
 .anime .reliure{display:block;position:absolute;left:50%;top:50%;width:var(--l);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--l)/-2);transform:scale(var(--z));pointer-events:none}
 .reliure>*{position:absolute;inset:0}
 /* Le plat du dessous et la tranche des pages, qui dépassent un peu de la page. */
-.reliure .dessous{inset:-1.4% -2.6% -1.4% 0;border-radius:1px 5px 5px 1px;background:var(--champ);box-shadow:0 14px 34px var(--ombre)}
+.reliure .dessous{inset:-1.4% -2.6% -1.4% 0;border-radius:1px 5px 5px 1px;background:var(--cuir,var(--champ));box-shadow:0 14px 34px var(--ombre)}
 .reliure .tranche{inset:0 -1.3% 0 0;background:repeating-linear-gradient(90deg,var(--bg) 0 1px,rgb(var(--trait)/.55) 1px 2px),var(--bg)}
 .reliure .papier{background:var(--bg)}
 /* La nuit, les pages du livre se détachent un peu du fond, puis rejoignent sa couleur. */
@@ -54,7 +54,7 @@
 .reliure .sous-plat{inset:-1.4% -2.6% -1.4% 0}
 .volume .depasse{position:absolute;top:0;height:100%;fill:var(--champ)}
 /* L'intérieur de la couverture : le cuir replié autour de la garde. */
-.reliure .garde{inset:-1.4% 100% -1.4% auto;width:102.6%;background:var(--champ);border-radius:5px 1px 1px 5px}
+.reliure .garde{inset:-1.4% 100% -1.4% auto;width:102.6%;background:var(--cuir,var(--champ));border-radius:5px 1px 1px 5px}
 .garde::after{content:'';position:absolute;inset:1.4% 0 1.4% 2.6%;background:linear-gradient(270deg,var(--ombre),transparent 26%),var(--panneau)}
 @media(prefers-reduced-motion:reduce){#codex svg,#choix button,#voisins button{transition:none}}
 /* Le dé, en bas à gauche : dans un codex, un fragment de ce codex ; sur l'étalage de la bibliothèque, un fragment de tous. */
@@ -65,10 +65,28 @@
 /* La couverture d'un codex de la bibliothèque : cuir et filets, une pièce de papier où sont estampés l'icône et l'auteur. Tout suit sa largeur (cqw) :
    la petite, sur l'étalage, et la grande, qui s'ouvre, sont le même dessin. */
 .couv{position:absolute;inset:0;container-type:inline-size;background:var(--bg);border-radius:inherit;overflow:hidden;color:var(--ink);text-align:center}
-.couv>.cuir{position:absolute;inset:0;width:100%;height:100%}.couv>.cuir path{fill:var(--champ)}
-.couv>.piece{position:absolute;left:21.5%;right:8.5%;top:17%;bottom:17%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqw}
-.couv .piece svg{display:block;width:calc(55cqw*var(--k,1));height:calc(55cqw*var(--k,1));overflow:visible;margin:calc((1 - var(--k,1))*27.5cqw) 0}
+.couv>.cuir{position:absolute;inset:0;width:100%;height:100%}.couv>.cuir path{fill:var(--cuir,var(--champ))}
+.couv>.piece{position:absolute;left:21.5%;right:8.5%;top:17%;bottom:17%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6cqw}
+.couv .piece svg{display:block;width:calc(33cqw*var(--k,1));height:calc(33cqw*var(--k,1));overflow:visible;margin:calc((1 - var(--k,1))*16.5cqw) 0}
 .couv .piece b{font:400 14.5cqw/1.1 var(--police);letter-spacing:.01em;white-space:nowrap}
+/* Le dos d'un codex sur l'étagère : du cuir à filets, l'auteur et le titre de bas en haut, l'icône au pied. Tout suit sa hauteur (cqh) :
+   celui de l'étagère et celui qui en sort sont le même dessin. --lettre : ce qui est doré sur le cuir. */
+.dos{position:relative;display:block;width:100%;height:100%;container-type:size;overflow:hidden;border-radius:2px 2px 1px 1px;background:var(--bg);--lettre:var(--bg);color:var(--lettre)}
+[data-nuit] .dos{--lettre:var(--ink)}
+.dos>.cuir{position:absolute;inset:0;width:100%;height:100%}.dos>.cuir path{fill:var(--cuir,var(--champ))}
+.dos .inscrit{position:absolute;left:0;right:0;top:11%;bottom:21.5%;display:flex;align-items:center;justify-content:center;gap:0 .75em;writing-mode:vertical-rl;text-orientation:sideways;transform:rotate(180deg);font:400 7cqh/1.12 var(--police);white-space:nowrap}
+.dos .inscrit.deux{flex-direction:column;gap:0}
+.dos .inscrit>*{min-height:0;max-height:100%;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.dos .inscrit>b{flex:none}
+.dos.papier .inscrit{color:var(--ink)}
+.dos .logo{position:absolute;left:50%;bottom:4%;width:min(12.6cqh,78cqw);height:12.6cqh;transform:translateX(-50%);display:grid;place-items:center}
+.dos .logo svg{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:1;overflow:visible}
+.dos .logo svg :is([fill="#0d0c0a"],.champ){fill:var(--lettre)}
+/* Le dos est rond : la lumière tombe au milieu. */
+.dos::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--ombre),transparent 30%,transparent 66%,var(--ombre));pointer-events:none}
+.face-dos{display:none;position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;pointer-events:none}.anime .face-dos{display:block}
+.face-dos>.dos{position:absolute;transform:none!important;transition:none}
+.penombre{position:absolute;inset:0;background:var(--ombre);border-radius:inherit}
 /* La page chargée dans la bibliothèque : rien d'elle que le lecteur, sur fond transparent. */
 .dans-loge,.dans-loge body{background:none!important;overflow:hidden}
 .dans-loge body>:not(dialog){display:none!important}

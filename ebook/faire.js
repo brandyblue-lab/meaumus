@@ -80,17 +80,17 @@ const image=(svg,l,hauteur)=>new Promise((oui,non)=>{const s=svg.cloneNode(true)
   i.onload=()=>oui(i);i.onerror=()=>non(Error('image'));i.src='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(s))});
 const lignes=(c,t,large)=>{const r=[];for(const m of t.split(' ')){const x=r.length?r[r.length-1]+' '+m:m;if(r.length&&c.measureText(x).width<=large)r[r.length-1]=x;else r.push(m)}return r};
 const couvrir=async(l,titre,auteur)=>{
-  const t=document.createElement('canvas');t.width=1000;t.height=1470;const c=t.getContext('2d'),couv=l.bouton.querySelector('.couv'),police=getComputedStyle(document.body).fontFamily;
+  const t=document.createElement('canvas');t.width=1000;t.height=1470;const c=t.getContext('2d'),couv=l.couv(),police=getComputedStyle(document.body).fontFamily;
   c.fillStyle=PAPIER;c.fillRect(0,0,1000,1470);
   c.drawImage(await image(couv.querySelector('.cuir'),1000,1470),0,0,1000,1470);
-  const k=(+couv.querySelector('.piece').style.getPropertyValue('--k')||1)*480;
-  c.drawImage(await image(couv.querySelector('.piece svg'),k,k),565-k/2,555-k/2,k,k);
+  const k=(+couv.querySelector('.piece').style.getPropertyValue('--k')||1)*288;
+  c.drawImage(await image(couv.querySelector('.piece svg'),k,k),565-k/2,600-k/2,k,k);
   await Promise.all([document.fonts.load(`100px ${police}`),document.fonts.load(`italic 60px ${police}`)]).catch(()=>{});
   c.fillStyle=ENCRE;c.textAlign='center';
   let n=124;do c.font=`${n-=4}px ${police}`;while(n>40&&c.measureText(auteur).width>620);
-  c.fillText(auteur,565,935);
+  c.fillText(auteur,565,875);
   let m=66,s;do{c.font=`italic ${m-=4}px ${police}`;s=lignes(c,titre,600)}while(m>30&&(s.length>3||s.some(x=>c.measureText(x).width>600)));
-  s.slice(0,4).forEach((x,i)=>c.fillText(x,565,1030+i*m*1.15));
+  s.slice(0,4).forEach((x,i)=>c.fillText(x,565,970+i*m*1.15));
   return new Promise((oui,non)=>t.toBlob(b=>b?oui(b):non(Error('couverture')),'image/jpeg',.9))};
 
 const STYLE=`body{margin:0 4%;line-height:1.45}h1{font-weight:normal;font-size:1.6em;text-align:center;margin:2em 0 1.4em;line-height:1.2}h2{font-weight:normal;font-size:1.2em;text-align:center;margin:1.8em 0 1em;line-height:1.25}
