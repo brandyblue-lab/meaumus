@@ -138,9 +138,17 @@ const accompli=()=>S.j.mots>=S.reg.mots&&S.j.lecon&&S.j.texte;
 const avancer=()=>{S.j={n:S.j.n+1,connus:S.j.connus,t:Date.now(),mots:0,lecon:0,texte:0,fin:0}};
 const verifierJour=()=>{if(accompli()){if(!S.j.fin){S.j.fin=ceJour();S.j.t=Date.now()}else if(S.j.fin<ceJour())avancer()}};
 const faire=quoi=>{if(quoi==='mots')S.j.mots++;else S.j[quoi]=1;S.j.t=Date.now();verifierJour()};
+// La couronne du jour : un quart de ses feuilles par étape accomplie ; celles qu'on vient de gagner poussent après les autres.
+const gagne=()=>accompli()?1:pas().filter(x=>x.fait).length/4;let vueAvant=[0,0];
+const couronneDuJour=()=>{const p=gagne(),avant=vueAvant[0]===S.j.n?vueAvant[1]:p;vueAvant=[S.j.n,p];return ornements.couronne(S.j.n,p,Math.min(avant,p))};
+const rang=i=>el('span.rang',{'aria-hidden':'true',lang:''},ornements.romain(i+1));
+const filet=()=>el('div.filet',{'aria-hidden':'true'},ornements.lierre());
+const bouger=(e,etapes,duree=420,delai=0)=>calme.matches||e.animate(etapes,{duration:duree,delay:delai,easing:'cubic-bezier(.22,.8,.3,1)',fill:'backwards'});
+const secouer=e=>bouger(e,[0,-7,6,-4,2,0].map(x=>({transform:`translateX(${x}px)`})),380);
+const LAUDES=['Recte','Optime','Bene','Euge'],laus=()=>LAUDES[hasard(4)];
 const serie=()=>{let j=ceJour(),n=0;if(!S.hist[j])j--;while(S.hist[j]){n++;j--}return n};
-const suivant=()=>{const p=pas().find(x=>!x.fait);return p?el('a.b.p',{href:p.lien},p.nom+(p.id==='cartes'||p.id==='mots'?'':'\u00a0: '+p.detail)):el('a.b.p',{href:'#/'},'Journée accomplie')};
-const fin=(titre,...corps)=>document.body.classList.remove('seance')??[el('section.bilan',el('h2',titre),corps,el('p.suite',suivant(),' ',el('a.lien',{href:'#/'},'Retour au programme')))];
+const suivant=()=>{const p=pas().find(x=>!x.fait);return p?el('a.b.p',{href:p.lien},p.nom,p.id==='cartes'||p.id==='mots'?'':['\u00a0: ',riche(p.detail)]):el('a.b.p',{href:'#/'},'Journée accomplie')};
+const fin=(titre,...corps)=>document.body.classList.remove('seance')??[el('section.bilan',el('div.medaille',(()=>{const avant=vueAvant[0]===S.j.n?vueAvant[1]:0,c=couronneDuJour();if(accompli()&&avant<1)setTimeout(()=>ornements.envol(abeille.querySelector('svg')),700);return c})()),el('h2',titre),corps,el('p.suite',suivant(),' ',el('a.lien',{href:'#/'},'Retour au programme')))];
 
 // Un mot latin que l'on peut toucher : sa fiche paraît en bas de l'écran.
 let fiche=null;
@@ -188,26 +196,27 @@ const qComposer=(s,fr)=>{ // remettre en latin, avec deux formes de trop ; l'ord
   const bas=([x,a])=>a&&/^\p{Lu}/u.test(a.mot[0])||!a?x:x.toLowerCase(),attendu=w.map(bas);
   return{enonce:['Dites en latin, dans l’ordre que vous voulez.',el('span.traduit.grand',fr)],morceaux:melanger([...attendu,...trop]),attendu,apres:[la(s,'b')]}};
 const interroger=(questions,titre,fini)=>{
-  const total=questions.length,file=[...questions],boite=el('section.question');let ok=0,rang=0,touches=null;
+  const total=questions.length,file=[...questions],boite=el('section.question'),branche=ornements.rameau();let ok=0,numero=0,faites=0,touches=null;
   const montrer=()=>{
     if(!file.length)return fini(ok,total);
-    const q=file.shift(),reprise=q.reprise;if(!reprise)rang++;
+    const q=file.shift(),reprise=q.reprise;if(!reprise)numero++;
     const suite=juste=>{if(juste&&!reprise)ok++;if(!juste&&!reprise)file.push({...q,reprise:true})};
-    const apres=el('div.apres',{'aria-live':'polite'}),mene=el('p.compte',titre+' · '+(reprise?'à reprendre':rang+' sur '+total));
-    const conclure=(juste,texte)=>{suite(juste);const b=el('button.b.p',{type:'button',onclick:montrer},file.length?'Continuer':'Terminer');
-      apres.append(...[el('p.verdict'+(juste?'.juste':'.faux'),juste?['Recte','Optime','Bene','Euge'][hasard(4)]+'\u00a0!':'Non.',texte&&[' ',texte])],...q.apres?[el('p',q.apres)]:[],el('p',b));
+    const apres=el('div.apres',{'aria-live':'polite'}),mene=el('p.compte',riche(titre),' · '+(reprise?'à reprendre':numero+' sur '+total));
+    const conclure=(juste,texte)=>{suite(juste);if(juste){faites++;branche.monter(faites/total)}else secouer(corps);const b=el('button.b.p',{type:'button',onclick:montrer},file.length?'Continuer':'Terminer');
+      apres.append(...[el('p.verdict'+(juste?'.juste':'.faux'),juste?[laus()+'\u00a0!',ornements.feuilles(3)]:'Non.',texte&&[' ',texte])],...q.apres?[el('p',q.apres)]:[],el('p',b));
       touches=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}};b.focus({preventScroll:true});const r=b.getBoundingClientRect();if(r.bottom>innerHeight-20)scrollBy({top:r.bottom-innerHeight+40,behavior:calme.matches?'auto':'smooth'})};
     let corps;
     if(q.morceaux){
       const pris=[],ligne=el('p.composee',{lang:''}),reserve=el('p.reserve',{lang:''});
-      const pose=()=>{ligne.replaceChildren(...pris.map(b=>b));valider.disabled=pris.length!==q.attendu.length};
-      for(const t of q.morceaux){const b=el('button.piece',{type:'button',onclick(){if(corps.fini)return;const i=pris.indexOf(b);if(i>=0){pris.splice(i,1);reserve.append(b)}else pris.push(b);pose()}},t);reserve.append(b)}
+      const pose=rendue=>{const tous=[...corps.querySelectorAll('.piece')],avant=tous.map(b=>b.getBoundingClientRect());if(rendue)reserve.append(rendue);ligne.replaceChildren(...pris);
+        tous.forEach((b,i)=>{const d=b.getBoundingClientRect(),x=avant[i].left-d.left,y=avant[i].top-d.top;if(x||y)bouger(b,[{transform:`translate(${x}px,${y}px)`},{transform:'none'}],340)});valider.disabled=pris.length!==q.attendu.length};
+      for(const t of q.morceaux){const b=el('button.piece',{type:'button',onclick(){if(corps.fini)return;const i=pris.indexOf(b);if(i>=0)pris.splice(i,1);else pris.push(b);pose(i>=0&&b)}},t);reserve.append(b)}
       const valider=el('button.b',{type:'button',disabled:true,onclick(){corps.fini=true;valider.remove();const juste=[...pris.map(b=>b.textContent)].sort().join()===[...q.attendu].sort().join();ligne.classList.add(juste?'juste':'faux');conclure(juste)}},'Vérifier');
       corps=el('div',ligne,reserve,el('p',valider));touches=e=>{if(e.key==='Enter'&&!valider.disabled&&valider.isConnected)valider.click()}}
     else{
-      const l=q.choix.map((c,i)=>el('button.choix',{type:'button',lang:q.latinLui?'':null,onclick(){if(corps.fini)return;corps.fini=true;const juste=i===q.bonne;l.forEach((b,k)=>{b.disabled=true;if(k===q.bonne)b.classList.add('juste')});if(!juste)l[i].classList.add('faux');conclure(juste)}},q.riche?riche(c):c));
+      const l=q.choix.map((c,i)=>el('button.choix',{type:'button',lang:q.latinLui?'':null,onclick(){if(corps.fini)return;corps.fini=true;const juste=i===q.bonne;l.forEach((b,k)=>{b.disabled=true;if(k===q.bonne)b.classList.add('juste')});if(!juste)l[i].classList.add('faux');conclure(juste)}},rang(i),el('span',q.riche?riche(c):c)));
       corps=el('div.liste-choix',l);touches=e=>{const n=+e.key;if(n>0&&n<=l.length)l[n-1].click()}}
-    boite.replaceChildren(mene,el('p.enonce',q.enonce),corps,apres);if(rang>1||reprise){const h=boite.getBoundingClientRect().top;if(h<0)scrollBy(0,h-16)}};
+    boite.replaceChildren(branche,mene,el('p.enonce',q.enonce),corps,apres);bouger(boite.querySelector('.enonce'),[{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}]);corps.querySelectorAll('.choix,.piece').forEach((b,i)=>bouger(b,[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],380,60+i*55));if(numero>1||reprise){const h=boite.getBoundingClientRect().top;if(h<0)scrollBy(0,h-16)}};
   clavier=e=>touches?.(e);montrer();document.body.classList.add('seance');return boite};
 let clavier=null;
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
@@ -228,20 +237,20 @@ const melange=n=>{ // un entraînement : les leçons récentes et les moins sues
 
 // Les vues.
 const vues={};
-const titreVue=(t,sous)=>[el('h2.titre',t),sous&&el('p.sous',sous)];
+const titreVue=(t,sous)=>[el('h2.titre',riche(t)),sous&&el('p.sous',sous)];
 vues['']=()=>{
   verifierJour();const n=S.j.n,p=pas(),reste=p.filter(x=>!x.fait),e=etape(n),min=Math.max(1,Math.round(reste.reduce((a,x)=>a+x.sec,0)/60)),l=C.locutions[ceJour()%C.locutions.length],s=serie(),neuf=!Object.keys(S.cartes).length&&n===1&&!S.j.connus;
   const fini=accompli();
   return[
     neuf&&el('p.accueillir','Du premier mot aux auteurs, en cent quatre-vingts journées d’une vingtaine de minutes : des cartes qui reviennent au bon moment, une leçon, une lecture. Rien à préparer, il suffit de suivre.'),
-    el('section.journee',el('h2','Journée '+n,el('small',' · '+e[1])),
+    el('section.journee',el('div.medaille',couronneDuJour()),el('h2','Journée '+n,el('small',' · '+e[1])),
       el('p.sous',fini?(reste.length?'Journée accomplie. De nouvelles cartes vous attendent.':'Journée accomplie. La suivante s’ouvrira demain matin.'):[pl(min,'minute')+' environ',s>1?' · '+pl(s,'jour')+' d’affilée':'']),
-      el('ol.pas',p.map(x=>el('li'+(x.fait?'.fait':''),el('a',{href:x.lien},el('b',x.nom),el('span',x.detail)),x.fait&&el('span.coche',{'aria-label':'fait'},svg('M4.5 12.8Q8 15 9.6 18.4Q13 10 19.6 5.4'))))),
+      el('ol.pas',p.map((x,i)=>el('li'+(x.fait?'.fait':''),{style:'--i:'+i},el('a',{href:x.lien},el('b',x.nom),el('span',riche(x.detail))),x.fait&&el('span.coche',{'aria-label':'fait'},svg('M4.5 12.8Q8 15 9.6 18.4Q13 10 19.6 5.4'))))),
       el('p.suite',reste.length?el('a.b.p',{href:reste[0].lien},neuf?'Commencer':'Continuer'):el('button.b',{type:'button',onclick(){avancer();garder();aller()}},'Prendre un jour d’avance'),neuf&&[' ',el('a.lien',{href:'#/test'},'J’ai déjà fait du latin')])),
     el('section.a-cote',
       el('p',el('a.lien',{href:'#/defi'},'Défi d’une minute'),S.record?' · record '+S.record:''),
       el('p',el('a.lien',{href:'#/exercices'},'Dix exercices de plus'))),
-    el('section.locution',el('p',la(l[0],'b')),el('p',l[1]+(l[2]?' ('+l[2]+')':''))),
+    filet(),el('section.locution',el('p',la(l[0],'b')),el('p',l[1]+(l[2]?' ('+l[2]+')':''))),
     el('p.date',{lang:''},majuscule(dateRomaine(new Date())))]};
 
 // Cartes.
@@ -252,35 +261,38 @@ const exemple=m=>{const x=m.i!=null&&C.exemples[m.i];if(!x)return null;const s=[
 const dosCarte=(m,envers)=>{const o=el('p.origine',{hidden:true});origines().then(e=>{const t=e.get(latin.net(latin.vedette(m)));if(t){o.append(...t.split('*').map((x,k)=>k%2?el('i',{lang:''},x):x));o.hidden=false}});
   return[envers?el('p.sens',la(vedette(m))):el('p.sens',sens(m)),el('p.suite-mot',{lang:''},entree(m)),exemple(m),o,m[2]!=='inv'&&el('p.outils',el('a.lien',{href:'#/mot/'+encodeURIComponent(m[0])},'Tableau'))]};
 const seance=(cles,neufs,fini)=>{ // cles : cartes dues ; neufs : mots à présenter
-  const file=[...neufs.map(m=>({k:'v'+m[0],neuf:true})),...cles.map(k=>({k}))],boite=el('section.cartes'),passe=[];let faites=0,bonnes=0;const total=file.length;
+  const file=[...neufs.map(m=>({k:'v'+m[0],neuf:true})),...cles.map(k=>({k}))],boite=el('section.cartes'),branche=ornements.rameau(),passe=[];let faites=0,bonnes=0;const total=file.length;
   const remettre=(x,d)=>file.splice(Math.min(d,file.length),0,x);
   const montrer=()=>{
     fermerFiche();if(!file.length)return fini(faites,bonnes);
     const x=file.shift(),f=face(x.k);if(!f)return montrer();const carte=S.cartes[x.k]||null,jour=ceJour();
+    branche.monter((total-file.length-1)/total);
+    const entrer=c=>bouger(c,[{opacity:0,transform:'translateX(34px) rotate(1.2deg)'},{opacity:1,transform:'none'}],460),coins=()=>el('i.coins',{'aria-hidden':'true'});
     const annuler=passe.length?el('button.lien',{type:'button',onclick(){const p=passe.pop();if(p.avant)S.cartes[p.x.k]=p.avant;else delete S.cartes[p.x.k];S.hist=p.hist;S.j=p.j;S.file=p.fileMots;file.splice(0,file.length,...p.file);faites=p.faites;bonnes=p.bonnes;garder();montrer()}},'Annuler la dernière réponse'):null;
     const compte=el('p.compte',pl(file.length+1,'carte')+(file.length?' à passer':' : la dernière'),x.neuf?' · mot nouveau':f.type?' · '+f.type:'');
     const son=f.m&&!(x.k[0]==='r')?oreille(vedette(f.m)):null;
     if(x.neuf){const b=el('button.b.p',{type:'button',onclick(){remettre({k:x.k,appris:true},3+hasard(2));montrer()}},'Retenu, suivant'),su=el('button.b',{type:'button',onclick(){noter(4)}},'Je le savais déjà');
       clavier=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();b.click()}};
-      boite.replaceChildren(compte,el('div.carte',el('p.recto',f.recto,son),el('div.verso',f.verso)),el('p.boutons',b,su),el('p.pied',annuler))}
+      const c=el('div.carte',coins(),el('p.recto',f.recto,son),el('div.verso',f.verso));boite.replaceChildren(branche,compte,c,el('p.boutons',b,su),el('p.pied',annuler));entrer(c)}
     else{
       const ecrit=!!f.m,envers=x.k[0]==='r',verso=el('div.verso',{hidden:true},f.verso),bas=el('p.boutons'),avis=el('div.avis',{'aria-live':'polite'});
       const notes=de=>{const n=[1,2,3,4].map(g=>srs.jours(carte,g,jour,S.reg.visee));
-        bas.className='boutons notes n-'+(5-de);bas.replaceChildren(...['Oublié','Difficile','Su','Facile'].map((t,i)=>i+1>=de&&el('button.b.n'+(i+1),{type:'button',onclick(){noter(i+1)}},el('span',t),el('small',i?delai(n[i]):'tout de suite'))).filter(Boolean));
+        bas.className='boutons notes n-'+(5-de);bas.replaceChildren(...['Oublié','Difficile','Su','Facile'].map((t,i)=>i+1>=de&&el('button.b.n'+(i+1),{type:'button',onclick(){noter(i+1)}},i?ornements.feuilles(i):null,el('span',t),el('small',i?delai(n[i]):'tout de suite'))).filter(Boolean));
         clavier=e=>{if(e.repeat)return;const g=e.key===' '||e.key==='Enter'?3:+e.key;if(g>=de&&g<=4){e.preventDefault();noter(g)}}};
-      const ouvrir=()=>{verso.hidden=false;c.classList.remove('fermee');if(envers&&f.m)verso.firstChild.append(oreille(vedette(f.m)))};
+      const ouvrir=()=>{const h=c.offsetHeight;verso.hidden=false;c.classList.remove('fermee');if(envers&&f.m)verso.firstChild.append(oreille(vedette(f.m)));
+        [...verso.children].forEach((e,i)=>bouger(e,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],440,90+i*70));requestAnimationFrame(()=>c.isConnected&&bouger(c,[{height:h+'px',overflow:'hidden'},{height:c.offsetHeight+'px',overflow:'hidden'}],380))};
       // Les boutons se voient sans que la réponse quitte l'écran.
       const montrerBas=()=>{const d=Math.min(bas.getBoundingClientRect().bottom+96-innerHeight,c.getBoundingClientRect().top-8);if(d>0)scrollBy({top:d,behavior:calme.matches?'auto':'smooth'})};
-      const c=el('div.carte.fermee'+(ecrit?'.ecrite':''),{onclick(e){if(!ecrit&&verso.hidden&&!e.target.closest('button,a'))decouvrir()}},el('p.recto',f.recto,son),avis,verso);
+      const c=el('div.carte.fermee'+(ecrit?'.ecrite':''),{onclick(e){if(!ecrit&&verso.hidden&&!e.target.closest('button,a'))decouvrir()}},coins(),el('p.recto',f.recto,son),avis,verso);
       function decouvrir(){ouvrir();notes(1)}
       if(!ecrit){ // un point de grammaire : on se répond à soi-même
         bas.append(el('button.b.p',{type:'button',onclick:decouvrir},'Voir la réponse'));clavier=e=>{if(!e.repeat&&(e.key===' '||e.key==='Enter')){e.preventDefault();decouvrir()}}}
       else{ // un mot : la réponse se tape ; un seul de ses sens suffit, les autres sont alors montrés
         const attendu=envers?vedette(f.m):sens(f.m),champ=el('input',{type:'text','aria-label':envers?'Le mot latin':'Le sens en français',placeholder:envers?'en latin':'en français',autocomplete:'off',autocapitalize:'none',autocorrect:'off',spellcheck:'false',enterkeyhint:'done'});
         const juste=(r,force)=>{ouvrir();champ.blur();const l=envers?[attendu]:reponse.separer(attendu),autres=l.filter((_,i)=>!r.trouves.includes(i));
-          avis.replaceChildren(el('p.verdict.juste',force?'Compté juste.':r.presque?['Recte, à une lettre près\u00a0: ',envers?la(attendu):l[r.trouves[0]],'.']:['Recte\u00a0! ',!envers&&r.trouves.map(i=>l[i]).join(', ')]),...!envers&&autres.length?[el('p.autres',force?'Ses sens\u00a0: ':autres.length>1?'Autres sens\u00a0: ':'Autre sens\u00a0: ',el('b',autres.join(', ')),'.')]:[]);
+          avis.replaceChildren(el('p.verdict.juste',force?'Compté juste.':r.presque?['Recte, à une lettre près\u00a0: ',envers?la(attendu):l[r.trouves[0]],'.']:[laus()+'\u00a0! ',!envers&&r.trouves.map(i=>l[i]).join(', '),ornements.feuilles(3)]),...!envers&&autres.length?[el('p.autres',force?'Ses sens\u00a0: ':autres.length>1?'Autres sens\u00a0: ':'Autre sens\u00a0: ',el('b',autres.join(', ')),'.')]:[]);
           if(!envers&&!force)verso.querySelector('.sens').hidden=true;notes(2);montrerBas()};
-        const faux=t=>{ouvrir();champ.blur();avis.replaceChildren(el('p.verdict.faux',t?['Non, pas «\u00a0'+t+'\u00a0».']:'À revoir.'));
+        const faux=t=>{ouvrir();champ.blur();if(t)secouer(c);avis.replaceChildren(el('p.verdict.faux',t?['Non, pas «\u00a0'+t+'\u00a0».']:'À revoir.'));
           const b=el('button.b.p',{type:'button',onclick(){noter(1)}},'Continuer');bas.replaceChildren(b,t?el('button.lien',{type:'button',onclick(){juste({trouves:[]},true)}},'Ma réponse était bonne'):'');
           montrerBas();clavier=e=>{if(!e.repeat&&(e.key===' '||e.key==='Enter')){e.preventDefault();b.click()}}};
         const verifier=()=>{const t=champ.value.trim();if(!t)return champ.focus();
@@ -291,7 +303,8 @@ const seance=(cles,neufs,fini)=>{ // cles : cartes dues ; neufs : mots à prése
           faux(t)};
         const form=el('form.saisie',{onsubmit(e){e.preventDefault();verifier()}},champ,el('button.b.p',{type:'submit'},'Vérifier'));
         bas.append(form,el('button.lien',{type:'button',onclick(){faux('')}},'Je ne sais pas'));clavier=null;c.champ=champ}
-      boite.replaceChildren(compte,c,bas,el('p.pied',annuler,carte&&[' ',el('button.lien',{type:'button',onclick(){S.cartes[x.k][6]=2;S.cartes[x.k][3]=secondes();garder();montrer()}},'Ne plus montrer')]));
+      boite.replaceChildren(branche,compte,c,bas,el('p.pied',annuler,carte&&[' ',el('button.lien',{type:'button',onclick(){S.cartes[x.k][6]=2;S.cartes[x.k][3]=secondes();garder();montrer()}},'Ne plus montrer')]));
+      entrer(c);
       if(c.champ){if(boite.isConnected)c.champ.focus({preventScroll:true});else setTimeout(()=>c.champ.isConnected&&c.champ.focus({preventScroll:true}),30)}}
     function noter(g){
       passe.push({x,avant:carte,hist:structuredClone(S.hist),j:{...S.j},fileMots:[...S.file],file:[x,...file],faites,bonnes});if(passe.length>20)passe.shift();
@@ -316,16 +329,16 @@ vues.lecon=i=>{const l=C.lecons[i=+i];if(!l)return vues.grammaire();
     const compo=l.E.map(e=>qComposer(...e)).filter(Boolean),q=[...l.Q.map(qQuiz),...engendrer(i,l.X.length?6:0),...melanger(compo).slice(0,l.X.length?1:3)];
     poser(interroger(q,l.titre,(ok,n)=>{S.lecons[i]=Math.max(S.lecons[i]||0,+(ok/n).toFixed(2));noterJour(3);
       l.C.forEach((_,k)=>{S.cartes['g'+l.jour+'-'+k]??=[3,5.3,ceJour()+1,secondes(),0,0,1]});if(l.jour===S.j.n)faire('lecon');garder();
-      poser(fin(ok===n?'Leçon sue':'Leçon terminée',el('p',ok+' bonnes réponses du premier coup sur '+n+'.'+(l.C.length?' '+(l.C.length>1?'Ses '+l.C.length+' points essentiels reviendront':'Son point essentiel reviendra')+' dans vos cartes.':'')),el('p',el('a.lien',{href:'#/lecon/'+i,onclick(e){e.preventDefault();aller()}},'Relire la leçon'))))}))}},'S’exercer');
+      poser(fin(ok===n?'Leçon sue':'Leçon terminée',el('p',pl(ok,'bonne réponse','bonnes réponses')+' du premier coup sur '+n+'.'+(l.C.length?' '+(l.C.length>1?'Ses '+l.C.length+' points essentiels reviendront':'Son point essentiel reviendra')+' dans vos cartes.':'')),el('p',el('a.lien',{href:'#/lecon/'+i,onclick(e){e.preventDefault();aller()}},'Relire la leçon'))))}))}},'S’exercer');
   return[...titreVue(l.titre,'Leçon '+(i+1)+' · journée '+l.jour),el('div.texte',l.t.map(t=>el('p',riche(t)))),
     modeles(l),
     l.E.length&&el('div.exemples',l.E.map(e=>el('div.exemple',el('p',{lang:''},phraseTouchable(e[0]),oreille(e[0])),el('p.traduit',e[1])))),
     el('p.suite',commencer)]};
-vues.exercices=()=>{const q=melange(10);return interroger(q,'Exercices',(ok,n)=>{noterJour(3);if(leconDu(S.j.n)<0)faire('lecon');garder();poser(fin('Exercices terminés',el('p',ok+' bonnes réponses du premier coup sur '+n+'.'),el('p',el('button.lien',{type:'button',onclick:aller},'Encore dix'))))})};
+vues.exercices=()=>{const q=melange(10);return interroger(q,'Exercices',(ok,n)=>{noterJour(3);if(leconDu(S.j.n)<0)faire('lecon');garder();poser(fin('Exercices terminés',el('p',pl(ok,'bonne réponse','bonnes réponses')+' du premier coup sur '+n+'.'),el('p',el('button.lien',{type:'button',onclick:aller},'Encore dix'))))})};
 vues.grammaire=()=>{const vue=new Set(leconsVues());return[...titreVue('Grammaire','Soixante-douze leçons, dans l’ordre du programme.'),
   el('p.suite',el('a.b',{href:'#/exercices'},'S’entraîner'),' ',el('a.lien',{href:'#/tableaux'},'Tous les tableaux')),
-  ETAPES.slice(0,4).map((e,k)=>{const f=ETAPES[k+1][0];return el('section.groupe',el('h3',e[1]),el('ul.index',C.lecons.map((l,i)=>l.jour>=e[0]&&l.jour<f&&el('li'+(vue.has(i)?'':'.loin'),el('a',{href:'#/lecon/'+i},l.titre),el('span',S.lecons[i]!=null?Math.round(S.lecons[i]*100)+'\u00a0%':'jour '+l.jour)))))})]};
-vues.tableaux=()=>[...titreVue('Tous les tableaux','Touchez un titre pour l’ouvrir.'),C.lecons.map(l=>l.T.length&&el('details',{ontoggle(e){const d=e.currentTarget;if(d.open&&d.children.length<2)d.append(...modeles(l))}},el('summary',l.titre)))];
+  ETAPES.slice(0,4).map((e,k)=>{const f=ETAPES[k+1][0];return el('section.groupe',el('h3',e[1]),el('ul.index',C.lecons.map((l,i)=>l.jour>=e[0]&&l.jour<f&&el('li'+(vue.has(i)?'':'.loin'),el('a',{href:'#/lecon/'+i},riche(l.titre)),el('span',S.lecons[i]!=null?Math.round(S.lecons[i]*100)+'\u00a0%':'jour '+l.jour)))))})]};
+vues.tableaux=()=>[...titreVue('Tous les tableaux','Touchez un titre pour l’ouvrir.'),C.lecons.map(l=>l.T.length&&el('details',{ontoggle(e){const d=e.currentTarget;if(d.open&&d.children.length<2)d.append(...modeles(l))}},el('summary',el('span',riche(l.titre)))))];
 
 // Lectures.
 const auxDernieres=n=>new Set((C.vocab[n]||[]).map(i=>C.mots[i]));
@@ -336,13 +349,13 @@ vues.lecture=i=>{const t=C.lectures[i=+i];if(!t)return vues.programme();const ne
   const questions=()=>{const q=t.q.map(qQuiz),l=melanger([...t.la.keys()].filter(k=>t.la[k].length>18&&t.la[k].length<200));
     if(t.la.length>2)q.push(...l.slice(0,2).map(k=>qTraduction(t,k)));for(const k of melanger([...t.la.keys()])){if(q.filter(Boolean).length>=t.q.length+4)break;if(t.la[k].length<170)q.push(qTrou(t.la[k],t.fr[k]))}return q.filter(Boolean)};
   const b=el('button.b.p',{type:'button',onclick(){poser(interroger(questions(),t.titre,(ok,m)=>{S.textes[i]=Math.max(S.textes[i]||0,+(ok/m).toFixed(2),.01);noterJour(4);if(texteDu(S.j.n)===i)faire('texte');garder();
-    poser(fin('Texte lu',el('p',ok+' bonnes réponses du premier coup sur '+m+'.'),el('p',el('button.lien',{type:'button',onclick:aller},'Relire le texte'))))}))}},'Répondre aux questions');
+    poser(fin('Texte lu',el('p',pl(ok,'bonne réponse','bonnes réponses')+' du premier coup sur '+m+'.'),el('p',el('button.lien',{type:'button',onclick:aller},'Relire le texte'))))}))}},'Répondre aux questions');
   return[...titreVue(t.titre,[t.source+' · journée '+(i+1),n?' · vous connaissez '+Math.round(100*su/n)+'\u00a0% des mots':'']),
     el('div.lecture'+(t.vers?'.vers':''),{id:'livre'},lignes),
     el('p.aide','Touchez un mot pour son sens et son analyse. Les mots du jour sont soulignés.'),el('p.suite',b,' ',tout,' ',voix()&&el('button.lien',{type:'button',onclick(){speechSynthesis.speaking?speechSynthesis.cancel():dire(t.la.join(' '))}},'Écouter'))]};
 vues.programme=()=>[...titreVue('Programme','Cent quatre-vingts journées, de l’alphabet aux poètes. Tout est ouvert : on peut lire en avance ou revenir en arrière.'),
   ETAPES.slice(0,4).map((e,k)=>{const f=Math.min(ETAPES[k+1][0],FIN+1),ici=S.j.n>=e[0]&&S.j.n<f;return el('details.etape',{open:ici},el('summary',el('b',e[1]),el('span','journées '+e[0]+' à '+(f-1))),el('p.sous',riche(e[2])),
-    el('ol.index',Array.from({length:f-e[0]},(_,x)=>{const n=e[0]+x,l=leconDu(n),t=C.lectures[n-1];return el('li'+(n===S.j.n?'.ici':n<S.j.n?'.fait':''),el('span.num',n),el('span.quoi',el('a',{href:'#/lecture/'+(n-1)},t.titre),l>=0&&el('a.sec',{href:'#/lecon/'+l},C.lecons[l].titre)),S.textes[n-1]&&el('span','lu'))})))}),
+    el('ol.index',Array.from({length:f-e[0]},(_,x)=>{const n=e[0]+x,l=leconDu(n),t=C.lectures[n-1];return el('li'+(n===S.j.n?'.ici':n<S.j.n?'.fait':''),el('span.num',n),el('span.quoi',el('a',{href:'#/lecture/'+(n-1)},t.titre),l>=0&&el('a.sec',{href:'#/lecon/'+l},riche(C.lecons[l].titre))),S.textes[n-1]&&el('span','lu'))})))}),
   el('p.suite',el('a.lien',{href:'#/test'},'Trouver mon niveau'))];
 
 // Dictionnaire et analyse.
@@ -371,30 +384,30 @@ vues.mot=async k=>{k=decodeURIComponent(k);if(!mot(k))await dictionnaire().catch
 
 // Défi, niveau.
 vues.defi=()=>{const su=C.mots.filter(m=>estConnu(m)&&m.i<9999),parmi=su.length>=20?su:C.ordre.slice(0,40).map(i=>C.mots[i]);let score=0,temps=60,fini=false;const horloge=el('p.compte'),corps=el('div'),maj=()=>horloge.textContent=temps+' s · '+pl(score,'mot');
-  const suite=()=>{const m=parmi[hasard(parmi.length)],q=qSens(m,parmi);if(!q)return;const l=q.choix.map((c,i)=>el('button.choix',{type:'button',onclick(){if(fini)return;l.forEach((b,k)=>{b.disabled=true;if(k===q.bonne)b.classList.add('juste')});const ok=i===q.bonne;if(ok)score++;else l[i].classList.add('faux');maj();setTimeout(()=>!fini&&suite(),ok?180:1100)}},c));clavier=e=>{const n=+e.key;if(n>0&&n<=l.length)l[n-1].click()};corps.replaceChildren(el('p.enonce',q.enonce),el('div.liste-choix',l))};
-  const t=setInterval(()=>{if(!horloge.isConnected&&temps<59)return clearInterval(t);temps--;maj();if(temps<=0){fini=true;clearInterval(t);clavier=null;const r=score>S.record;S.record=Math.max(S.record,score);noterJour(3);garder();poser([el('section.bilan',el('h2',pl(score,'mot')+' en une minute'),el('p',r?'C’est votre meilleur score.':'Votre record est de '+S.record+'.'),el('p.suite',el('button.b.p',{type:'button',onclick:aller},'Recommencer'),' ',el('a.lien',{href:'#/'},'Retour au programme')))])}},1000);
+  const suite=()=>{const m=parmi[hasard(parmi.length)],q=qSens(m,parmi);if(!q)return;const l=q.choix.map((c,i)=>el('button.choix',{type:'button',onclick(){if(fini)return;l.forEach((b,k)=>{b.disabled=true;if(k===q.bonne)b.classList.add('juste')});const ok=i===q.bonne;if(ok)score++;else l[i].classList.add('faux');maj();setTimeout(()=>!fini&&suite(),ok?320:1100)}},rang(i),el('span',c)));clavier=e=>{const n=+e.key;if(n>0&&n<=l.length)l[n-1].click()};corps.replaceChildren(el('p.enonce',q.enonce),el('div.liste-choix',l))};
+  const t=setInterval(()=>{if(!horloge.isConnected&&temps<59)return clearInterval(t);temps--;maj();if(temps<=0){fini=true;clearInterval(t);clavier=null;const r=score>S.record;S.record=Math.max(S.record,score);noterJour(3);garder();poser([el('section.bilan',filet(),el('h2',pl(score,'mot')+' en une minute'),el('p',r?'C’est votre meilleur score.':'Votre record est de '+S.record+'.'),el('p.suite',el('button.b.p',{type:'button',onclick:aller},'Recommencer'),' ',el('a.lien',{href:'#/'},'Retour au programme')))])}},1000);
   maj();suite();return[...titreVue('Défi d’une minute','Le plus de mots possible, parmi ceux que vous connaissez.'),horloge,corps]};
 vues.test=()=>{ // deux mots et une forme par palier de quinze journées ; on s'arrête après deux paliers manqués
   const boite=el('section.question');let p=0,rates=0,niveau=0;const PAS=15;
   const conclure=()=>{const n=Math.min(FIN,niveau*PAS+1),e=etape(n);const poserA=x=>{S.j={n:x,connus:x-1,t:Date.now(),mots:0,lecon:0,texte:0,fin:0};garder();location.hash='#/'};
-    poser([el('section.bilan',el('h2',n===1?'Commencez au début':'Commencez à la journée '+n),el('p',n===1?'C’est le chemin le plus sûr, et il va vite.':'Étape : '+e[1]+'. Les '+(n-1)*10+' mots qui précèdent seront tenus pour sus ; chacun reste à portée de main dans les lectures.'),el('p.suite',el('button.b.p',{type:'button',onclick:()=>poserA(n)},'Partir de là'),' ',n>1&&el('button.lien',{type:'button',onclick:()=>poserA(1)},'Partir du début'),' ',el('a.lien',{href:'#/'},'Ne rien changer')))])};
+    poser([el('section.bilan',filet(),el('h2',n===1?'Commencez au début':'Commencez à la journée '+n),el('p',n===1?'C’est le chemin le plus sûr, et il va vite.':'Étape : '+e[1]+'. Les '+(n-1)*10+' mots qui précèdent seront tenus pour sus ; chacun reste à portée de main dans les lectures.'),el('p.suite',el('button.b.p',{type:'button',onclick:()=>poserA(n)},'Partir de là'),' ',n>1&&el('button.lien',{type:'button',onclick:()=>poserA(1)},'Partir du début'),' ',el('a.lien',{href:'#/'},'Ne rien changer')))])};
   const palier=()=>{if(p*PAS>=FIN||rates>1)return conclure();
     const mots=C.vocab.slice(p*PAS,(p+1)*PAS).flat().map(i=>C.mots[i]),vus=C.lecons.map((l,i)=>i).filter(i=>C.lecons[i].jour<=(p+1)*PAS&&C.lecons[i].jour>p*PAS&&C.lecons[i].X.length),q=[...melanger(mots).slice(0,3).map(m=>qSens(m,mots)),vus.length?engendrer(vus[hasard(vus.length)],1)[0]:null].filter(Boolean);let ok=0,i=0;
     const une=()=>{if(i>=q.length){if(ok>=q.length-1){niveau=p+1;rates=0}else rates++;p++;return palier()}
       const x=q[i++],rep=j=>{if(j===x.bonne)ok++;une()};clavier=e=>{const n=+e.key;if(n>0&&n<=x.choix.length)rep(n-1)};
-      boite.replaceChildren(el('p.compte','Palier '+(p+1)+' sur '+FIN/PAS),el('p.enonce',x.enonce),el('div.liste-choix',x.choix.map((c,j)=>el('button.choix',{type:'button',lang:x.latinLui?'':null,onclick:()=>rep(j)},c)),el('button.choix.doux',{type:'button',onclick:()=>rep(-1)},'Je ne sais pas')))};une()};
+      boite.replaceChildren(el('p.compte','Palier '+(p+1)+' sur '+FIN/PAS),el('p.enonce',x.enonce),el('div.liste-choix',x.choix.map((c,j)=>el('button.choix',{type:'button',lang:x.latinLui?'':null,onclick:()=>rep(j)},rang(j),el('span',c))),el('button.choix.doux',{type:'button',onclick:()=>rep(-1)},'Je ne sais pas')))};une()};
   palier();return[...titreVue('Trouver votre niveau','Des mots et des formes de plus en plus rares. Le test s’arrête de lui-même.'),boite]};
 
 // Progrès.
 vues.progres=()=>{
   const j=ceJour(),cv=Object.entries(S.cartes).filter(([k,c])=>k[0]==='v'&&c[6]<2),murs=cv.filter(([,c])=>c[0]>=21).length,trente=Object.entries(S.hist).filter(([k])=>k>j-30).map(x=>x[1]),rev=trente.reduce((a,h)=>a+h[0],0),ok=trente.reduce((a,h)=>a+h[1],0),min=Math.round(Object.values(S.hist).reduce((a,h)=>a+h[5],0)/60);
-  const chiffre=(n,t)=>el('div',el('b',n),el('span',t));
+  const chiffre=(n,t)=>{const b=el('b',n),m=String(n).match(/^(\d+)(.*)$/);if(m&&+m[1]>1&&!calme.matches){const d=performance.now();const pas=x=>{const k=Math.min(1,Math.max(0,x-d)/900);b.textContent=Math.round(m[1]*(1-(1-k)**3))+m[2];if(k<1)requestAnimationFrame(pas)};requestAnimationFrame(pas)}return el('div',b,el('span',t))};
   const debut=j-((new Date().getDay()+6)%7)-7*25,max=Math.max(20,...Object.values(S.hist).map(h=>h[0]+10*h[3]+10*h[4]));
   const cal=el('div.calendrier',{role:'img','aria-label':'Jours étudiés depuis six mois'},Array.from({length:j-debut+1},(_,i)=>{const h=S.hist[debut+i],v=h?Math.ceil(4*Math.sqrt((h[0]+10*h[3]+10*h[4]+1)/max)):0;const d=new Date((debut+i)*864e5);return el('i.v'+Math.min(4,v),{title:d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'UTC'})+(h?' : '+pl(h[0],'réponse'):'')})}));
   const prev=Array.from({length:14},(_,i)=>Object.values(S.cartes).filter(c=>c[6]<2&&(i?c[2]===j+i:c[2]<=j)).length),haut=Math.max(1,...prev);
   const reb=cv.filter(([,c])=>c[5]>=3).sort((a,b)=>b[1][5]-a[1][5]).slice(0,12).map(([k])=>mot(k.slice(1))).filter(Boolean),t=S.j.connus*10+cv.length;
   return[...titreVue('Progrès'),el('div.chiffres',chiffre(t,'mots vus'),chiffre(murs+S.j.connus*10,'bien ancrés'),chiffre(rev?Math.round(100*ok/rev)+'\u00a0%':'–','de mémoire sur 30 jours'),chiffre(serie(),serie()>1?'jours d’affilée':'jour d’affilée'),chiffre(Object.keys(S.textes).length,'textes lus'),chiffre(min<90?min+' min':Math.round(min/60)+' h','d’étude')),
-    el('h3','Le chemin'),el('div.barre',{role:'img','aria-label':'Journée '+Math.min(S.j.n,180)+' sur 180'},el('i',{style:'width:'+Math.min(100,(S.j.n-1)/FIN*100)+'%'})),el('p.sous',S.j.n>FIN?'Les '+FIN+' journées sont derrière vous.':'Journée '+S.j.n+' sur '+FIN+', étape « '+etape(S.j.n)[1]+' ».'),
+    el('h3','Le chemin'),el('div.grecque',{role:'img','aria-label':'Journée '+Math.min(S.j.n,180)+' sur 180'},el('i',{style:'width:'+Math.min(100,(S.j.n-1)/FIN*100)+'%'})),el('p.sous',S.j.n>FIN?'Les '+FIN+' journées sont derrière vous.':'Journée '+S.j.n+' sur '+FIN+', étape « '+etape(S.j.n)[1]+' ».'),
     el('h3','Six mois'),cal,el('h3','Révisions à venir'),el('div.prevision',prev.map((n,i)=>el('div',{title:pl(n,'carte')},el('small',n||''),el('i',{style:'height:'+Math.round(n/haut*72)+'px'}),el('span',i?new Date((j+i)*864e5).toLocaleDateString('fr-FR',{weekday:'narrow',timeZone:'UTC'}):'auj.')))),
     reb.length>0&&[el('h3','Mots rebelles'),el('ul.index.mots',reb.map(m=>ligneMot(m))),el('p',el('button.b',{type:'button',onclick(){poser(seance(reb.map(m=>'v'+m[0]),[],n=>poser(fin('Mots rebelles revus',el('p',pl(n,'réponse')+'.')))))}},'Les revoir maintenant'))]]};
 
@@ -429,7 +442,7 @@ const aller=async()=>{
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;const deja=e.defaultPrevented;e.preventDefault();if(deja)return;if(location.hash===a.getAttribute('href')||!location.hash&&a.getAttribute('href')==='#/')aller();else location.hash=a.getAttribute('href')});
 addEventListener('hashchange',aller);
 // L'abeille bat des ailes et mène à la phrase au hasard.
-const abeille=$('abeille');abeille.addEventListener('pointerenter',()=>{if(calme.matches)return;abeille.querySelectorAll('.aile').forEach((a,i)=>{const s=i?1:-1;a.animate(Array.from({length:9},(_,k)=>({transform:k===8?'none':`rotate(${(k%2?7:-14)*s}deg)`})),{duration:620,easing:'ease-in-out'})})});
+const abeille=$('abeille');const battre=()=>{if(calme.matches)return;abeille.querySelectorAll('.aile').forEach((a,i)=>{const s=i?1:-1;a.animate(Array.from({length:9},(_,k)=>({transform:k===8?'none':`rotate(${(k%2?7:-14)*s}deg)`})),{duration:620,easing:'ease-in-out'})})};abeille.addEventListener('pointerenter',battre);setTimeout(battre,1500);setInterval(()=>!document.hidden&&battre(),14000);
 document.body.classList.toggle('parle',!!voix());
 preparer().then(()=>{aller()}).catch(()=>{zone.replaceChildren(el('p.sous','Le cours n’a pas pu être chargé.'),el('p',el('button.b',{type:'button',onclick(){location.reload()}},'Réessayer')))});
 if(self.essai)self.essai({get S(){return S},set S(x){S=x},get C(){return C},qForme,qCas,qTrou,qComposer,qTraduction,qSens,melange,engendrer,resume,dateRomaine,synchro,nouveaux,dues,aller,tableaux,TOUT}); // pour les essais
