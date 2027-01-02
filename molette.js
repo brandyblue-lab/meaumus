@@ -98,19 +98,19 @@ dialog .molette[data-defile]{--volet:492px}
 .brume.haut-de-page{top:0}.brume.bas-de-page{bottom:0;--sens:to bottom}
 .brume>*{position:absolute;inset:0;opacity:0;transition:opacity .4s ease}
 .brume.haut-de-page>*{top:auto;height:var(--f)}
+.brume.haut-de-page>u{top:0;bottom:var(--f);height:auto;background:var(--bg);transition:none} /* derrière l'en-tête, dès qu'il part : le texte ne transparaît jamais sous lui */
+.lit:not(.anime) .brume>u{opacity:1}
 .brume>b{background:linear-gradient(var(--sens),transparent,var(--bg) 92%)}
 .brume.haut-de-page>b{top:0;height:auto;background:linear-gradient(var(--sens),transparent,var(--bg) var(--f))}
 .brume>i{-webkit-backdrop-filter:blur(var(--flou));backdrop-filter:blur(var(--flou));-webkit-mask-image:linear-gradient(var(--sens),transparent var(--a),#000 var(--b));mask-image:linear-gradient(var(--sens),transparent var(--a),#000 var(--b))}
 .brume>i:nth-child(1){--flou:1px;--a:0%;--b:22%}.brume>i:nth-child(2){--flou:2.5px;--a:18%;--b:50%}.brume>i:nth-child(3){--flou:6px;--a:45%;--b:85%}
-.lit:is(.nu,.a-foyer):not(.anime) .brume>*{opacity:var(--o,0)}
+.lit:is(.nu,.a-foyer):not(.anime) .brume>:not(u){opacity:var(--o,0)}
 .anime .brume>*{transition:none}
-/* La progression dans le chapitre : un trait fin, tout en bas, où le texte s'arrête. Il s'efface en mode focus et sans boutons. */
-.avancee{position:absolute;z-index:1;left:0;right:0;bottom:0;height:max(13px,env(safe-area-inset-bottom) - 7px);background:var(--bg);pointer-events:none;opacity:0;transition:opacity .4s ease}
-.avancee>b{position:absolute;top:0;left:calc(20px + env(safe-area-inset-left));right:calc(20px + env(safe-area-inset-right));height:2px;border-radius:1px;overflow:hidden;background:rgb(var(--trait)/.2)}
-.avancee i{display:block;height:100%;background:rgb(var(--trait)/.62);transform:scaleX(var(--part,0));transform-origin:0 50%}
-.par-page .avancee i{transition:transform .35s ease}
-.lit:not(.nu,.a-foyer,.anime) .avancee.utile{opacity:1}
-.anime .avancee{transition:none}
+/* La progression dans le chapitre : le trait de l'en-tête s'épaissit de gauche à droite. Il est dans l'en-tête, et s'en va avec lui ; si l'en-tête reste (lignes claires), il s'efface seul. */
+.avancee{position:absolute;left:0;right:0;bottom:-2px;height:2.5px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .4s ease}
+.avancee>i{display:block;height:100%;border-radius:0 2px 2px 0;background:rgb(var(--trait)/.7);transform:translateX(calc((var(--part,0) - 1)*100%))}
+.par-page .avancee>i{transition:transform .35s ease}
+.lit:not(.a-foyer) .avancee.utile{opacity:1}
 /* La lecture sans boutons : l'en-tête glisse vers le haut, les boutons vers le bas. Le texte occupe alors tout l'écran, sans bouger d'une ligne (voir epurer). */
 .epurable header{position:relative;z-index:1;background:var(--bg);transition:transform .5s cubic-bezier(.3,.8,.3,1),opacity .4s ease,visibility 0s}
 .epurable.nu header{transform:translateY(-100%);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.5,0,.6,1),opacity .4s ease .05s,visibility 0s .5s}
@@ -274,8 +274,8 @@ const sousTete=(cadre,zone)=>{const t=cadre?.querySelector('header');return t?Ma
 // La brume : en mode focus, ou sans boutons, le haut et le bas du lecteur se perdent dans un flou progressif. En continu seulement : par page, rien n'est flou.
 const embrumer=(zone,pages)=>{
   const cadre=zone.closest('dialog'),tete=cadre?.querySelector('header');if(!tete)return()=>{};
-  const [haut,bas]=['haut-de-page','bas-de-page'].map(c=>{const d=document.createElement('div');d.className='brume '+c;d.ariaHidden='true';d.innerHTML='<i></i><i></i><i></i><b></b>';return d});
-  const trait=document.createElement('div'),texte=zone.querySelector('#chapitre,#livre');trait.className='avancee';trait.ariaHidden='true';trait.innerHTML='<b><i></i></b>';zone.after(trait);
+  const [haut,bas]=['haut-de-page','bas-de-page'].map(c=>{const d=document.createElement('div');d.className='brume '+c;d.ariaHidden='true';d.innerHTML='<i></i><i></i><i></i><b></b>'+(c==='haut-de-page'?'<u></u>':'');return d});
+  const trait=document.createElement('div'),texte=zone.querySelector('#chapitre,#livre');trait.className='avancee';trait.ariaHidden='true';trait.innerHTML='<i></i>';tete.append(trait);
   // La part du chapitre déjà passée, sans compter les liens du bas ; par page, celle qu'on aura lue au bas de la page.
   const avancer=()=>{
     const s=zone.scrollTop,debut=texte.offsetTop-(texte.offsetParent===zone?0:zone.offsetTop),fin=debut+texte.offsetHeight,p=pages()?.actif(),sous=sousTete(cadre,zone);
