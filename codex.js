@@ -142,7 +142,8 @@ const pleinePage=()=>{
   const lit=()=>!!prises.ou&&lecteur.classList.contains('lit')&&!!texte.firstChild;
   // Pendant que le livre bouge, la page est réduite : les mesures sont ramenées à sa vraie taille.
   const echelle=()=>page.getBoundingClientRect().height/page.offsetHeight||1;
-  const haut0=()=>texte.offsetParent===page?texte.offsetTop:texte.offsetTop-page.offsetTop;
+  // Par page, le texte garde sa place sous l'en-tête, même retiré (molette.js, epurer) : c'est de là que l'on compte.
+  const haut0=()=>(texte.offsetParent===page?texte.offsetTop:texte.offsetTop-page.offsetTop)+(lecteur.classList.contains('par-page')?parseFloat(page.style.marginTop)||0:0);
   const reperer=()=>{
     const k=echelle(),base=texte.getBoundingClientRect().top,y=page.scrollTop-haut0(),chemin=[];
     if(y<=0)return[[],0,0];
@@ -155,12 +156,15 @@ const pleinePage=()=>{
     if(!chemin.length)return[[],0,y];
     const r=e.getBoundingClientRect(),d=y-(r.top-base)/k,h=r.height/k;
     return d>0&&d<=h?[chemin,+(d/h).toFixed(4),0]:[chemin,0,Math.round(d)]};
+  // Lecture par page : molette.js s'aligne sur une ligne, et prévient (« recalee ») quand le texte change de taille sans que le lecteur ait bougé.
+  const aligner=()=>lecteur.dispatchEvent(new Event('placee'));
+  lecteur.addEventListener('recalee',e=>{if(pose&&Math.abs(pose.y-e.detail)<2)pose.y=page.scrollTop});
   const placer=s=>{
     const [chemin,part,ecart]=s.p,k=echelle(),base=texte.getBoundingClientRect().top;let e=texte;
     for(const i of chemin){if(!e.children[i])break;e=e.children[i]}
     const r=e.getBoundingClientRect();
     page.scrollTop=chemin.length||ecart?haut0()+(r.top-base+part*r.height)/k+ecart:0;
-    pose={s,y:page.scrollTop}};
+    aligner();pose={s,y:page.scrollTop}};
   // Quand les polices arrivent ou que le livre a fini de s'ouvrir, la page se remet à sa place si l'on n'a pas bougé.
   const replacer=()=>{if(pose&&lecteur.open&&lit()&&Math.abs(page.scrollTop-pose.y)<2)placer(pose.s)};
   const enregistrer=()=>{
@@ -210,6 +214,7 @@ const pleinePage=()=>{
     if(innerWidth>racine.clientWidth)Object.assign(racine.style,{overflow:'hidden',scrollbarGutter:'stable'});
     mouvement=true;
     lecteur.showModal();lecteur.focus({preventScroll:true});regler?.();if(attente){placer(attente);attente=null}
+    aligner();
     document.fonts?.ready.then(replacer);
     (await jouer(false))();mouvement=null;replacer();enregistrer();premiere()};
   const fermer=async()=>{

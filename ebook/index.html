@@ -58,9 +58,9 @@ sup,sub{font-size:.68em;line-height:0}
 #voisins button:last-child{margin-left:auto;text-align:right}
 </style>
 <script src="epub.js?v=3"></script>
-<script src="../molette.js?v=11"></script>
+<script src="../molette.js?v=12"></script>
 <script src="../littre.js?v=3" defer></script>
-<script src="../codex.js?v=8"></script>
+<script src="../codex.js?v=9"></script>
 <script>if(!loge)location.replace('../bibliotheque/?livre=e-'+location.search.slice(1))</script>
 </head>
 <body>
@@ -94,10 +94,12 @@ chargement.catch(()=>{});
 // --- La place ---
 let place=null,suivre=false,minuterie=0; // suivre : est-ce la lecture elle-même, et non un passage tiré au dé ou une note ?
 try{place=JSON.parse(localStorage.getItem(CLE))}catch{}
+// La hauteur, sur l'écran, où l'on relève la place ; par page, le texte reste sous l'en-tête, même retiré.
+const repere=()=>page.getBoundingClientRect().top+20-(lecteur.classList.contains('par-page')?parseFloat(page.style.marginTop)||0:0);
 const noter=()=>{
   clearTimeout(minuterie);minuterie=0;
   if(!suivre||!lecteur.open||chapitre.hidden||!page.clientHeight||lecteur.classList.contains('anime'))return;
-  const haut=page.getBoundingClientRect().top+20;
+  const haut=repere();
   // Les blocs se suivent de haut en bas : on cherche par moitiés celui qui est en haut de la page.
   const l=chapitre.children;let i=0,j=l.length-1;while(i<j){const m=i+j>>1;l[m].getBoundingClientRect().bottom>haut?j=m:i=m+1}
   const r=l[i]?.getBoundingClientRect();if(!r)return;
@@ -109,7 +111,7 @@ page.addEventListener('scroll',()=>{if(tireA!==null&&!lecteur.classList.contains
   if(suivre)minuterie||=setTimeout(noter,400)},{passive:true});
 addEventListener('pagehide',noter);document.addEventListener('visibilitychange',()=>{if(document.hidden)noter()});
 const rejoindre=(b,y)=>{const e=chapitre.children[b];if(!e||!b&&!y){page.scrollTop=0;return}
-  const r=e.getBoundingClientRect();page.scrollTop+=r.top+r.height*y-page.getBoundingClientRect().top-20};
+  const r=e.getBoundingClientRect();page.scrollTop+=r.top+r.height*y-repere()};
 
 // --- Ce que montre le lecteur ---
 let remonter=null,adresses=[];
