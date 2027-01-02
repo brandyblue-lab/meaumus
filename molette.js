@@ -276,7 +276,7 @@ const embrumer=(zone,pages)=>{
     const s=zone.scrollTop,y=zone.offsetTop+sousTete(cadre,zone);
     // Au tout début et à la toute fin, rien n'est flou.
     mettre(haut,y+58,58,Math.min(1,s/40));mettre(bas,96,0,Math.min(1,Math.max(0,zone.scrollHeight-zone.clientHeight-s)/40))};
-  zone.addEventListener('scroll',maj,{passive:true});new ResizeObserver(maj).observe(zone);
+  zone.addEventListener('scroll',maj,{passive:true});new ResizeObserver(maj).observe(zone,{box:'border-box'});
   new MutationObserver(maj).observe(cadre,{attributes:true,attributeFilter:['class']});
   return maj};
 // Le mode focus : une ou deux lignes restent claires, un peu plus haut que le milieu, et le reste s'assombrit.
@@ -345,10 +345,10 @@ const paginer=(m,zone,combien,suivre)=>{
   const texte=zone.querySelector('#chapitre,#livre'),tete=cadre.querySelector('header'),calme=matchMedia('(prefers-reduced-motion: reduce)');
   let voulu=false,pose=-1,ancre=null,tour=null;
   const actif=()=>voulu&&cadre.open&&cadre.classList.contains('lit')&&zone.clientHeight>0;
-  // La place du texte sur l'écran : sous l'en-tête, même retiré, et au-dessus des boutons, s'ils sont là et s'ils le gênent.
+  // La place du texte sur l'écran : sous l'en-tête, même retiré, et au-dessus des boutons, s'ils le gênent. Retirés, leur place reste vide : la page garde les mêmes lignes.
   const cadrer=()=>{
     const sous=sousTete(cadre,zone),bas=parseFloat(getComputedStyle(m).bottom)||26;
-    const libre=cadre.classList.contains('nu')||zone.clientWidth>texte.offsetWidth+380;
+    const libre=zone.clientWidth>texte.offsetWidth+380;
     return{sous,haut:sous+MARGE,H:Math.max(60,zone.clientHeight-sous-MARGE-(libre?bas-4:bas+54))}};
   const mesure=c=>{const r=c.getBoundingClientRect(),k=r.height/c.offsetHeight||1,base=c.offsetTop-(c.offsetParent===zone?0:zone.offsetTop);return y=>(y-r.top)/k+base};
   // Les lignes du texte entre deux hauteurs, de haut en bas : {haut, bas, n: le nœud de texte, c: l'enfant de #page, titre}.
@@ -527,7 +527,7 @@ const paginer=(m,zone,combien,suivre)=>{
     if(!voulu)return;if(tour){tour.oui=true;tour.feuille||(tour.sens=0);finir()}
     ancre=null;rang=0;if(cadre.classList.contains('anime'))zone.style.clipPath='';else accorder()}).observe(texte,{childList:true});
   new MutationObserver(()=>{if(voulu)accorder()}).observe(cadre,{attributes:true,attributeFilter:['class']});
-  const taille=new ResizeObserver(()=>{if(voulu)accorder()});taille.observe(texte);taille.observe(zone);
+  const taille=new ResizeObserver(()=>{if(voulu)accorder()});taille.observe(texte);taille.observe(zone,{box:'border-box'}); // l'en-tête qui revient ne change que la marge et le blanc du haut
   addEventListener('reglages',()=>{if(voulu)accorder()});
   cadre.addEventListener('close',()=>{if(tour){tour.oui=true;tour.sens=0;finir()}prise=null});
   return{actif,accorder,rayon,regler(v){
