@@ -104,6 +104,13 @@ dialog .molette[data-defile]{--volet:492px}
 .brume>i:nth-child(1){--flou:1px;--a:0%;--b:22%}.brume>i:nth-child(2){--flou:2.5px;--a:18%;--b:50%}.brume>i:nth-child(3){--flou:6px;--a:45%;--b:85%}
 .lit:is(.nu,.a-foyer):not(.anime) .brume>*{opacity:var(--o,0)}
 .anime .brume>*{transition:none}
+/* La progression dans le chapitre : un trait fin, tout en bas, où le texte s'arrête. Il s'efface en mode focus et sans boutons. */
+.avancee{position:absolute;z-index:1;left:0;right:0;bottom:0;height:max(13px,env(safe-area-inset-bottom) - 7px);background:var(--bg);pointer-events:none;opacity:0;transition:opacity .4s ease}
+.avancee>b{position:absolute;top:0;left:calc(20px + env(safe-area-inset-left));right:calc(20px + env(safe-area-inset-right));height:2px;border-radius:1px;overflow:hidden;background:rgb(var(--trait)/.2)}
+.avancee i{display:block;height:100%;background:rgb(var(--trait)/.62);transform:scaleX(var(--part,0));transform-origin:0 50%}
+.par-page .avancee i{transition:transform .35s ease}
+.lit:not(.nu,.a-foyer,.anime) .avancee.utile{opacity:1}
+.anime .avancee{transition:none}
 /* La lecture sans boutons : l'en-tête glisse vers le haut, les boutons vers le bas. Le texte occupe alors tout l'écran, sans bouger d'une ligne (voir epurer). */
 .epurable header{position:relative;z-index:1;background:var(--bg);transition:transform .5s cubic-bezier(.3,.8,.3,1),opacity .4s ease,visibility 0s}
 .epurable.nu header{transform:translateY(-100%);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.5,0,.6,1),opacity .4s ease .05s,visibility 0s .5s}
@@ -268,15 +275,22 @@ const sousTete=(cadre,zone)=>{const t=cadre?.querySelector('header');return t?Ma
 const embrumer=(zone,pages)=>{
   const cadre=zone.closest('dialog'),tete=cadre?.querySelector('header');if(!tete)return()=>{};
   const [haut,bas]=['haut-de-page','bas-de-page'].map(c=>{const d=document.createElement('div');d.className='brume '+c;d.ariaHidden='true';d.innerHTML='<i></i><i></i><i></i><b></b>';return d});
+  const trait=document.createElement('div'),texte=zone.querySelector('#chapitre,#livre');trait.className='avancee';trait.ariaHidden='true';trait.innerHTML='<b><i></i></b>';zone.after(trait);
+  // La part du chapitre déjà passée, sans compter les liens du bas ; par page, celle qu'on aura lue au bas de la page.
+  const avancer=()=>{
+    const s=zone.scrollTop,debut=texte.offsetTop-(texte.offsetParent===zone?0:zone.offsetTop),fin=debut+texte.offsetHeight,p=pages()?.actif(),sous=sousTete(cadre,zone);
+    const part=p?(s+pages().bas()-debut)/(fin-debut-2):s/Math.max(1,fin+90-zone.clientHeight);
+    trait.classList.toggle('utile',fin-debut>zone.clientHeight-sous-110);
+    trait.style.setProperty('--part',Math.min(1,Math.max(0,part)).toFixed(4))};
   tete.before(haut,bas); // avant l'en-tête, qui passe donc devant
   const mettre=(e,h,f,o)=>{const v=h.toFixed(1)+'|'+f+'|'+o.toFixed(2);if(e.dernier===v)return;e.dernier=v;e.style.height=h+'px';e.style.setProperty('--f',f+'px');e.style.setProperty('--o',o)};
   const maj=()=>{
     if(!zone.clientHeight)return;
-    if(pages()?.actif()){mettre(haut,0,58,0);mettre(bas,96,0,0);return}
+    avancer();if(pages()?.actif()){mettre(haut,0,58,0);mettre(bas,96,0,0);return}
     const s=zone.scrollTop,y=zone.offsetTop+sousTete(cadre,zone);
     // Au tout début et à la toute fin, rien n'est flou.
     mettre(haut,y+58,58,Math.min(1,s/40));mettre(bas,96,0,Math.min(1,Math.max(0,zone.scrollHeight-zone.clientHeight-s)/40))};
-  zone.addEventListener('scroll',maj,{passive:true});new ResizeObserver(maj).observe(zone,{box:'border-box'});
+  zone.addEventListener('scroll',maj,{passive:true});const taille=new ResizeObserver(maj);taille.observe(zone,{box:'border-box'});taille.observe(texte);
   new MutationObserver(maj).observe(cadre,{attributes:true,attributeFilter:['class']});
   return maj};
 // Le mode focus : une ou deux lignes restent claires, un peu plus haut que le milieu, et le reste s'assombrit.
@@ -357,7 +371,7 @@ const paginer=(m,zone,combien,suivre)=>{
     for(const c of zone.children){
       if(!c.getClientRects().length)continue;
       const loc=mesure(c),titre=e=>!!e.closest('h1,h2,h3,h4,h5,h6');
-      const prendre=(r,h,n,e)=>{const t=loc(r.top),d=loc(r.bottom),y=(t+d)/2;h=Math.max(h,d-t);if(d>t&&y+h/2>a&&y-h/2<b)boites.push({haut:y-h/2,bas:y+h/2,y,h,n,c,titre:titre(e)})};
+      const prendre=(r,h,n,e)=>{const t=loc(r.top),d=loc(r.bottom),y=(t+d)/2;h=Math.max(h,d-t);if(d>t&&y+h/2>a&&y-h/2<b)boites.push({haut:y-h/2,bas:y+h/2,y,h,n,c,e,d,titre:titre(e)})};
       const visiter=e=>{
         for(const n of e.childNodes){
           if(n.nodeType===3){
@@ -371,6 +385,13 @@ const paginer=(m,zone,combien,suivre)=>{
     // Les plus hautes d'abord : un appel de note ou un petit mot rejoint la ligne où tombe son milieu.
     const l=[];for(const x of boites.sort((u,v)=>v.h-u.h))if(!l.some(g=>x.y>g.haut&&x.y<g.bas))l.push(x);
     return l.sort((u,v)=>u.haut-v.haut)};
+  // Où finit l'encre d'une ligne, jambages compris : quand l'interligne est serré, ils descendent dans la ligne suivante, et le bas de la ligne ne suffit pas à couper.
+  const encres=new Map(),pinceau=document.createElement('canvas').getContext('2d');
+  const encre=x=>{
+    if(!x.n)return x.bas;
+    const c=getComputedStyle(x.e),f=`${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;let v=encres.get(f);
+    if(v===undefined){pinceau.font=f;const t=pinceau.measureText('gjpqyçQ§(,;ſ');v=t.fontBoundingBoxDescent-t.actualBoundingBoxDescent;if(!Number.isFinite(v))v=0;if(document.fonts?.status==='loaded')encres.set(f,v)}
+    return x.d-v};
   // La page qui commence au défilement s : où elle finit, et où commence la suivante (null à la fin du texte).
   const finDe=s=>{
     const {haut,H}=cadrer(),y0=s+haut,limite=y0+H;
@@ -381,7 +402,7 @@ const paginer=(m,zone,combien,suivre)=>{
     if(!i)return l[0].haut>y0+H/2?{fin:limite,suite:l[0].haut-haut}:{fin:limite,suite:s+H};
     let j=i;while(j>1&&l[j-1].titre)j--; // un titre ne reste pas seul au bas d'une page
     if(j>1)i=j;
-    return{fin:l[i-1].bas,suite:l[i].haut-haut}};
+    return{fin:encre(l[i-1]),suite:l[i].haut-haut}};
   const passees=new Map(); // où commençait la page d'avant, pour la retrouver telle quelle en revenant
   const avantDe=s=>{
     if(s<=1)return null;
@@ -390,13 +411,15 @@ const paginer=(m,zone,combien,suivre)=>{
     if(!l.length)return Math.max(0,s-H);
     const v=l[0].haut-haut;
     return v<=1||v<H&&!lignes(0,l[0].haut-1).some(x=>x.bas<=l[0].haut+3)?0:v};
-  let vues=[],rang=0; // les lignes de la page, et la ligne claire du mode focus
+  let bas=0,vues=[],rang=0; // les lignes de la page, et la ligne claire du mode focus
   const peindre=()=>{
     if(!actif()){zone.style.clipPath='';return}
     const s=zone.scrollTop,{sous,haut}=cadrer(),{fin}=finDe(s);
+    bas=fin===null?1e7:fin-s;
     const reste=fin===null?0:Math.max(0,zone.clientHeight-(fin+1-s));
-    vues=combien()?lignes(s+haut-5,fin??s+zone.clientHeight).filter(x=>(x.haut>s+haut-6||s<=1)&&(fin===null||x.bas<=fin+1)):[];
-    zone.style.clipPath=`inset(${s<=1?sous:haut+1}px 0 ${reste.toFixed(1)}px)`;suivre()};
+    vues=combien()?lignes(s+haut-5,fin??s+zone.clientHeight).filter(x=>(x.haut>s+haut-6||s<=1)&&(fin===null||x.y<fin)):[];
+    const avant=s>1&&lignes(s+haut-50,s+haut-1).filter(x=>x.haut<s+haut-6).pop(),dessus=s<=1?sous:Math.max(haut-2,avant?encre(avant)+1-s:0);
+    zone.style.clipPath=`inset(${dessus.toFixed(1)}px 0 ${reste.toFixed(1)}px)`;suivre()};
   const rayon=()=>{
     const n=combien();if(!vues.length||!n)return null;
     rang=Math.min(Math.max(0,vues.length-n),Math.max(0,rang));
@@ -530,7 +553,7 @@ const paginer=(m,zone,combien,suivre)=>{
   const taille=new ResizeObserver(()=>{if(voulu)accorder()});taille.observe(texte);taille.observe(zone,{box:'border-box'}); // l'en-tête qui revient ne change que la marge et le blanc du haut
   addEventListener('reglages',()=>{if(voulu)accorder()});
   cadre.addEventListener('close',()=>{if(tour){tour.oui=true;tour.sens=0;finir()}prise=null});
-  return{actif,accorder,rayon,regler(v){
+  return{actif,accorder,rayon,bas:()=>bas,regler(v){
     if(v===voulu)return;if(tour)finir();voulu=v;pose=-1;ancre=null;cadre.classList.toggle('par-page',v);accorder()}}};
 const monter=m=>{
   const cle=m.dataset.cle||'taille',defile=m.dataset.defile&&document.querySelector(m.dataset.defile);
