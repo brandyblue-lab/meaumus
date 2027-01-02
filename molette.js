@@ -9,7 +9,7 @@
 // Le défilement automatique paraît dans toute molette qui porte data-defile, ou data-lecteur si c'est la fenêtre qui défile. Enclenché, il ajoute un bouton pause à gauche de l'engrenage ;
 // un clic sur le texte (à la souris) ou un double toucher le suspend, le doigt qui fait défiler le reprend où l'on s'arrête, la fin du texte ou la fermeture du lecteur l'arrête.
 // Une telle molette porte aussi l'espacement des lignes et des lettres, l'alinéa (posés sur #chapitre ou #livre, voir ESPACES) et le mode focus (focaliser).
-// Un lecteur se lit en continu ou par page (paginer) ; par page, ni défilement automatique ni mode focus.
+// Un lecteur se lit en continu ou par page (paginer) ; par page, pas de défilement automatique.
 // Dans un lecteur, un toucher bref retire tous les boutons et l'en-tête, un autre les ramène (epurer).
 // Le choix est gardé dans le navigateur : il vaut pour toutes les pages et pour les visites suivantes.
 {
@@ -66,7 +66,7 @@ dialog .molette[data-defile]{--volet:492px}
 .par-page.lit,.par-page.lit :is(.feuille,#page){touch-action:pinch-zoom}
 .par-page.lit #page{overflow:hidden}
 .par-page.lit #page::after{content:'';display:block;height:100vh;height:100dvh}
-.par-page .molette :is(.foyer,.defilement){opacity:.35;pointer-events:none}
+.par-page .molette .defilement{opacity:.35;pointer-events:none}
 /* L'espacement des lignes, des lettres, et l'alinéa. */
 .molette .ecarts{position:relative}.molette .ecarts .rang{height:34px}.molette .ecarts .rang::before{display:none}
 .molette .ecarts span{margin:0 auto 0 12px;font:italic 17px/33px var(--garamond)}
@@ -92,6 +92,18 @@ dialog .molette[data-defile]{--volet:492px}
 [data-nuit] .voile{--voile:rgb(8 6 4/.68)}
 .voile.la{opacity:1;will-change:transform}
 .anime .voile{opacity:0;transition:none}
+/* Le flou progressif du haut et du bas, en mode focus ou sans boutons. Le texte s'arrête au bas de l'en-tête, même retiré.
+   L'opacité est donnée à chaque couche, jamais à leur cadre : sinon elles ne floutent plus ce qu'il y a dessous. */
+.brume{position:absolute;z-index:1;left:0;right:0;pointer-events:none;--sens:to top}
+.brume.haut-de-page{top:0}.brume.bas-de-page{bottom:0;--sens:to bottom}
+.brume>*{position:absolute;inset:0;opacity:0;transition:opacity .4s ease}
+.brume.haut-de-page>*{top:auto;height:var(--f)}
+.brume>b{background:linear-gradient(var(--sens),transparent,var(--bg) 92%)}
+.brume.haut-de-page>b{top:0;height:auto;background:linear-gradient(var(--sens),transparent,var(--bg) var(--f))}
+.brume>i{-webkit-backdrop-filter:blur(var(--flou));backdrop-filter:blur(var(--flou));-webkit-mask-image:linear-gradient(var(--sens),transparent var(--a),#000 var(--b));mask-image:linear-gradient(var(--sens),transparent var(--a),#000 var(--b))}
+.brume>i:nth-child(1){--flou:1px;--a:0%;--b:22%}.brume>i:nth-child(2){--flou:2.5px;--a:18%;--b:50%}.brume>i:nth-child(3){--flou:6px;--a:45%;--b:85%}
+.lit:is(.nu,.a-foyer):not(.anime) .brume>*{opacity:var(--o,0)}
+.anime .brume>*{transition:none}
 /* La lecture sans boutons : l'en-tête glisse vers le haut, les boutons vers le bas. Le texte occupe alors tout l'écran, sans bouger d'une ligne (voir epurer). */
 .epurable header{position:relative;z-index:1;background:var(--bg);transition:transform .5s cubic-bezier(.3,.8,.3,1),opacity .4s ease,visibility 0s}
 .epurable.nu header{transform:translateY(-100%);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.5,0,.6,1),opacity .4s ease .05s,visibility 0s .5s}
@@ -250,9 +262,26 @@ const lireEspaces=()=>{for(const cle in ESPACES){
   const {crans,depart,valeur}=ESPACES[cle];let v;try{v=localStorage.getItem(cle)}catch{}
   espaces[cle]=v!==null&&crans[v]!==undefined?+v:depart;racine.style.setProperty('--'+cle,valeur(crans[espaces[cle]]))}};
 lireEspaces();
+// La hauteur de l'en-tête que #page recouvre, quand il est retiré (epurer) : le texte n'y monte pas.
+const sousTete=(cadre,zone)=>{const t=cadre?.querySelector('header');return t?Math.max(0,t.offsetTop+t.offsetHeight-zone.offsetTop):0};
+// La brume : en mode focus, ou sans boutons, le haut et le bas du lecteur se perdent dans un flou progressif. En continu seulement : par page, rien n'est flou.
+const embrumer=(zone,pages)=>{
+  const cadre=zone.closest('dialog'),tete=cadre?.querySelector('header');if(!tete)return()=>{};
+  const [haut,bas]=['haut-de-page','bas-de-page'].map(c=>{const d=document.createElement('div');d.className='brume '+c;d.ariaHidden='true';d.innerHTML='<i></i><i></i><i></i><b></b>';return d});
+  tete.before(haut,bas); // avant l'en-tête, qui passe donc devant
+  const mettre=(e,h,f,o)=>{const v=h.toFixed(1)+'|'+f+'|'+o.toFixed(2);if(e.dernier===v)return;e.dernier=v;e.style.height=h+'px';e.style.setProperty('--f',f+'px');e.style.setProperty('--o',o)};
+  const maj=()=>{
+    if(!zone.clientHeight)return;
+    if(pages()?.actif()){mettre(haut,0,58,0);mettre(bas,96,0,0);return}
+    const s=zone.scrollTop,y=zone.offsetTop+sousTete(cadre,zone);
+    // Au tout début et à la toute fin, rien n'est flou.
+    mettre(haut,y+58,58,Math.min(1,s/40));mettre(bas,96,0,Math.min(1,Math.max(0,zone.scrollHeight-zone.clientHeight-s)/40))};
+  zone.addEventListener('scroll',maj,{passive:true});new ResizeObserver(maj).observe(zone);
+  new MutationObserver(maj).observe(cadre,{attributes:true,attributeFilter:['class']});
+  return maj};
 // Le mode focus : une ou deux lignes restent claires, un peu plus haut que le milieu, et le reste s'assombrit.
 // La clarté est attachée à la ligne elle-même, et passe à la suivante quand celle-ci devient la plus proche. Près du début et de la fin, elle monte ou descend, pour que chaque ligne y passe.
-const focaliser=(m,zone)=>{
+const focaliser=(m,zone,pages)=>{
   const page=zone||document.scrollingElement,texte=m.dataset.texte||'#texte p',cadre=texte.match(/#[\w-]+/)[0];
   const voiles=[0,1].map(()=>{const v=document.createElement('div');v.className='voile';v.ariaHidden='true';return v});
   m.before(...voiles);
@@ -270,10 +299,11 @@ const focaliser=(m,zone)=>{
   // Les lignes d'un bloc se déduisent de sa hauteur : elles sont toutes égales.
   const mesurer=b=>{const r=b.e.getBoundingClientRect(),n=Math.max(1,Math.round(r.height/hauteur(b)));return{y:r.top,n,h:r.height/n}};
   const viser=()=>{
-    if(!lignes||!m.getClientRects().length||m.closest('.par-page'))return null;
+    if(!lignes||!m.getClientRects().length)return null;
+    if(pages()?.actif())return pages().rayon(); // par page, la clarté descend dans la page, qui ne bouge pas
     blocs??=[...document.querySelectorAll(texte+','+cadre+' h2')].filter(e=>e.getClientRects().length).flatMap(partager);
     const max=page.scrollHeight-page.clientHeight;if(!blocs.length||max<40)return null;
-    const haut=zone?zone.getBoundingClientRect().top:0,H=page.clientHeight,s=page.scrollTop,debut=30,milieu=.4*H,bas=H-130;
+    const sous=zone?sousTete(zone.closest('dialog'),zone):0,haut=zone?zone.getBoundingClientRect().top+sous:0,H=page.clientHeight-sous,s=page.scrollTop,debut=30,milieu=.4*H,bas=H-130;
     const a=(milieu-debut)/.25,b=(bas-milieu)/.3;
     const y=haut+(max<a+b?debut+(bas-debut)*s/max:s<a?debut+.25*s:max-s<b?bas-.3*(max-s):milieu);
     let i=0,j=blocs.length-1;while(i<j){const k=i+j+1>>1;blocs[k].e.getBoundingClientRect().top<=y?i=k:j=k-1}
@@ -299,25 +329,25 @@ const focaliser=(m,zone)=>{
   new MutationObserver(refaire).observe(document.querySelector(cadre),{childList:true,subtree:true});
   const rang=m.querySelector('.foyer');
   const regler=n=>{
-    lignes=n;rang.style.setProperty('--c',n);[...rang.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+    lignes=n;m.closest('dialog')?.classList.toggle('a-foyer',n>0);rang.style.setProperty('--c',n);[...rang.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
     ici=null;image||=requestAnimationFrame(peindre)};
   const lire=()=>{let n=0;try{n=+localStorage.getItem('focus')}catch{}regler([0,1,2].includes(n)?n:0)};
   rang.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('focus',b.value)}catch{}regler(+b.value)});
   addEventListener('storage',e=>{if(e.key==='focus')lire()});addEventListener('pageshow',e=>{if(e.persisted)lire()});lire();
-  return{maj,refaire}};
+  return{maj,refaire,combien:()=>lignes}};
 // La lecture par page, au choix dans les réglages (localStorage « tourne » = « page » ; sans cela, le texte défile). Un glissement du doigt, une flèche du clavier ou la roulette tourne la page.
 // Le texte n'est pas recomposé : #page garde son défilement, qui saute d'un écran à l'autre et s'arrête toujours sur le haut d'une ligne ; clip-path cache la ligne qui dépasserait en bas.
 // Signet, recherche, dé et renvois continuent donc de régler scrollTop : la page s'aligne aussitôt sur la ligne la plus proche (accorder).
 // Une hauteur « du texte » se compte ici en pixels depuis le haut du contenu de #page, sans égard au défilement ni au livre qui s'ouvre.
 const MARGE=26,GLISSER=300;
-const paginer=(m,zone)=>{
+const paginer=(m,zone,combien,suivre)=>{
   const cadre=m.closest('dialog');if(!cadre||!zone)return null;
   const texte=zone.querySelector('#chapitre,#livre'),tete=cadre.querySelector('header'),calme=matchMedia('(prefers-reduced-motion: reduce)');
   let voulu=false,pose=-1,ancre=null,tour=null;
   const actif=()=>voulu&&cadre.open&&cadre.classList.contains('lit')&&zone.clientHeight>0;
   // La place du texte sur l'écran : sous l'en-tête, même retiré, et au-dessus des boutons, s'ils sont là et s'ils le gênent.
   const cadrer=()=>{
-    const sous=tete?Math.max(0,tete.offsetTop+tete.offsetHeight-zone.offsetTop):0,bas=parseFloat(getComputedStyle(m).bottom)||26;
+    const sous=sousTete(cadre,zone),bas=parseFloat(getComputedStyle(m).bottom)||26;
     const libre=cadre.classList.contains('nu')||zone.clientWidth>texte.offsetWidth+380;
     return{sous,haut:sous+MARGE,H:Math.max(60,zone.clientHeight-sous-MARGE-(libre?bas-4:bas+54))}};
   const mesure=c=>{const r=c.getBoundingClientRect(),k=r.height/c.offsetHeight||1,base=c.offsetTop-(c.offsetParent===zone?0:zone.offsetTop);return y=>(y-r.top)/k+base};
@@ -360,10 +390,19 @@ const paginer=(m,zone)=>{
     if(!l.length)return Math.max(0,s-H);
     const v=l[0].haut-haut;
     return v<=1||v<H&&!lignes(0,l[0].haut-1).some(x=>x.bas<=l[0].haut+3)?0:v};
+  let vues=[],rang=0; // les lignes de la page, et la ligne claire du mode focus
   const peindre=()=>{
     if(!actif()){zone.style.clipPath='';return}
     const s=zone.scrollTop,{sous,haut}=cadrer(),{fin}=finDe(s);
-    zone.style.clipPath=`inset(${s<=1?sous:haut+1}px 0 ${fin===null?0:Math.max(0,zone.clientHeight-(fin+1-s)).toFixed(1)}px)`};
+    const reste=fin===null?0:Math.max(0,zone.clientHeight-(fin+1-s));
+    vues=combien()?lignes(s+haut-5,fin??s+zone.clientHeight).filter(x=>(x.haut>s+haut-6||s<=1)&&(fin===null||x.bas<=fin+1)):[];
+    zone.style.clipPath=`inset(${s<=1?sous:haut+1}px 0 ${reste.toFixed(1)}px)`;suivre()};
+  const rayon=()=>{
+    const n=combien();if(!vues.length||!n)return null;
+    rang=Math.min(Math.max(0,vues.length-n),Math.max(0,rang));
+    const y=zone.getBoundingClientRect().top-zone.scrollTop;
+    return{cle:zone.scrollTop+'.'+rang,de:vues[rang].haut+y-2,a:vues[Math.min(vues.length,rang+n)-1].bas+y+2}};
+  const eclairer=r=>{const avant=rang;rang=r;rayon();if(rang!==avant)suivre();return rang===r};
   // L'ancre : le premier signe de la page. Si la taille du texte, la police ou l'écran changent, la page recommence à sa ligne.
   const hauteurDe=({n,i,c})=>{
     const r=document.createRange(),loc=mesure(c);
@@ -411,13 +450,13 @@ const paginer=(m,zone)=>{
     else zone.style.transform=`translateX(${x*.25}px)`};
   const commencer=sens=>{
     const de=zone.scrollTop,vers=sens>0?finDe(de).suite:avantDe(de);
-    tour={sens,de,L:zone.offsetWidth,x:0,feuille:null};
-    if(vers!==null){tour.feuille=copier();poser(vers);if(sens>0)passees.set(Math.round(zone.scrollTop),de)}
+    tour={sens,de,rang,L:zone.offsetWidth,x:0,feuille:null};
+    if(vers!==null){tour.feuille=copier();rang=sens>0?0:1e4;poser(vers);if(sens>0)passees.set(Math.round(zone.scrollTop),de)}
     placer(0)};
   const finir=()=>{
     const t=tour;if(!t)return;
     for(const a of t.animations||[])a.cancel();
-    if(t.feuille&&!t.oui)poser(t.de);
+    if(t.feuille&&!t.oui){rang=t.rang;poser(t.de)}
     t.feuille?.remove();zone.style.transform='';tour=null;
     if(!t.feuille&&t.oui&&t.sens)voisin(t.sens);else accorder()};
   const conclure=oui=>{
@@ -450,7 +489,11 @@ const paginer=(m,zone)=>{
   cadre.addEventListener('touchmove',e=>{
     if(!prise)return;
     const d=e.touches[0],x=d.clientX-prise.x,y=d.clientY-prise.y,t=performance.now();
+    if(prise.ligne!==undefined){ // mode focus : la clarté suit le doigt, de haut en bas
+      if(e.cancelable)e.preventDefault();
+      const h=(vues.at(-1).bas-vues[0].haut)/vues.length;eclairer(prise.ligne+Math.round(y/h));return}
     if(!prise.pris){
+      if(combien()&&vues.length&&e.touches.length===1&&getSelection().isCollapsed&&Math.abs(y)>10&&Math.abs(y)>Math.abs(x)*1.2){rayon();prise.ligne=rang;prise.y=d.clientY;if(e.cancelable)e.preventDefault();return}
       if(e.touches.length>1||!getSelection().isCollapsed||Math.abs(y)>14&&Math.abs(y)>Math.abs(x)){prise=null;return}
       if(Math.abs(x)<10||Math.abs(x)<Math.abs(y)*1.2)return;
       prise.pris=true;prise.x=d.clientX;commencer(x<0?1:-1);if(e.cancelable)e.preventDefault();return}
@@ -468,23 +511,26 @@ const paginer=(m,zone)=>{
     if(!actif()||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('.molette,input,textarea'))return;
     if(e.key===' '&&e.target.closest('button,a'))return;
     const s={ArrowRight:1,ArrowDown:1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1,' ':e.shiftKey?-1:1}[e.key];
-    if(s){e.preventDefault();tourner(s)}else if(e.key==='Home'){e.preventDefault();if(tour)finir();poser(0)}});
+    if(s){e.preventDefault();if(combien()&&/Up|Down/.test(e.key)&&!/Page/.test(e.key))descendre(s);else tourner(s)}else if(e.key==='Home'){e.preventDefault();if(tour)finir();poser(0)}});
+  // D'une ligne à la suivante, en mode focus ; au bout de la page, elle tourne.
+  const descendre=s=>{if(tour)finir();if(!eclairer(rang+s))tourner(s)};
   let roule=-1e4,tourne=-1e4;
   cadre.addEventListener('wheel',e=>{
     if(!actif()||e.ctrlKey||e.target.closest('.molette,.molette-vitre'))return;
     const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,t=performance.now(),neuf=t-roule>120||e.deltaMode||Math.abs(d)>=90;roule=t;
+    if(combien()&&Math.abs(e.deltaY)>=Math.abs(e.deltaX)){if(Math.abs(d)>=3&&t-tourne>90){tourne=t;descendre(d>0?1:-1)}return}
     if(neuf&&Math.abs(d)>=3&&t-tourne>380){tourne=t;tourner(d>0?1:-1)}},{passive:true});
   // Tout ce qui déplace ou recompose le texte.
   zone.addEventListener('scroll',()=>{if(!tour&&Math.abs(zone.scrollTop-pose)>=1)accorder()},{passive:true});
   cadre.addEventListener('placee',accorder); // codex.js : le livre va s'ouvrir, le texte est à sa place
   new MutationObserver(()=>{
     if(!voulu)return;if(tour){tour.oui=true;tour.feuille||(tour.sens=0);finir()}
-    ancre=null;if(cadre.classList.contains('anime'))zone.style.clipPath='';else accorder()}).observe(texte,{childList:true});
+    ancre=null;rang=0;if(cadre.classList.contains('anime'))zone.style.clipPath='';else accorder()}).observe(texte,{childList:true});
   new MutationObserver(()=>{if(voulu)accorder()}).observe(cadre,{attributes:true,attributeFilter:['class']});
   const taille=new ResizeObserver(()=>{if(voulu)accorder()});taille.observe(texte);taille.observe(zone);
   addEventListener('reglages',()=>{if(voulu)accorder()});
   cadre.addEventListener('close',()=>{if(tour){tour.oui=true;tour.sens=0;finir()}prise=null});
-  return{actif,accorder,regler(v){
+  return{actif,accorder,rayon,regler(v){
     if(v===voulu)return;if(tour)finir();voulu=v;pose=-1;ancre=null;cadre.classList.toggle('par-page',v);accorder()}}};
 const monter=m=>{
   const cle=m.dataset.cle||'taille',defile=m.dataset.defile&&document.querySelector(m.dataset.defile);
@@ -554,7 +600,7 @@ const monter=m=>{
       if(p<.2)regler(taille/1.06);else if(p>.8)regler(taille*1.06)}
     prise=null;garder()};
   if(lecteur){
-    let ramener;const foyer=focaliser(m,defile),suspendre=defiler(m,defile,foyer.maj,()=>ramener());ramener=epurer(m,defile,suspendre,foyer.refaire);
+    let ramener;const foyer=focaliser(m,defile,()=>pages),suspendre=defiler(m,defile,foyer.maj,()=>ramener());ramener=epurer(m,defile,suspendre,foyer.refaire);
     const montrer=()=>{
       for(const g of m.querySelectorAll('[data-espace]')){
         const {crans,dire}=ESPACES[g.dataset.espace],i=espaces[g.dataset.espace],[moins,plus]=g.querySelectorAll('button');
@@ -570,13 +616,14 @@ const monter=m=>{
     m.addEventListener('click',()=>m.querySelector('[data-espace=alinea]').classList.toggle('sans-objet',!document.querySelector('dialog #chapitre:not(.littre-texte) p:not(.vers,.etoile,.qui,.argument)')));
     m.refaire=foyer.refaire;montrer();
     // En continu ou par page.
-    pages=paginer(m,defile);
+    let brumer=()=>{};pages=paginer(m,defile,foyer.combien,()=>{brumer();foyer.maj()});
     if(pages){
+      brumer=embrumer(defile,()=>pages);
       const rang=m.querySelector('.facon'),choisir=v=>{
         [...rang.children].forEach((b,i)=>{b.setAttribute('aria-pressed',b.value===v);if(b.value===v)rang.style.setProperty('--c',i)});
         if(v==='page'&&m.classList.contains('enclenchee'))m.querySelector('.auto').click();
-        for(const r of m.querySelectorAll('.foyer,.defilement'))r.inert=v==='page';
-        pages.regler(v==='page');foyer.refaire()};
+        m.querySelector('.defilement').inert=v==='page';
+        pages.regler(v==='page');brumer();foyer.refaire()};
       const relire=()=>{let v;try{v=localStorage.getItem('tourne')}catch{}choisir(v==='page'?v:'defile')};
       rang.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ouverte())return;try{localStorage.setItem('tourne',b.value)}catch{}choisir(b.value)});
       addEventListener('storage',e=>{if(e.key==='tourne')relire()});addEventListener('pageshow',e=>{if(e.persisted)relire()});relire()}}

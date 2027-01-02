@@ -58,9 +58,9 @@ sup,sub{font-size:.68em;line-height:0}
 #voisins button:last-child{margin-left:auto;text-align:right}
 </style>
 <script src="epub.js?v=3"></script>
-<script src="../molette.js?v=12"></script>
+<script src="../molette.js?v=13"></script>
 <script src="../littre.js?v=3" defer></script>
-<script src="../codex.js?v=9"></script>
+<script src="../codex.js?v=10"></script>
 <script>if(!loge)location.replace('../bibliotheque/?livre=e-'+location.search.slice(1))</script>
 </head>
 <body>
@@ -94,8 +94,8 @@ chargement.catch(()=>{});
 // --- La place ---
 let place=null,suivre=false,minuterie=0; // suivre : est-ce la lecture elle-même, et non un passage tiré au dé ou une note ?
 try{place=JSON.parse(localStorage.getItem(CLE))}catch{}
-// La hauteur, sur l'écran, où l'on relève la place ; par page, le texte reste sous l'en-tête, même retiré.
-const repere=()=>page.getBoundingClientRect().top+20-(lecteur.classList.contains('par-page')?parseFloat(page.style.marginTop)||0:0);
+// La hauteur, sur l'écran, où l'on relève la place ; le texte reste sous l'en-tête, même retiré.
+const repere=()=>page.getBoundingClientRect().top+20-(parseFloat(page.style.marginTop)||0);
 const noter=()=>{
   clearTimeout(minuterie);minuterie=0;
   if(!suivre||!lecteur.open||chapitre.hidden||!page.clientHeight||lecteur.classList.contains('anime'))return;

@@ -142,8 +142,8 @@ const pleinePage=()=>{
   const lit=()=>!!prises.ou&&lecteur.classList.contains('lit')&&!!texte.firstChild;
   // Pendant que le livre bouge, la page est réduite : les mesures sont ramenées à sa vraie taille.
   const echelle=()=>page.getBoundingClientRect().height/page.offsetHeight||1;
-  // Par page, le texte garde sa place sous l'en-tête, même retiré (molette.js, epurer) : c'est de là que l'on compte.
-  const haut0=()=>(texte.offsetParent===page?texte.offsetTop:texte.offsetTop-page.offsetTop)+(lecteur.classList.contains('par-page')?parseFloat(page.style.marginTop)||0:0);
+  // Le texte garde sa place sous l'en-tête, même retiré (molette.js, epurer) : c'est de là que l'on compte.
+  const haut0=()=>(texte.offsetParent===page?texte.offsetTop:texte.offsetTop-page.offsetTop)+(parseFloat(page.style.marginTop)||0);
   const reperer=()=>{
     const k=echelle(),base=texte.getBoundingClientRect().top,y=page.scrollTop-haut0(),chemin=[];
     if(y<=0)return[[],0,0];
